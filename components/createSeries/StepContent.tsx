@@ -1,21 +1,20 @@
+import TeamMemberCard from '@/components/cms/TeamMemberCard';
+import AddTeamMember from '@/components/shared/AddTeamMember';
+import FreeTextInput, { InputType } from '@/components/shared/FreeTextInput';
+import ReviewSection from '@/components/shared/ReviewSection';
 import {
     SeriesStep,
     SeriesTeamAssignment,
     TeamMember,
     useSeriesForm,
 } from '@/context/SeriesForm';
+import { CmsStrings } from '@/data/CmsStrings';
+import UploadEpisode from '@/modules/UploadEpisode';
 import * as Crypto from 'expo-crypto';
 import React from 'react';
 import { Text, View } from 'react-native';
 import { makeStyles } from './StepContent.styles';
 import type { StepContentProps } from './StepContent.types';
-import FreeTextInput, { InputType } from '@/components/shared/FreeTextInput';
-import ContentTagsInput from '@/components/shared/ContentTagsInput';
-import AddTeamMember from '@/components/shared/AddTeamMember';
-import TeamMemberCard from '@/components/cms/TeamMemberCard';
-import ReviewSection from '@/components/shared/ReviewSection';
-import UploadEpisode from '@/modules/UploadEpisode';
-import { CmsStrings } from '@/data/CmsStrings';
 
 const DetailsStep: React.FC = () => {
     const styles = makeStyles();
@@ -55,14 +54,14 @@ const DetailsStep: React.FC = () => {
                 inputType={InputType.DESCRIPTION}
             />
 
-            <ContentTagsInput
+            {/* <ContentTagsInput
                 title={CmsStrings.series.tags.title}
                 subtitle={CmsStrings.series.tags.subtitle}
                 placeholder={CmsStrings.series.tags.placeholder}
                 tags={details.tags}
                 onAddTag={handleAddTag}
                 onRemoveTag={handleRemoveTag}
-            />
+            /> */}
         </View>
     );
 };

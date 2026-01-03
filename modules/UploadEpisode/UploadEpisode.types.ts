@@ -15,5 +15,4 @@ export interface UploadEpisodeProps {
     onDataChange: (data: Partial<UploadEpisodeData>) => void;
     onUploadVideo: () => void;
     onUploadThumbnail: () => void;
-    seriesOptions?: readonly SeriesDropdownOption[];
 }

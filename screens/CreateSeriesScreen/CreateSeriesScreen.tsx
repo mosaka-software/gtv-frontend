@@ -22,12 +22,15 @@ const CreateSeriesScreen: React.FC = () => {
         handlePublish,
     } = useCreateSeriesScreen();
 
+    const isPreviewMode = true;
+    const effectiveTotalSteps = isPreviewMode ? 1 : totalSteps;
+
     return (
         <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
             {/* Fixed Top Section */}
             <View style={styles.topSection}>
                 <CMSHeader title="Create Series" onBackPress={handleBackPress} />
-                <ProgressBar currentStep={currentStep} totalSteps={totalSteps} />
+                <ProgressBar currentStep={currentStep} totalSteps={effectiveTotalSteps} />
             </View>
 
             {/* Scrollable Middle Section */}
@@ -44,7 +47,7 @@ const CreateSeriesScreen: React.FC = () => {
             <View style={styles.bottomSection}>
                 <ButtonNavigation
                     currentStep={currentStep}
-                    totalSteps={totalSteps}
+                    totalSteps={effectiveTotalSteps}
                     onBack={handleBack}
                     onContinue={handleContinue}
                     onPublish={handlePublish}

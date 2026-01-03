@@ -1,10 +1,11 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, ActivityIndicator } from 'react-native';
 import FreeTextInput, { InputType } from '@/components/shared/FreeTextInput';
 import MediaUpload from '@/components/shared/MediaUpload';
 import Dropdown from '@/components/shared/Dropdown';
 import { CmsStrings } from '@/data/CmsStrings';
 import { makeStyles } from './UploadEpisode.styles';
+import { useSeriesOptions } from './useSeriesOptions';
 import type { UploadEpisodeProps } from './UploadEpisode.types';
 
 const UploadEpisode: React.FC<UploadEpisodeProps> = ({
@@ -13,11 +14,11 @@ const UploadEpisode: React.FC<UploadEpisodeProps> = ({
     onDataChange,
     onUploadVideo,
     onUploadThumbnail,
-    seriesOptions = [],
 }) => {
     const styles = makeStyles();
     const strings = CmsStrings.episode;
     const headerStrings = isPilot ? strings.upload.pilot : strings.upload.regular;
+    const { seriesOptions, isLoading: isLoadingSeries } = useSeriesOptions();
 
     return (
         <View style={styles.container}>
@@ -25,13 +26,17 @@ const UploadEpisode: React.FC<UploadEpisodeProps> = ({
             <Text style={styles.subtitle}>{headerStrings.subtitle}</Text>
 
             {!isPilot && (
-                <Dropdown
-                    label={strings.upload.seriesDropdown.label}
-                    placeholder={strings.upload.seriesDropdown.placeholder}
-                    value={data.selectedSeriesId}
-                    options={seriesOptions}
-                    onChange={(selectedSeriesId) => onDataChange({ selectedSeriesId })}
-                />
+                isLoadingSeries ? (
+                    <ActivityIndicator size="small" />
+                ) : (
+                    <Dropdown
+                        label={strings.upload.seriesDropdown.label}
+                        placeholder={strings.upload.seriesDropdown.placeholder}
+                        value={data.selectedSeriesId}
+                        options={seriesOptions}
+                        onChange={(selectedSeriesId) => onDataChange({ selectedSeriesId })}
+                    />
+                )
             )}
 
             <FreeTextInput

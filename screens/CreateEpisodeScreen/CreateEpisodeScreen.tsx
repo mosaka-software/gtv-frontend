@@ -1,51 +1,36 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
 
 import CMSHeader from '@/components/createSeries/CMSHeader';
-import ButtonNavigation, { useButtonNavigation } from '@/components/shared/ButtonNavigation';
+import ButtonNavigation from '@/components/shared/ButtonNavigation';
 import ProgressBar from '@/components/shared/ProgressBar';
-import UploadEpisode from '@/modules/UploadEpisode';
+import UploadEpisode, { useSeriesOptions } from '@/modules/UploadEpisode';
 import EpisodeReviewStep from './components/EpisodeReviewStep';
-import { mockSeriesOptions } from '@/data/mockSeries';
 
 import { makeStyles } from './CreateEpisodeScreen.styles';
-import { EpisodeStep, type EpisodeFormData } from './CreateEpisodeScreen.types';
-
-const TOTAL_STEPS = 2;
+import { EpisodeStep } from './CreateEpisodeScreen.types';
+import { useCreateEpisodeScreen } from './useCreateEpisodeScreen';
 
 const CreateEpisodeScreen: React.FC = () => {
     const styles = makeStyles();
-    const router = useRouter();
-
-    const [currentStep, setCurrentStep] = useState<EpisodeStep>(EpisodeStep.UPLOAD);
-    const [episodeData, setEpisodeData] = useState<EpisodeFormData>({
-        selectedSeriesId: '',
-        title: '',
-        description: '',
-        videoUri: null,
-        thumbnailUri: null,
-    });
-
-    const updateEpisodeData = (data: Partial<EpisodeFormData>) => {
-        setEpisodeData((prev) => ({ ...prev, ...data }));
-    };
-
-    const handleBackPress = () => {
-        router.back();
-    };
-
-    const { handleBack, handleContinue, handlePublish } = useButtonNavigation({
+    const {
         currentStep,
-        totalSteps: TOTAL_STEPS,
-        setCurrentStep,
-        onPublish: () => {
-            // TODO: Implement publish logic
-            console.log('Publishing episode:', episodeData);
-            router.back();
-        },
-    });
+        totalSteps,
+        episodeData,
+        updateEpisodeData,
+        handleBackPress,
+        handleBack,
+        handleContinue,
+        handlePublish,
+        handleEditStep,
+    } = useCreateEpisodeScreen();
+    const { seriesOptions } = useSeriesOptions();
+
+    const getSeriesLabel = (seriesId: string): string => {
+        const series = seriesOptions.find((s) => s.value === seriesId);
+        return series?.label || '—';
+    };
 
     const handleUploadVideo = () => {
         // TODO: Implement video picker
@@ -55,15 +40,6 @@ const CreateEpisodeScreen: React.FC = () => {
     const handleUploadThumbnail = () => {
         // TODO: Implement image picker
         console.log('Upload thumbnail');
-    };
-
-    const handleEditStep = (step: EpisodeStep) => {
-        setCurrentStep(step);
-    };
-
-    const getSeriesLabel = (seriesId: string): string => {
-        const series = mockSeriesOptions.find((s) => s.value === seriesId);
-        return series?.label || '—';
     };
 
     const renderStepContent = () => {
@@ -81,7 +57,6 @@ const CreateEpisodeScreen: React.FC = () => {
                             onDataChange={(data) => updateEpisodeData(data)}
                             onUploadVideo={handleUploadVideo}
                             onUploadThumbnail={handleUploadThumbnail}
-                            seriesOptions={mockSeriesOptions}
                         />
                     </View>
                 );
@@ -104,7 +79,7 @@ const CreateEpisodeScreen: React.FC = () => {
             {/* Fixed Top Section */}
             <View style={styles.topSection}>
                 <CMSHeader title="Add Episode" onBackPress={handleBackPress} />
-                <ProgressBar currentStep={currentStep} totalSteps={TOTAL_STEPS} />
+                <ProgressBar currentStep={currentStep} totalSteps={totalSteps} />
             </View>
 
             {/* Scrollable Middle Section */}
@@ -121,7 +96,7 @@ const CreateEpisodeScreen: React.FC = () => {
             <View style={styles.bottomSection}>
                 <ButtonNavigation
                     currentStep={currentStep}
-                    totalSteps={TOTAL_STEPS}
+                    totalSteps={totalSteps}
                     onBack={handleBack}
                     onContinue={handleContinue}
                     onPublish={handlePublish}
