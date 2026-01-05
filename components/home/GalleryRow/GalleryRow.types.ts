@@ -9,9 +9,11 @@ export interface GalleryItem {
 export interface GalleryRowItemProps {
     item: GalleryItem;
     index: number;
+    onWatchPress?: (item: GalleryItem) => void;
 }
 
 export interface GalleryRowProps {
   title: string;
   items: GalleryItem[];
+  onItemWatchPress?: (item: GalleryItem) => void;
 }

@@ -1,0 +1,99 @@
+import React from 'react';
+import { ActivityIndicator, FlatList, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import SpotlightHero from '@/components/shared/SpotlightHero';
+import TabView from '@/components/shared/TabView';
+import EpisodeTile from '@/components/shared/EpisodeTile';
+
+import { makeStyles } from './SeriesHomeScreen.styles';
+import { useSeriesHomeScreen } from './useSeriesHomeScreen';
+import type { SeriesHomeScreenProps } from './SeriesHomeScreen.types';
+
+const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
+    seriesId,
+    seriesTitle,
+    seriesDescription,
+}) => {
+    const styles = makeStyles();
+    const {
+        episodes,
+        spotlightEpisode,
+        isLoading,
+        error,
+        handlePlaySpotlight,
+        handleEpisodePress,
+    } = useSeriesHomeScreen({ seriesId });
+
+    if (isLoading) {
+        return (
+            <SafeAreaView style={styles.container}>
+                <View style={styles.loadingContainer}>
+                    <ActivityIndicator size="large" />
+                </View>
+            </SafeAreaView>
+        );
+    }
+
+    if (error) {
+        return (
+            <SafeAreaView style={styles.container}>
+                <View style={styles.errorContainer}>
+                    <Text style={styles.errorText}>{error}</Text>
+                </View>
+            </SafeAreaView>
+        );
+    }
+
+    const watchTabContent = (
+        <FlatList
+            data={episodes}
+            keyExtractor={(item) => String(item.id)}
+            renderItem={({ item }) => (
+                <EpisodeTile
+                    id={item.id}
+                    title={item.title}
+                    description={item.description}
+                    onPress={handleEpisodePress}
+                />
+            )}
+            style={styles.episodeList}
+            ListEmptyComponent={
+                <View style={styles.emptyContainer}>
+                    <Text style={styles.emptyText}>No episodes yet</Text>
+                </View>
+            }
+        />
+    );
+
+    const economyTabContent = (
+        <View style={styles.emptyContainer}>
+            <Text style={styles.emptyText}>Coming soon</Text>
+        </View>
+    );
+
+    const tabs = [
+        {
+            icon: <Text style={styles.tabIcon}>📺</Text>,
+            content: watchTabContent,
+        },
+        {
+            icon: <Text style={styles.tabIcon}>💰</Text>,
+            content: economyTabContent,
+        },
+    ];
+
+    return (
+        <SafeAreaView style={styles.container} edges={['top']}>
+            <SpotlightHero
+                thumbnailUri={null}
+                title={seriesTitle}
+                description={seriesDescription}
+                onPlayPress={handlePlaySpotlight}
+            />
+            <TabView tabs={tabs} />
+        </SafeAreaView>
+    );
+};
+
+export default SeriesHomeScreen;
