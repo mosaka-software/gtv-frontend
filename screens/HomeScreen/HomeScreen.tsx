@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, View } from 'react-native';
+import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 
 import FloatingTabHeader from '@/components/appHeader/floatingTabHeader';
@@ -16,7 +16,9 @@ const HomeScreen: React.FC = () => {
     const {
         activeTab,
         setActiveTab,
+        isLoading,
         spotlightContent,
+        spotlightSeriesId,
         seriesItems,
         movieItems,
     } = useHomeScreen();
@@ -30,12 +32,21 @@ const HomeScreen: React.FC = () => {
     };
 
     const handleSpotlightWatch = () => {
+        if (!spotlightSeriesId) return;
         const params = new URLSearchParams({
             title: spotlightContent.title,
             description: spotlightContent.description || '',
         });
-        router.push(`/series/spotlight?${params.toString()}` as Href);
+        router.push(`/series/${spotlightSeriesId}?${params.toString()}` as Href);
     };
+
+    if (isLoading) {
+        return (
+            <View style={[styles.homeContainer, { flex: 1, justifyContent: 'center', alignItems: 'center' }]}>
+                <ActivityIndicator size="large" color="#fff" />
+            </View>
+        );
+    }
 
     return (
         <ScrollView
