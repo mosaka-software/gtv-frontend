@@ -7,7 +7,7 @@ import { GalleryRowItemProps } from "./GalleryRow.types";
 
 
 
-const GalleryRowItem: React.FC<GalleryRowItemProps> = ({item, index} ) => {
+const GalleryRowItem: React.FC<GalleryRowItemProps> = ({item, index, onWatchPress} ) => {
     const styles = makeStyles();
     return (
         <View style={styles.cardContainer}>
@@ -45,7 +45,7 @@ const GalleryRowItem: React.FC<GalleryRowItemProps> = ({item, index} ) => {
                     </View>
         
                     {/* Watch Button */}
-                    <Pressable style={styles.watchButton}>
+                    <Pressable style={styles.watchButton} onPress={() => onWatchPress?.(item)}>
                       <LinearGradient colors={[CYAN, "#007AFF"]} style={styles.watchGradient}>
                         <Text style={styles.watchText}>Watch</Text>
                       </LinearGradient>

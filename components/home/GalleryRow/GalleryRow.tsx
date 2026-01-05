@@ -5,7 +5,7 @@ import GalleryRowItem from "./GalleryRowItem";
 
 import type { GalleryRowProps } from "./GalleryRow.types";
 
-const GalleryRow: React.FC<GalleryRowProps> =  ({ title, items }) => {
+const GalleryRow: React.FC<GalleryRowProps> =  ({ title, items, onItemWatchPress }) => {
     const styles = makeStyles();
   return (
     <View style={styles.galleryRowContainer}>
@@ -20,7 +20,7 @@ const GalleryRow: React.FC<GalleryRowProps> =  ({ title, items }) => {
         scrollEnabled={true}
         contentContainerStyle={{ paddingRight: 24 }}
         renderItem={({ item, index }) => (
-            <GalleryRowItem item={item} index={index} />
+            <GalleryRowItem item={item} index={index} onWatchPress={onItemWatchPress} />
         )}
       />
     </View>
