@@ -1,5 +1,6 @@
 import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { Platform, Pressable, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
 
 import { ExternalLink } from '@/app/components/external-link';
 import ParallaxScrollView from '@/app/components/parallax-scroll-view';
@@ -10,6 +11,8 @@ import { IconSymbol } from '@/app/components/ui/icon-symbol';
 import { Fonts } from '@/app/constants/theme';
 
 export default function TabTwoScreen() {
+  const router = useRouter();
+
   return (
     <ParallaxScrollView
       headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
@@ -21,6 +24,14 @@ export default function TabTwoScreen() {
           style={styles.headerImage}
         />
       }>
+      {/* TODO: Remove this test button after video player testing */}
+      <Pressable
+        style={styles.testButton}
+        onPress={() => router.push('/test-video')}
+      >
+        <ThemedText style={styles.testButtonText}>Test Video Player</ThemedText>
+      </Pressable>
+
       <ThemedView style={styles.titleContainer}>
         <ThemedText
           type="title"
@@ -108,5 +119,16 @@ const styles = StyleSheet.create({
   titleContainer: {
     flexDirection: 'row',
     gap: 8,
+  },
+  testButton: {
+    backgroundColor: '#007AFF',
+    padding: 16,
+    borderRadius: 8,
+    marginBottom: 16,
+    alignItems: 'center',
+  },
+  testButtonText: {
+    color: '#fff',
+    fontWeight: '600',
   },
 });
