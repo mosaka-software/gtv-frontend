@@ -4,11 +4,13 @@ import { Video, ResizeMode } from 'expo-av';
 
 import { makeStyles } from './VideoPlayer.styles';
 import { useVideoPlayer } from './useVideoPlayer';
+import VideoControls from './VideoControls';
 import type { VideoPlayerProps } from './VideoPlayer.types';
 
 const VideoPlayer: React.FC<VideoPlayerProps> = ({
     uri,
     autoPlay = false,
+    showControls = true,
     onPlaybackStatusUpdate,
     onError,
     onLoad,
@@ -18,10 +20,13 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
         videoRef,
         isLoading,
         error,
+        playbackState,
         handlePlaybackStatusUpdate,
         handleLoad,
         handleError,
         handleRetry,
+        togglePlayPause,
+        seekTo,
     } = useVideoPlayer({ uri, onPlaybackStatusUpdate, onError, onLoad });
 
     if (error) {
@@ -52,6 +57,16 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 <View style={styles.loadingContainer}>
                     <ActivityIndicator size="large" color="#fff" />
                 </View>
+            )}
+            {showControls && !isLoading && (
+                <VideoControls
+                    isPlaying={playbackState.isPlaying}
+                    isBuffering={playbackState.isBuffering}
+                    currentTime={playbackState.currentTime}
+                    duration={playbackState.duration}
+                    onPlayPause={togglePlayPause}
+                    onSeek={seekTo}
+                />
             )}
         </View>
     );
