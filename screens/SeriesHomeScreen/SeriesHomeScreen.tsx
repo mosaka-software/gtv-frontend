@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ActivityIndicator, FlatList, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import SpotlightHero from '@/components/shared/SpotlightHero';
 import TabView from '@/components/shared/TabView';
 import EpisodeTile from '@/components/shared/EpisodeTile';
+import VideoPlayerModal from '@/components/shared/VideoPlayerModal';
+import { TEST_HLS_URL } from '@/components/shared/VideoPlayer';
 
 import { makeStyles } from './SeriesHomeScreen.styles';
 import { useSeriesHomeScreen } from './useSeriesHomeScreen';
@@ -16,14 +18,27 @@ const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
     seriesDescription,
 }) => {
     const styles = makeStyles();
+    const [videoModalVisible, setVideoModalVisible] = useState(false);
+    const [currentVideoUri, setCurrentVideoUri] = useState('');
+
     const {
         episodes,
         spotlightEpisode,
         isLoading,
         error,
-        handlePlaySpotlight,
-        handleEpisodePress,
     } = useSeriesHomeScreen({ seriesId });
+
+    const handlePlaySpotlight = () => {
+        // TODO: Use actual video URL from spotlightEpisode when available
+        setCurrentVideoUri(TEST_HLS_URL);
+        setVideoModalVisible(true);
+    };
+
+    const handleEpisodePress = (episodeId: number) => {
+        // TODO: Use actual video URL from episode when available
+        setCurrentVideoUri(TEST_HLS_URL);
+        setVideoModalVisible(true);
+    };
 
     if (isLoading) {
         return (
@@ -92,6 +107,11 @@ const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
                 onPlayPress={handlePlaySpotlight}
             />
             <TabView tabs={tabs} />
+            <VideoPlayerModal
+                visible={videoModalVisible}
+                videoUri={currentVideoUri}
+                onClose={() => setVideoModalVisible(false)}
+            />
         </SafeAreaView>
     );
 };

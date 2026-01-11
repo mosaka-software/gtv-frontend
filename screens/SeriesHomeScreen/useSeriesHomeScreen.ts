@@ -29,24 +29,10 @@ export const useSeriesHomeScreen = ({ seriesId }: UseSeriesHomeScreenOptions) =>
 
     const spotlightEpisode = episodes.length > 0 ? episodes[0] : null;
 
-    const handlePlaySpotlight = () => {
-        if (spotlightEpisode) {
-            console.log('Play spotlight episode:', spotlightEpisode.id);
-            // TODO: Navigate to video player
-        }
-    };
-
-    const handleEpisodePress = (episodeId: number) => {
-        console.log('Episode pressed:', episodeId);
-        // TODO: Navigate to episode detail or video player
-    };
-
     return {
         episodes,
         spotlightEpisode,
         isLoading,
         error,
-        handlePlaySpotlight,
-        handleEpisodePress,
     };
 };
