@@ -1,11 +1,34 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState, useEffect, useMemo } from 'react';
 import { Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useButtonNavigation } from '@/components/shared/ButtonNavigation';
-import { apiClient, episodeService } from '@/services';
-import { EpisodeStep, type EpisodeFormData } from './CreateEpisodeScreen.types';
+import { apiClient, episodeService, useVideoUpload } from '@/services';
+import {
+    EpisodeStep,
+    type EpisodeFormData,
+    type UploadFileState,
+} from './CreateEpisodeScreen.types';
 
 const TOTAL_STEPS = 2;
+
+const getVideoStatusText = (
+    status: UploadFileState['status'],
+    hasFile: boolean
+): string => {
+    if (!hasFile) return '✗ Not uploaded';
+    switch (status) {
+        case 'idle':
+            return '📎 Video selected - will upload on review';
+        case 'uploading':
+            return '⏳ Uploading in background...';
+        case 'success':
+            return '✓ Video uploaded successfully';
+        case 'error':
+            return '⚠️ Upload failed';
+        default:
+            return '✗ Not uploaded';
+    }
+};
 
 export const useCreateEpisodeScreen = () => {
     const router = useRouter();
@@ -18,6 +41,25 @@ export const useCreateEpisodeScreen = () => {
         videoUri: null,
         thumbnailUri: null,
     });
+
+    // Video upload state
+    const { uploadState, setUploadState, startUpload } = useVideoUpload();
+
+    const videoStatusText = useMemo(
+        () => getVideoStatusText(uploadState.status, uploadState.file !== null),
+        [uploadState.status, uploadState.file]
+    );
+
+    // Trigger upload when entering Review step with a file that needs upload
+    useEffect(() => {
+        if (
+            currentStep === EpisodeStep.REVIEW &&
+            uploadState.needsUpload &&
+            uploadState.file
+        ) {
+            startUpload(uploadState.file);
+        }
+    }, [currentStep, uploadState.needsUpload, uploadState.file, startUpload]);
 
     const updateEpisodeData = useCallback((data: Partial<EpisodeFormData>) => {
         setEpisodeData((prev) => ({ ...prev, ...data }));
@@ -65,9 +107,12 @@ export const useCreateEpisodeScreen = () => {
         currentStep,
         totalSteps: TOTAL_STEPS,
         episodeData,
+        videoStatusText,
+        selectedVideoName: uploadState.file?.name ?? null,
 
         // Handlers
         updateEpisodeData,
+        setUploadState,
         handleBackPress,
         handleBack,
         handleContinue,

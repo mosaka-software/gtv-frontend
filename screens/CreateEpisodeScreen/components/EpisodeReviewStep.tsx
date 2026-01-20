@@ -7,10 +7,13 @@ import type { EpisodeReviewStepProps } from './EpisodeReviewStep.types';
 const EpisodeReviewStep: React.FC<EpisodeReviewStepProps> = ({
     seriesLabel,
     episodeData,
+    videoStatusText,
     onEditSeries,
     onEditDetails,
 }) => {
     const styles = makeStyles();
+    const isVideoUploaded =
+        videoStatusText.includes('✓') || videoStatusText.includes('⏳');
 
     return (
         <View style={styles.container}>
@@ -45,12 +48,12 @@ const EpisodeReviewStep: React.FC<EpisodeReviewStepProps> = ({
                         <Text style={styles.fieldLabel}>Video</Text>
                         <Text
                             style={
-                                episodeData.videoUri
+                                isVideoUploaded
                                     ? styles.uploaded
                                     : styles.notUploaded
                             }
                         >
-                            {episodeData.videoUri ? '✓ Uploaded' : '✗ Not uploaded'}
+                            {videoStatusText}
                         </Text>
                     </View>
                     <View style={styles.mediaItem}>

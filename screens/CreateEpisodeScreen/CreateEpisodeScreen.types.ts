@@ -1,3 +1,5 @@
+import type { DocumentPickerAsset } from 'expo-document-picker';
+
 export enum EpisodeStep {
     UPLOAD = 1,
     REVIEW = 2,
@@ -10,3 +12,19 @@ export interface EpisodeFormData {
     videoUri: string | null;
     thumbnailUri: string | null;
 }
+
+export interface UploadFileState {
+    file: DocumentPickerAsset | null;
+    uploadId: string | null;
+    status: 'idle' | 'uploading' | 'success' | 'error';
+    progress: number;
+    needsUpload: boolean;
+}
+
+export const INITIAL_UPLOAD_STATE: UploadFileState = {
+    file: null,
+    uploadId: null,
+    status: 'idle',
+    progress: 0,
+    needsUpload: false,
+};
