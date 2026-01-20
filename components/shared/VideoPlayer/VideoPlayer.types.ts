@@ -1,7 +1,7 @@
 import type { AVPlaybackStatus } from 'expo-av';
 
-// Public HLS test stream (Big Buck Bunny) - replace with actual Bunny.net URL
-export const TEST_HLS_URL = 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
+// Public HLS test stream (Apple's test video) - replace with actual Bunny.net URL
+export const TEST_HLS_URL = 'https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8';
 
 export interface VideoPlayerProps {
     uri: string;

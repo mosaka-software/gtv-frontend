@@ -2,15 +2,15 @@ import React, { useState } from 'react';
 import { ActivityIndicator, FlatList, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import EpisodeTile from '@/components/shared/EpisodeTile';
 import SpotlightHero from '@/components/shared/SpotlightHero';
 import TabView from '@/components/shared/TabView';
-import EpisodeTile from '@/components/shared/EpisodeTile';
-import VideoPlayerModal from '@/components/shared/VideoPlayerModal';
 import { TEST_HLS_URL } from '@/components/shared/VideoPlayer';
+import VideoPlayerModal from '@/components/shared/VideoPlayerModal';
 
 import { makeStyles } from './SeriesHomeScreen.styles';
-import { useSeriesHomeScreen } from './useSeriesHomeScreen';
 import type { SeriesHomeScreenProps } from './SeriesHomeScreen.types';
+import { useSeriesHomeScreen } from './useSeriesHomeScreen';
 
 const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
     seriesId,

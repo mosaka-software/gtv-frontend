@@ -14,11 +14,16 @@ const UploadEpisode: React.FC<UploadEpisodeProps> = ({
     onDataChange,
     onUploadVideo,
     onUploadThumbnail,
+    selectedVideoName,
 }) => {
     const styles = makeStyles();
     const strings = CmsStrings.episode;
     const headerStrings = isPilot ? strings.upload.pilot : strings.upload.regular;
     const { seriesOptions, isLoading: isLoadingSeries } = useSeriesOptions();
+
+    const videoDescription = selectedVideoName
+        ? `✓ ${selectedVideoName}`
+        : strings.upload.video.description;
 
     return (
         <View style={styles.container}>
@@ -59,7 +64,7 @@ const UploadEpisode: React.FC<UploadEpisodeProps> = ({
 
             <MediaUpload
                 title={strings.upload.video.title}
-                description={strings.upload.video.description}
+                description={videoDescription}
                 onPress={onUploadVideo}
             />
 

@@ -1,6 +1,7 @@
 import React from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import * as DocumentPicker from 'expo-document-picker';
 
 import CMSHeader from '@/components/createSeries/CMSHeader';
 import ButtonNavigation from '@/components/shared/ButtonNavigation';
@@ -18,7 +19,10 @@ const CreateEpisodeScreen: React.FC = () => {
         currentStep,
         totalSteps,
         episodeData,
+        videoStatusText,
+        selectedVideoName,
         updateEpisodeData,
+        setUploadState,
         handleBackPress,
         handleBack,
         handleContinue,
@@ -32,9 +36,25 @@ const CreateEpisodeScreen: React.FC = () => {
         return series?.label || '—';
     };
 
-    const handleUploadVideo = () => {
-        // TODO: Implement video picker
-        console.log('Upload video');
+    const handleUploadVideo = async () => {
+        const result = await DocumentPicker.getDocumentAsync({
+            type: 'video/*',
+            copyToCacheDirectory: true,
+        });
+
+        if (result.canceled) return;
+
+        const file = result.assets[0];
+        setUploadState({
+            file,
+            uploadId: null,
+            needsUpload: true,
+            status: 'idle',
+            progress: 0,
+        });
+
+        // Also update episodeData for form state
+        updateEpisodeData({ videoUri: file.uri });
     };
 
     const handleUploadThumbnail = () => {
@@ -57,6 +77,7 @@ const CreateEpisodeScreen: React.FC = () => {
                             onDataChange={(data) => updateEpisodeData(data)}
                             onUploadVideo={handleUploadVideo}
                             onUploadThumbnail={handleUploadThumbnail}
+                            selectedVideoName={selectedVideoName}
                         />
                     </View>
                 );
@@ -65,6 +86,7 @@ const CreateEpisodeScreen: React.FC = () => {
                     <EpisodeReviewStep
                         seriesLabel={getSeriesLabel(episodeData.selectedSeriesId)}
                         episodeData={episodeData}
+                        videoStatusText={videoStatusText}
                         onEditSeries={() => handleEditStep(EpisodeStep.UPLOAD)}
                         onEditDetails={() => handleEditStep(EpisodeStep.UPLOAD)}
                     />
