@@ -11,6 +11,9 @@ const ButtonNavigation: React.FC<ButtonNavigationProps> = ({
     onPublish,
     isPublishing = false,
     isContinueDisabled = false,
+    showDraftButton = false,
+    onSaveDraft,
+    isSavingDraft = false,
 }) => {
     const styles = makeStyles();
     const isFirstStep = currentStep === 1;
@@ -33,6 +36,27 @@ const ButtonNavigation: React.FC<ButtonNavigationProps> = ({
                 </Pressable>
             )}
 
+            {showDraftButton && isLastStep && onSaveDraft && (
+                <Pressable
+                    style={({ pressed }) => [
+                        styles.button,
+                        styles.draftButton,
+                        pressed && styles.draftButtonPressed,
+                        isSavingDraft && styles.buttonDisabled,
+                    ]}
+                    onPress={onSaveDraft}
+                    disabled={isSavingDraft || isPublishing}
+                    accessibilityRole="button"
+                    accessibilityLabel="Save as draft"
+                >
+                    {isSavingDraft ? (
+                        <ActivityIndicator color="#2383E2" size="small" />
+                    ) : (
+                        <Text style={styles.draftButtonText}>Save as Draft</Text>
+                    )}
+                </Pressable>
+            )}
+
             <Pressable
                 style={({ pressed }) => [
                     styles.button,
@@ -43,7 +67,7 @@ const ButtonNavigation: React.FC<ButtonNavigationProps> = ({
                 onPress={isLastStep ? onPublish : onContinue}
                 disabled={isContinueDisabled || isPublishing}
                 accessibilityRole="button"
-                accessibilityLabel={isLastStep ? 'Publish series' : 'Continue to next step'}
+                accessibilityLabel={isLastStep ? 'Publish' : 'Continue to next step'}
             >
                 {isPublishing ? (
                     <ActivityIndicator color="#FFFFFF" size="small" />

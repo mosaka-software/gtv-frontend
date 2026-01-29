@@ -38,4 +38,22 @@ export const makeStyles = () =>
             color: NOTION.textSecondary,
             lineHeight: 20,
         },
+        rowDisabled: {
+            opacity: 0.5,
+        },
+        comingSoonBadge: {
+            position: 'absolute',
+            top: 12,
+            right: 12,
+            backgroundColor: NOTION.backgroundSecondary,
+            paddingHorizontal: 8,
+            paddingVertical: 4,
+            borderRadius: 4,
+        },
+        comingSoonText: {
+            fontSize: 10,
+            fontWeight: '600',
+            color: NOTION.textSecondary,
+            textTransform: 'uppercase',
+        },
     });
