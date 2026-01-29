@@ -6,4 +6,8 @@ export interface ButtonNavigationProps {
     onPublish: () => void;
     isPublishing?: boolean;
     isContinueDisabled?: boolean;
+    // Optional draft button support
+    showDraftButton?: boolean;
+    onSaveDraft?: () => void;
+    isSavingDraft?: boolean;
 }

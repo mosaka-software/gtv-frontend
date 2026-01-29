@@ -46,4 +46,17 @@ export const makeStyles = () =>
         buttonDisabled: {
             opacity: 0.5,
         },
+        draftButton: {
+            backgroundColor: NOTION.white,
+            borderWidth: 1,
+            borderColor: NOTION.accent,
+        },
+        draftButtonPressed: {
+            backgroundColor: '#F0F7FF',
+        },
+        draftButtonText: {
+            fontSize: 16,
+            fontWeight: '500',
+            color: NOTION.accent,
+        },
     });

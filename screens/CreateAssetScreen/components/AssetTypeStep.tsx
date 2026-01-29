@@ -18,28 +18,40 @@ const AssetTypeStep: React.FC<AssetTypeStepProps> = ({
         <View style={styles.container}>
             <Text style={styles.title}>Select Asset Type</Text>
 
-            {ASSET_TYPE_CONFIGS.map((config) => (
-                <Pressable
-                    key={config.type}
-                    style={[
-                        styles.row,
-                        selectedType === config.type && styles.rowSelected,
-                    ]}
-                    onPress={() => onSelectType(config.type)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Select ${config.title} asset type`}
-                >
-                    <Text
+            {ASSET_TYPE_CONFIGS.map((config) => {
+                const isDisabled = config.disabled === true;
+                const isSelected = selectedType === config.type;
+
+                return (
+                    <Pressable
+                        key={config.type}
                         style={[
-                            styles.rowTitle,
-                            selectedType === config.type && styles.rowTitleSelected,
+                            styles.row,
+                            isSelected && styles.rowSelected,
+                            isDisabled && styles.rowDisabled,
                         ]}
+                        onPress={() => !isDisabled && onSelectType(config.type)}
+                        disabled={isDisabled}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Select ${config.title} asset type`}
                     >
-                        {config.title}
-                    </Text>
-                    <Text style={styles.rowDescription}>{config.description}</Text>
-                </Pressable>
-            ))}
+                        {isDisabled && (
+                            <View style={styles.comingSoonBadge}>
+                                <Text style={styles.comingSoonText}>Coming Soon</Text>
+                            </View>
+                        )}
+                        <Text
+                            style={[
+                                styles.rowTitle,
+                                isSelected && styles.rowTitleSelected,
+                            ]}
+                        >
+                            {config.title}
+                        </Text>
+                        <Text style={styles.rowDescription}>{config.description}</Text>
+                    </Pressable>
+                );
+            })}
         </View>
     );
 };

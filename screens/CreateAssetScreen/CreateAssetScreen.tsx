@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import * as DocumentPicker from 'expo-document-picker';
 
 import CMSHeader from '@/components/createSeries/CMSHeader';
 import ButtonNavigation, { useButtonNavigation } from '@/components/shared/ButtonNavigation';
 import ProgressBar from '@/components/shared/ProgressBar';
-import { mockSeriesOptions } from '@/data/mockSeries';
+import { useSeriesOptions } from '@/modules/UploadEpisode';
 
 import AssetTypeStep from './components/AssetTypeStep';
 import AssetSettingsStep from './components/AssetSettingsStep';
@@ -17,6 +18,7 @@ import {
     AssetStep,
     AssetType,
     ASSET_TYPE_CONFIGS,
+    INITIAL_ASSET_FORM_DATA,
     type AssetFormData,
 } from './CreateAssetScreen.types';
 
@@ -25,12 +27,11 @@ const TOTAL_STEPS = 3;
 const CreateAssetScreen: React.FC = () => {
     const styles = makeStyles();
     const router = useRouter();
+    const { seriesOptions } = useSeriesOptions();
 
     const [currentStep, setCurrentStep] = useState<AssetStep>(AssetStep.SELECT_TYPE);
-    const [assetData, setAssetData] = useState<AssetFormData>({
-        assetType: null,
-        selectedSeriesId: '',
-    });
+    const [assetData, setAssetData] = useState<AssetFormData>(INITIAL_ASSET_FORM_DATA);
+    const [selectedThumbnailName, setSelectedThumbnailName] = useState<string | null>(null);
 
     const updateAssetData = (data: Partial<AssetFormData>) => {
         setAssetData((prev) => ({ ...prev, ...data }));
@@ -40,13 +41,32 @@ const CreateAssetScreen: React.FC = () => {
         router.back();
     };
 
+    const handleUploadThumbnail = async () => {
+        const result = await DocumentPicker.getDocumentAsync({
+            type: 'image/*',
+            copyToCacheDirectory: true,
+        });
+
+        if (result.canceled) return;
+
+        const file = result.assets[0];
+        setSelectedThumbnailName(file.name ?? null);
+        updateAssetData({ thumbnailUri: file.uri });
+    };
+
+    const handleSaveDraft = () => {
+        console.log('Saving as draft:', assetData);
+        // TODO: Implement draft save logic
+        router.back();
+    };
+
     const { handleBack, handleContinue, handlePublish } = useButtonNavigation({
         currentStep,
         totalSteps: TOTAL_STEPS,
         setCurrentStep,
         onPublish: () => {
-            // TODO: Implement publish logic
             console.log('Publishing asset:', assetData);
+            // TODO: Implement publish logic
             router.back();
         },
     });
@@ -56,7 +76,7 @@ const CreateAssetScreen: React.FC = () => {
     };
 
     const getSeriesLabel = (seriesId: string): string => {
-        const series = mockSeriesOptions.find((s) => s.value === seriesId);
+        const series = seriesOptions.find((s) => s.value === seriesId);
         return series?.label || '—';
     };
 
@@ -85,11 +105,10 @@ const CreateAssetScreen: React.FC = () => {
                     <View style={styles.stepContainer}>
                         <AssetSettingsStep
                             assetType={assetData.assetType!}
-                            selectedSeriesId={assetData.selectedSeriesId}
-                            seriesOptions={mockSeriesOptions}
-                            onSeriesChange={(seriesId) =>
-                                updateAssetData({ selectedSeriesId: seriesId })
-                            }
+                            formData={assetData}
+                            onFormDataChange={updateAssetData}
+                            onUploadThumbnail={handleUploadThumbnail}
+                            selectedThumbnailName={selectedThumbnailName}
                         />
                     </View>
                 );
@@ -98,6 +117,7 @@ const CreateAssetScreen: React.FC = () => {
                     <AssetReviewStep
                         assetTypeLabel={getAssetTypeLabel(assetData.assetType)}
                         seriesLabel={getSeriesLabel(assetData.selectedSeriesId)}
+                        formData={assetData}
                         onEditAssetType={() => handleEditStep(AssetStep.SELECT_TYPE)}
                         onEditSettings={() => handleEditStep(AssetStep.SETTINGS)}
                     />
@@ -114,14 +134,20 @@ const CreateAssetScreen: React.FC = () => {
                 <ProgressBar currentStep={currentStep} totalSteps={TOTAL_STEPS} />
             </View>
 
-            <ScrollView
-                style={styles.scrollView}
-                contentContainerStyle={styles.scrollContent}
-                showsVerticalScrollIndicator={false}
-                keyboardShouldPersistTaps="handled"
+            <KeyboardAvoidingView
+                style={styles.keyboardAvoidingView}
+                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+                keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
             >
-                {renderStepContent()}
-            </ScrollView>
+                <ScrollView
+                    style={styles.scrollView}
+                    contentContainerStyle={styles.scrollContent}
+                    showsVerticalScrollIndicator={false}
+                    keyboardShouldPersistTaps="handled"
+                >
+                    {renderStepContent()}
+                </ScrollView>
+            </KeyboardAvoidingView>
 
             <View style={styles.bottomSection}>
                 <ButtonNavigation
@@ -131,6 +157,8 @@ const CreateAssetScreen: React.FC = () => {
                     onContinue={handleContinue}
                     onPublish={handlePublish}
                     isContinueDisabled={isContinueDisabled}
+                    showDraftButton={true}
+                    onSaveDraft={handleSaveDraft}
                 />
             </View>
         </SafeAreaView>

@@ -10,6 +10,9 @@ export const makeStyles = () =>
         topSection: {
             // Fixed at top
         },
+        keyboardAvoidingView: {
+            flex: 1,
+        },
         scrollView: {
             flex: 1,
             backgroundColor: NOTION.backgroundSecondary,

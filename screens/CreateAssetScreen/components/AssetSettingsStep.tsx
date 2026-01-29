@@ -1,63 +1,174 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, ActivityIndicator } from 'react-native';
 import Dropdown from '@/components/shared/Dropdown';
-import { AssetType, ASSET_TYPE_CONFIGS } from '../CreateAssetScreen.types';
+import FreeTextInput, { InputType } from '@/components/shared/FreeTextInput';
+import MediaUpload from '@/components/shared/MediaUpload';
+import SegmentedControl from '@/components/shared/SegmentedControl';
+import Checkbox from '@/components/shared/Checkbox';
+import DateTimePicker from '@/components/shared/DateTimePicker';
+import { useSeriesOptions } from '@/modules/UploadEpisode';
+import {
+    AssetType,
+    ExperienceType,
+    ASSET_TYPE_CONFIGS,
+    type AssetFormData,
+} from '../CreateAssetScreen.types';
 import { makeStyles } from './AssetSettingsStep.styles';
-import type { SeriesOption } from '@/data/mockSeries';
 
 interface AssetSettingsStepProps {
     assetType: AssetType;
-    selectedSeriesId: string;
-    seriesOptions: readonly SeriesOption[];
-    onSeriesChange: (seriesId: string) => void;
+    formData: AssetFormData;
+    onFormDataChange: (data: Partial<AssetFormData>) => void;
+    onUploadThumbnail: () => void;
+    selectedThumbnailName?: string | null;
 }
+
+const EXPERIENCE_TYPE_OPTIONS = ['In-Person', 'Virtual'];
 
 const AssetSettingsStep: React.FC<AssetSettingsStepProps> = ({
     assetType,
-    selectedSeriesId,
-    seriesOptions,
-    onSeriesChange,
+    formData,
+    onFormDataChange,
+    onUploadThumbnail,
+    selectedThumbnailName,
 }) => {
     const styles = makeStyles();
+    const { seriesOptions, isLoading: isLoadingSeries } = useSeriesOptions();
 
     const getAssetTypeLabel = (): string => {
         const config = ASSET_TYPE_CONFIGS.find((c) => c.type === assetType);
         return config?.title || 'Asset';
     };
 
-    const getPlaceholderHint = (): string => {
-        switch (assetType) {
-            case AssetType.PHYSICAL:
-                return 'Configure merch, props, costumes settings here';
-            case AssetType.DIGITAL:
-                return 'Configure BTS footage, personalized video settings here';
-            case AssetType.EXPERIENTIAL:
-                return 'Configure release party, test screening settings here';
-            case AssetType.CUSTOM:
-                return 'Describe your custom asset idea here';
-            default:
-                return 'Asset settings will appear here';
-        }
+    const handleExperienceTypeChange = (index: number) => {
+        onFormDataChange({
+            experienceType:
+                index === 0 ? ExperienceType.IN_PERSON : ExperienceType.VIRTUAL,
+        });
     };
+
+    const experienceTypeIndex =
+        formData.experienceType === ExperienceType.IN_PERSON ? 0 : 1;
+
+    const thumbnailDescription = selectedThumbnailName
+        ? `✓ ${selectedThumbnailName}`
+        : 'Tap to upload a thumbnail image';
 
     return (
         <View style={styles.container}>
-            <Text style={styles.title}>Asset Settings</Text>
+            <Text style={styles.title}>{getAssetTypeLabel()} Asset Settings</Text>
+            <Text style={styles.subtitle}>
+                Configure your {getAssetTypeLabel().toLowerCase()} asset details
+            </Text>
 
-            <Dropdown
-                label="Select Series/Film"
-                placeholder="Choose a series or film..."
-                value={selectedSeriesId}
-                options={seriesOptions}
-                onChange={onSeriesChange}
+            {/* Parent Series Dropdown */}
+            {isLoadingSeries ? (
+                <ActivityIndicator size="small" />
+            ) : (
+                <Dropdown
+                    label="Parent Series"
+                    placeholder="Select a series..."
+                    value={formData.selectedSeriesId}
+                    options={seriesOptions}
+                    onChange={(selectedSeriesId) =>
+                        onFormDataChange({ selectedSeriesId })
+                    }
+                />
+            )}
+
+            {/* Common Fields */}
+            <FreeTextInput
+                title="Display Name"
+                placeholder="Enter asset display name..."
+                value={formData.displayName}
+                onChangeText={(displayName) => onFormDataChange({ displayName })}
+                maxLength={100}
+                inputType={InputType.TITLE}
             />
 
-            <View style={styles.cmsPlaceholder}>
-                <Text style={styles.cmsPlaceholderTitle}>
-                    {getAssetTypeLabel()} Asset CMS - Coming Soon
-                </Text>
-                <Text style={styles.cmsPlaceholderHint}>{getPlaceholderHint()}</Text>
-            </View>
+            <FreeTextInput
+                title="Description"
+                placeholder="Describe your asset..."
+                value={formData.description}
+                onChangeText={(description) => onFormDataChange({ description })}
+                maxLength={500}
+                inputType={InputType.DESCRIPTION}
+            />
+
+            <FreeTextInput
+                title="Price ($)"
+                placeholder="0.00"
+                value={formData.price}
+                onChangeText={(price) => onFormDataChange({ price })}
+                maxLength={10}
+                inputType={InputType.TITLE}
+            />
+
+            <FreeTextInput
+                title="Quantity (leave empty for unlimited)"
+                placeholder="Unlimited"
+                value={formData.quantity}
+                onChangeText={(quantity) => onFormDataChange({ quantity })}
+                maxLength={10}
+                inputType={InputType.TITLE}
+            />
+
+            {/* Digital-Specific Fields */}
+            {assetType === AssetType.DIGITAL && (
+                <>
+                    <Text style={styles.sectionTitle}>Digital Asset Options</Text>
+                    <MediaUpload
+                        title="Thumbnail (Optional)"
+                        description={thumbnailDescription}
+                        onPress={onUploadThumbnail}
+                    />
+                </>
+            )}
+
+            {/* Experiential-Specific Fields */}
+            {assetType === AssetType.EXPERIENTIAL && (
+                <>
+                    <Text style={styles.sectionTitle}>Event Details</Text>
+
+                    <DateTimePicker
+                        label="Event Date & Time"
+                        value={formData.eventDate}
+                        onChange={(eventDate) => onFormDataChange({ eventDate })}
+                        placeholder="Select date and time..."
+                    />
+
+                    <SegmentedControl
+                        label="Experience Type"
+                        options={EXPERIENCE_TYPE_OPTIONS}
+                        selectedIndex={experienceTypeIndex}
+                        onChange={handleExperienceTypeChange}
+                    />
+
+                    {formData.experienceType === ExperienceType.IN_PERSON && (
+                        <FreeTextInput
+                            title="Location"
+                            placeholder="Enter venue address..."
+                            value={formData.location}
+                            onChangeText={(location) => onFormDataChange({ location })}
+                            maxLength={200}
+                            inputType={InputType.TITLE}
+                        />
+                    )}
+
+                    {formData.experienceType === ExperienceType.VIRTUAL && (
+                        <Checkbox
+                            label="Use platform video conferencing"
+                            isChecked={formData.usePlatformVideoConferencing}
+                            onToggle={() =>
+                                onFormDataChange({
+                                    usePlatformVideoConferencing:
+                                        !formData.usePlatformVideoConferencing,
+                                })
+                            }
+                        />
+                    )}
+                </>
+            )}
         </View>
     );
 };
