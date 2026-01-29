@@ -47,6 +47,13 @@ export interface AssetFormData {
     experienceType: ExperienceType;
     location: string;
     usePlatformVideoConferencing: boolean;
+
+    // Custom-specific
+    customAssetName: string;
+    customAssetDescription: string;
+    distributionMethod: string;
+    teamAssistance: string;
+    supportingMediaUri: string | null;
 }
 
 export const INITIAL_ASSET_FORM_DATA: AssetFormData = {
@@ -61,6 +68,11 @@ export const INITIAL_ASSET_FORM_DATA: AssetFormData = {
     experienceType: ExperienceType.IN_PERSON,
     location: '',
     usePlatformVideoConferencing: true,
+    customAssetName: '',
+    customAssetDescription: '',
+    distributionMethod: '',
+    teamAssistance: '',
+    supportingMediaUri: null,
 };
 
 export const ASSET_TYPE_CONFIGS: readonly AssetTypeConfig[] = [
@@ -84,6 +96,5 @@ export const ASSET_TYPE_CONFIGS: readonly AssetTypeConfig[] = [
         type: AssetType.CUSTOM,
         title: 'Custom Asset',
         description: 'design your own sellable asset and our team will reach out to discuss creating a bespoke product item',
-        disabled: true,
     },
 ];

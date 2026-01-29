@@ -14,6 +14,7 @@ const ButtonNavigation: React.FC<ButtonNavigationProps> = ({
     showDraftButton = false,
     onSaveDraft,
     isSavingDraft = false,
+    primaryButtonText,
 }) => {
     const styles = makeStyles();
     const isFirstStep = currentStep === 1;
@@ -67,13 +68,13 @@ const ButtonNavigation: React.FC<ButtonNavigationProps> = ({
                 onPress={isLastStep ? onPublish : onContinue}
                 disabled={isContinueDisabled || isPublishing}
                 accessibilityRole="button"
-                accessibilityLabel={isLastStep ? 'Publish' : 'Continue to next step'}
+                accessibilityLabel={isLastStep ? (primaryButtonText ?? 'Publish') : 'Continue to next step'}
             >
                 {isPublishing ? (
                     <ActivityIndicator color="#FFFFFF" size="small" />
                 ) : (
                     <Text style={styles.primaryButtonText}>
-                        {isLastStep ? 'Publish' : 'Continue'}
+                        {isLastStep ? (primaryButtonText ?? 'Publish') : 'Continue'}
                     </Text>
                 )}
             </Pressable>

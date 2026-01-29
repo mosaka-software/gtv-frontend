@@ -28,11 +28,17 @@ const AssetReviewStep: React.FC<AssetReviewStepProps> = ({
     const { formatDateTime, formatPrice, formatQuantity, getExperienceTypeLabel } =
         useAssetReviewStep();
 
+    const isCustomAsset = formData.assetType === AssetType.CUSTOM;
+
     return (
         <View style={styles.container}>
-            <Text style={styles.title}>Review & Publish</Text>
+            <Text style={styles.title}>
+                {isCustomAsset ? 'Review & Submit' : 'Review & Publish'}
+            </Text>
             <Text style={styles.subtitle}>
-                Review your asset before publishing
+                {isCustomAsset
+                    ? 'Review your custom asset request before submitting'
+                    : 'Review your asset before publishing'}
             </Text>
 
             {/* Asset Type Section */}
@@ -42,8 +48,49 @@ const AssetReviewStep: React.FC<AssetReviewStepProps> = ({
                 </View>
             </ReviewSection>
 
-            {/* Asset Details Section */}
-            <ReviewSection title="Asset Details" onEdit={onEditSettings}>
+            {/* Custom Asset Details Section */}
+            {isCustomAsset && (
+                <ReviewSection title="Request Details" onEdit={onEditSettings}>
+                    <View style={styles.field}>
+                        <Text style={styles.fieldLabel}>Asset Name</Text>
+                        <Text style={styles.fieldValue}>
+                            {formData.customAssetName || '—'}
+                        </Text>
+                    </View>
+
+                    <View style={styles.field}>
+                        <Text style={styles.fieldLabel}>Description</Text>
+                        <Text style={styles.fieldValue}>
+                            {formData.customAssetDescription || '—'}
+                        </Text>
+                    </View>
+
+                    <View style={styles.field}>
+                        <Text style={styles.fieldLabel}>Distribution Method</Text>
+                        <Text style={styles.fieldValue}>
+                            {formData.distributionMethod || '—'}
+                        </Text>
+                    </View>
+
+                    <View style={styles.field}>
+                        <Text style={styles.fieldLabel}>Team Assistance</Text>
+                        <Text style={styles.fieldValue}>
+                            {formData.teamAssistance || '—'}
+                        </Text>
+                    </View>
+
+                    <View style={styles.field}>
+                        <Text style={styles.fieldLabel}>Supporting Media</Text>
+                        <Text style={styles.fieldValue}>
+                            {formData.supportingMediaUri ? '✓ Uploaded' : '—'}
+                        </Text>
+                    </View>
+                </ReviewSection>
+            )}
+
+            {/* Standard Asset Details Section */}
+            {!isCustomAsset && (
+                <ReviewSection title="Asset Details" onEdit={onEditSettings}>
                 <View style={styles.field}>
                     <Text style={styles.fieldLabel}>Series/Film</Text>
                     <Text style={styles.fieldValue}>{seriesLabel || '—'}</Text>
@@ -130,6 +177,7 @@ const AssetReviewStep: React.FC<AssetReviewStepProps> = ({
                     </>
                 )}
             </ReviewSection>
+            )}
         </View>
     );
 };

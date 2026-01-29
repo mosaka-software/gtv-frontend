@@ -6,6 +6,7 @@ import * as DocumentPicker from 'expo-document-picker';
 
 import CMSHeader from '@/components/createSeries/CMSHeader';
 import ButtonNavigation, { useButtonNavigation } from '@/components/shared/ButtonNavigation';
+import InfoPopover from '@/components/shared/InfoPopover';
 import ProgressBar from '@/components/shared/ProgressBar';
 import { useSeriesOptions } from '@/modules/UploadEpisode';
 
@@ -32,6 +33,10 @@ const CreateAssetScreen: React.FC = () => {
     const [currentStep, setCurrentStep] = useState<AssetStep>(AssetStep.SELECT_TYPE);
     const [assetData, setAssetData] = useState<AssetFormData>(INITIAL_ASSET_FORM_DATA);
     const [selectedThumbnailName, setSelectedThumbnailName] = useState<string | null>(null);
+    const [selectedSupportingMediaName, setSelectedSupportingMediaName] = useState<string | null>(null);
+    const [showSuccessPopover, setShowSuccessPopover] = useState(false);
+
+    const isCustomAsset = assetData.assetType === AssetType.CUSTOM;
 
     const updateAssetData = (data: Partial<AssetFormData>) => {
         setAssetData((prev) => ({ ...prev, ...data }));
@@ -54,6 +59,19 @@ const CreateAssetScreen: React.FC = () => {
         updateAssetData({ thumbnailUri: file.uri });
     };
 
+    const handleUploadSupportingMedia = async () => {
+        const result = await DocumentPicker.getDocumentAsync({
+            type: ['image/*', 'video/*'],
+            copyToCacheDirectory: true,
+        });
+
+        if (result.canceled) return;
+
+        const file = result.assets[0];
+        setSelectedSupportingMediaName(file.name ?? null);
+        updateAssetData({ supportingMediaUri: file.uri });
+    };
+
     const handleSaveDraft = () => {
         console.log('Saving as draft:', assetData);
         // TODO: Implement draft save logic
@@ -65,11 +83,21 @@ const CreateAssetScreen: React.FC = () => {
         totalSteps: TOTAL_STEPS,
         setCurrentStep,
         onPublish: () => {
-            console.log('Publishing asset:', assetData);
-            // TODO: Implement publish logic
-            router.back();
+            if (isCustomAsset) {
+                console.log('Submitting custom asset request:', assetData);
+                setShowSuccessPopover(true);
+            } else {
+                console.log('Publishing asset:', assetData);
+                // TODO: Implement publish logic
+                router.back();
+            }
         },
     });
+
+    const handleDismissSuccessPopover = () => {
+        setShowSuccessPopover(false);
+        router.back();
+    };
 
     const handleEditStep = (step: AssetStep) => {
         setCurrentStep(step);
@@ -109,6 +137,8 @@ const CreateAssetScreen: React.FC = () => {
                             onFormDataChange={updateAssetData}
                             onUploadThumbnail={handleUploadThumbnail}
                             selectedThumbnailName={selectedThumbnailName}
+                            onUploadSupportingMedia={handleUploadSupportingMedia}
+                            selectedSupportingMediaName={selectedSupportingMediaName}
                         />
                     </View>
                 );
@@ -157,10 +187,18 @@ const CreateAssetScreen: React.FC = () => {
                     onContinue={handleContinue}
                     onPublish={handlePublish}
                     isContinueDisabled={isContinueDisabled}
-                    showDraftButton={true}
+                    showDraftButton={!isCustomAsset}
                     onSaveDraft={handleSaveDraft}
+                    primaryButtonText={isCustomAsset ? 'Submit' : undefined}
                 />
             </View>
+
+            <InfoPopover
+                visible={showSuccessPopover}
+                title="Custom Asset Request Submitted!"
+                subtitle="We'll be in touch soon!"
+                onDismiss={handleDismissSuccessPopover}
+            />
         </SafeAreaView>
     );
 };

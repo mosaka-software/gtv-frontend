@@ -21,6 +21,8 @@ interface AssetSettingsStepProps {
     onFormDataChange: (data: Partial<AssetFormData>) => void;
     onUploadThumbnail: () => void;
     selectedThumbnailName?: string | null;
+    onUploadSupportingMedia?: () => void;
+    selectedSupportingMediaName?: string | null;
 }
 
 const EXPERIENCE_TYPE_OPTIONS = ['In-Person', 'Virtual'];
@@ -31,6 +33,8 @@ const AssetSettingsStep: React.FC<AssetSettingsStepProps> = ({
     onFormDataChange,
     onUploadThumbnail,
     selectedThumbnailName,
+    onUploadSupportingMedia,
+    selectedSupportingMediaName,
 }) => {
     const styles = makeStyles();
     const { seriesOptions, isLoading: isLoadingSeries } = useSeriesOptions();
@@ -53,6 +57,72 @@ const AssetSettingsStep: React.FC<AssetSettingsStepProps> = ({
     const thumbnailDescription = selectedThumbnailName
         ? `✓ ${selectedThumbnailName}`
         : 'Tap to upload a thumbnail image';
+
+    const supportingMediaDescription = selectedSupportingMediaName
+        ? `✓ ${selectedSupportingMediaName}`
+        : 'Tap to upload a photo or video';
+
+    // Custom Asset has a completely different form
+    if (assetType === AssetType.CUSTOM) {
+        return (
+            <View style={styles.container}>
+                <Text style={styles.title}>Custom Asset Request</Text>
+                <Text style={styles.subtitle}>
+                    Tell us about your custom asset idea
+                </Text>
+
+                <FreeTextInput
+                    title="Asset Name"
+                    placeholder="Enter asset name..."
+                    value={formData.customAssetName}
+                    onChangeText={(customAssetName) =>
+                        onFormDataChange({ customAssetName })
+                    }
+                    maxLength={100}
+                    inputType={InputType.TITLE}
+                />
+
+                <FreeTextInput
+                    title="Asset Description (include any relevant links)"
+                    placeholder="Describe your asset idea..."
+                    value={formData.customAssetDescription}
+                    onChangeText={(customAssetDescription) =>
+                        onFormDataChange({ customAssetDescription })
+                    }
+                    maxLength={1000}
+                    inputType={InputType.DESCRIPTION}
+                />
+
+                <FreeTextInput
+                    title="How would you want this asset distributed?"
+                    placeholder="e.g., via email, GTV platform, physically, another platform..."
+                    value={formData.distributionMethod}
+                    onChangeText={(distributionMethod) =>
+                        onFormDataChange({ distributionMethod })
+                    }
+                    maxLength={500}
+                    inputType={InputType.DESCRIPTION}
+                />
+
+                <FreeTextInput
+                    title="How can our team assist?"
+                    placeholder="Tell us how we can help..."
+                    value={formData.teamAssistance}
+                    onChangeText={(teamAssistance) =>
+                        onFormDataChange({ teamAssistance })
+                    }
+                    maxLength={500}
+                    inputType={InputType.DESCRIPTION}
+                />
+
+                <MediaUpload
+                    title="Supporting Media (Optional)"
+                    description={supportingMediaDescription}
+                    onPress={onUploadSupportingMedia ?? (() => {})}
+                />
+            </View>
+        );
+    }
 
     return (
         <View style={styles.container}>
