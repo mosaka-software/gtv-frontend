@@ -3,7 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as DocumentPicker from 'expo-document-picker';
 
-import CMSHeader from '@/components/createSeries/CMSHeader';
+import PageHeader from '@/components/shared/PageHeader';
 import ButtonNavigation from '@/components/shared/ButtonNavigation';
 import ProgressBar from '@/components/shared/ProgressBar';
 import UploadEpisode, { useSeriesOptions } from '@/modules/UploadEpisode';
@@ -100,7 +100,7 @@ const CreateEpisodeScreen: React.FC = () => {
         <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
             {/* Fixed Top Section */}
             <View style={styles.topSection}>
-                <CMSHeader title="Add Episode" onBackPress={handleBackPress} />
+                <PageHeader title="Add Episode" onBackPress={handleBackPress} />
                 <ProgressBar currentStep={currentStep} totalSteps={totalSteps} />
             </View>
 

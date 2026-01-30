@@ -1,12 +1,12 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { makeStyles } from './CMSHeader.styles';
-import type { CMSHeaderProps } from './CMSHeader.types';
+import { makeStyles } from './PageHeader.styles';
+import type { PageHeaderProps } from './PageHeader.types';
 
 const ICON_COLOR = '#37352F';
 
-const CMSHeader: React.FC<CMSHeaderProps> = ({ title, onBackPress }) => {
+const PageHeader: React.FC<PageHeaderProps> = ({ title, onBackPress }) => {
     const styles = makeStyles();
 
     return (
@@ -26,4 +26,4 @@ const CMSHeader: React.FC<CMSHeaderProps> = ({ title, onBackPress }) => {
     );
 };
 
-export default CMSHeader;
+export default PageHeader;

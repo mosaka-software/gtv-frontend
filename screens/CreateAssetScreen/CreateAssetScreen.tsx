@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import * as DocumentPicker from 'expo-document-picker';
 
-import CMSHeader from '@/components/createSeries/CMSHeader';
+import PageHeader from '@/components/shared/PageHeader';
 import ButtonNavigation, { useButtonNavigation } from '@/components/shared/ButtonNavigation';
 import InfoPopover from '@/components/shared/InfoPopover';
 import ProgressBar from '@/components/shared/ProgressBar';
@@ -160,7 +160,7 @@ const CreateAssetScreen: React.FC = () => {
     return (
         <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
             <View style={styles.topSection}>
-                <CMSHeader title="Create Asset" onBackPress={handleBackPress} />
+                <PageHeader title="Create Asset" onBackPress={handleBackPress} />
                 <ProgressBar currentStep={currentStep} totalSteps={TOTAL_STEPS} />
             </View>
 

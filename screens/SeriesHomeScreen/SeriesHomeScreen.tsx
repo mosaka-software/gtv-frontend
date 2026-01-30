@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, FlatList, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 
 import EpisodeTile from '@/components/shared/EpisodeTile';
+import PageHeader from '@/components/shared/PageHeader';
 import SpotlightHero from '@/components/shared/SpotlightHero';
 import TabView from '@/components/shared/TabView';
 import { TEST_HLS_URL } from '@/components/shared/VideoPlayer';
@@ -18,8 +20,13 @@ const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
     seriesDescription,
 }) => {
     const styles = makeStyles();
+    const router = useRouter();
     const [videoModalVisible, setVideoModalVisible] = useState(false);
     const [currentVideoUri, setCurrentVideoUri] = useState('');
+
+    const handleBackPress = () => {
+        router.back();
+    };
 
     const {
         episodes,
@@ -100,6 +107,7 @@ const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
 
     return (
         <SafeAreaView style={styles.container} edges={['top']}>
+            <PageHeader title={seriesTitle} onBackPress={handleBackPress} />
             <SpotlightHero
                 thumbnailUri={null}
                 title={seriesTitle}
