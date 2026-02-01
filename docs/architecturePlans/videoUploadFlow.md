@@ -427,12 +427,220 @@ This architecture keeps the publish flow simple and non-blocking - the user publ
 
 ---
 
+## Bunny TUS Integration (Production Implementation)
+
+The production implementation uses Bunny's TUS (resumable upload) protocol instead of simple PUT uploads.
+
+### Dependencies
+
+```bash
+npm install tus-js-client
+```
+
+### Backend Endpoint
+
+```python
+@app.post("/videos/create-upload")
+def create_video_upload(title: str):
+    """Create a Bunny video, save to DB, and return TUS upload credentials."""
+    video = bunny.create_video(title)
+    video_id = video["guid"]
+    db.bunny_videos.create(guid=video_id, episode_id=None)
+    headers = bunny.tus_presign_headers(video_id)
+    return JSONResponse({
+        "videoId": video_id,
+        "libraryId": headers["LibraryId"],
+        "signature": headers["AuthorizationSignature"],
+        "expirationTime": headers["AuthorizationExpire"],
+    })
+```
+
+### TUS Credentials Response
+
+```typescript
+interface TusUploadCredentials {
+    videoId: string;       // Bunny video GUID
+    libraryId: string;     // Bunny library ID
+    signature: string;     // AuthorizationSignature header
+    expirationTime: string; // AuthorizationExpire header
+}
+```
+
+### Video Service (Production)
+
+```typescript
+// services/video/video.service.ts
+import { apiClient } from '../config';
+
+export interface TusUploadCredentials {
+    videoId: string;
+    libraryId: string;
+    signature: string;
+    expirationTime: string;
+}
+
+export const videoService = {
+    /**
+     * Create a Bunny video and get TUS upload credentials
+     * @param title - Video title (auto-generated: video-{timestamp})
+     */
+    createVideoUpload: async (title: string): Promise<TusUploadCredentials> => {
+        return apiClient.postWithParams<TusUploadCredentials>(
+            '/videos/create-upload',
+            { title }
+        );
+    },
+};
+```
+
+### TUS Upload Implementation
+
+```typescript
+// services/video/useVideoUpload.ts
+import * as tus from 'tus-js-client';
+import { videoService, type TusUploadCredentials } from './video.service';
+
+const BUNNY_TUS_ENDPOINT = 'https://video.bunnycdn.com/tusupload';
+
+export const useVideoUpload = () => {
+    const [uploadState, setUploadState] = useState<UploadFileState>(INITIAL_UPLOAD_STATE);
+
+    const uploadWithTus = useCallback(
+        async (
+            file: DocumentPickerAsset,
+            credentials: TusUploadCredentials,
+        ) => {
+            const fileResp = await fetch(file.uri);
+            const blob = await fileResp.blob();
+
+            return new Promise<void>((resolve, reject) => {
+                const upload = new tus.Upload(blob, {
+                    endpoint: BUNNY_TUS_ENDPOINT,
+                    retryDelays: [0, 3000, 5000, 10000, 20000],
+                    headers: {
+                        AuthorizationSignature: credentials.signature,
+                        AuthorizationExpire: credentials.expirationTime,
+                        VideoId: credentials.videoId,
+                        LibraryId: credentials.libraryId,
+                    },
+                    metadata: {
+                        filetype: file.mimeType || 'video/mp4',
+                        title: `video-${Date.now()}`,
+                    },
+                    onProgress: (bytesUploaded, bytesTotal) => {
+                        const progress = bytesUploaded / bytesTotal;
+                        setUploadState(prev => ({ ...prev, progress }));
+                    },
+                    onSuccess: () => resolve(),
+                    onError: (error) => reject(error),
+                });
+
+                // Check for previous uploads to resume
+                upload.findPreviousUploads().then((previousUploads) => {
+                    if (previousUploads.length) {
+                        upload.resumeFromPreviousUpload(previousUploads[0]);
+                    }
+                    upload.start();
+                });
+            });
+        },
+        []
+    );
+
+    const startUpload = useCallback(
+        async (file: DocumentPickerAsset) => {
+            setUploadState(prev => ({
+                ...prev,
+                status: 'uploading',
+                needsUpload: false,
+                progress: 0,
+            }));
+
+            try {
+                // Step 1: Get TUS credentials from backend
+                const title = `video-${Date.now()}`;
+                const credentials = await videoService.createVideoUpload(title);
+
+                // Step 2: Upload using TUS protocol
+                await uploadWithTus(file, credentials);
+
+                // Step 3: Mark success with videoId
+                setUploadState(prev => ({
+                    ...prev,
+                    status: 'success',
+                    uploadId: credentials.videoId,
+                    progress: 1,
+                }));
+            } catch (error) {
+                console.error('Upload failed:', error);
+                setUploadState(prev => ({
+                    ...prev,
+                    status: 'error',
+                }));
+            }
+        },
+        [uploadWithTus]
+    );
+
+    return { uploadState, setUploadState, startUpload };
+};
+```
+
+### Episode Creation with Video GUID
+
+When publishing, include the video GUID:
+
+```typescript
+// In useCreateEpisodeScreen.ts
+onPublish: async () => {
+    const payload = {
+        series_id: Number(episodeData.selectedSeriesId),
+        title: episodeData.title,
+        description: episodeData.description,
+        video_guid: uploadState.uploadId,  // Bunny video GUID
+    };
+    const episode = await episodeService.create(payload);
+};
+```
+
+### TUS Upload Flow
+
+```
+User selects video file
+         ↓
+Navigate to Review step (triggers upload)
+         ↓
+Call POST /videos/create-upload?title=video-{timestamp}
+         ↓
+Receive: { videoId, libraryId, signature, expirationTime }
+         ↓
+Start TUS upload to https://video.bunnycdn.com/tusupload
+  Headers: AuthorizationSignature, AuthorizationExpire, VideoId, LibraryId
+         ↓
+Track progress via onProgress callback
+         ↓
+On success: store videoId as uploadId
+         ↓
+On publish: include video_guid in episode creation
+```
+
+### TUS Benefits
+
+| Feature | Benefit |
+|---------|---------|
+| Resumable uploads | Upload continues after network interruption |
+| Chunked transfer | Handles large video files efficiently |
+| Progress tracking | Real-time upload progress updates |
+| Retry logic | Automatic retry with exponential backoff |
+
+---
+
 ## Future Enhancements (Out of Scope)
 
 - Error handling UI with retry capability
 - Upload progress bar visualization
 - Cancel upload functionality
-- Resume interrupted uploads
+- ~~Resume interrupted uploads~~ (Now supported via TUS)
 - Backend webhook to associate uploaded video with episode
 - Push notification when video processing is complete
 - Thumbnail auto-generation from video

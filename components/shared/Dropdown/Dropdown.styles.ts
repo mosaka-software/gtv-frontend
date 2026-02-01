@@ -12,7 +12,11 @@ export const makeStyles = () =>
             color: NOTION.text,
             marginBottom: 8,
         },
-        dropdown: {
+        dropdownWrapper: {
+            position: 'relative',
+            zIndex: 1,
+        },
+        trigger: {
             backgroundColor: NOTION.backgroundSecondary,
             borderWidth: 1,
             borderColor: NOTION.border,
@@ -23,56 +27,62 @@ export const makeStyles = () =>
             justifyContent: 'space-between',
             alignItems: 'center',
         },
-        dropdownText: {
+        triggerOpen: {
+            borderBottomLeftRadius: 0,
+            borderBottomRightRadius: 0,
+            borderBottomWidth: 0,
+        },
+        triggerText: {
             fontSize: 14,
             color: NOTION.text,
         },
-        dropdownPlaceholder: {
+        triggerPlaceholder: {
             fontSize: 14,
             color: NOTION.textSecondary,
         },
-        dropdownArrow: {
-            fontSize: 12,
+        arrow: {
+            fontSize: 10,
             color: NOTION.textSecondary,
+            transform: [{ rotate: '0deg' }],
         },
-        modalOverlay: {
+        arrowOpen: {
+            transform: [{ rotate: '180deg' }],
+        },
+        backdrop: {
             flex: 1,
-            backgroundColor: 'rgba(0, 0, 0, 0.5)',
-            justifyContent: 'flex-end',
+            backgroundColor: 'transparent',
         },
-        modalContent: {
+        dropdownContainer: {
+            position: 'absolute',
+        },
+        optionsList: {
             backgroundColor: NOTION.background,
-            borderTopLeftRadius: 16,
-            borderTopRightRadius: 16,
-            maxHeight: '50%',
+            borderWidth: 1,
+            borderTopWidth: 0,
+            borderColor: NOTION.border,
+            borderBottomLeftRadius: 8,
+            borderBottomRightRadius: 8,
+            maxHeight: 200,
+            shadowColor: '#000',
+            shadowOffset: { width: 0, height: 4 },
+            shadowOpacity: 0.1,
+            shadowRadius: 8,
+            elevation: 4,
         },
-        modalHeader: {
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            paddingHorizontal: 16,
-            paddingVertical: 12,
-            borderBottomWidth: 1,
-            borderBottomColor: NOTION.border,
-        },
-        modalTitle: {
-            fontSize: 16,
-            fontWeight: '600',
-            color: NOTION.text,
-        },
-        modalCloseText: {
-            fontSize: 14,
-            color: NOTION.accent,
-            fontWeight: '500',
+        scrollView: {
+            flexGrow: 0,
         },
         optionItem: {
-            paddingHorizontal: 16,
+            paddingHorizontal: 12,
             paddingVertical: 14,
             borderBottomWidth: 1,
             borderBottomColor: NOTION.border,
         },
         optionItemSelected: {
             backgroundColor: NOTION.backgroundSecondary,
+        },
+        optionItemLast: {
+            borderBottomWidth: 0,
         },
         optionText: {
             fontSize: 14,

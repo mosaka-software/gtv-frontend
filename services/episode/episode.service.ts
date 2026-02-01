@@ -4,6 +4,7 @@ export interface CreateEpisodePayload {
     series_id: number;
     title: string;
     description: string;
+    video_guid?: string;
 }
 
 export interface Episode {
@@ -16,7 +17,7 @@ export interface Episode {
 
 export const episodeService = {
     create: (payload: CreateEpisodePayload) =>
-        apiClient.postWithParams<Episode>('/episode', payload),
+        apiClient.postWithParams<Episode>('/episode', payload as unknown as Record<string, unknown>),
 
     getById: (id: number) =>
         apiClient.get<Episode>(`/episode/${id}`),
