@@ -78,6 +78,17 @@ export const useCreateEpisodeScreen = () => {
         totalSteps: TOTAL_STEPS,
         setCurrentStep,
         onPublish: async () => {
+            // Validate required fields before API call
+            if (!uploadState.file || !uploadState.uploadId) {
+                Alert.alert('Video Required', 'Please select a video file to publish your episode.');
+                return;
+            }
+
+            if (uploadState.status === 'error') {
+                Alert.alert('Upload Failed', 'The video upload failed. Please go back and try selecting the video again.');
+                return;
+            }
+
             // Check API connectivity first
             await apiClient.health();
 
@@ -85,7 +96,7 @@ export const useCreateEpisodeScreen = () => {
                 series_id: Number(episodeData.selectedSeriesId),
                 title: episodeData.title,
                 description: episodeData.description,
-                video_guid: uploadState.uploadId ?? undefined,
+                video_guid: uploadState.uploadId,
             };
             console.log('=== PUBLISHING EPISODE ===');
             console.log('Payload:', JSON.stringify(payload, null, 2));
@@ -93,7 +104,12 @@ export const useCreateEpisodeScreen = () => {
             try {
                 const episode = await episodeService.create(payload);
                 console.log('Episode created:', episode);
-                Alert.alert('Success', 'Episode published successfully!', [
+
+                const successMessage = uploadState.status === 'uploading'
+                    ? 'Your episode is published! Your video is still uploading in the background - we\'ll notify you when it\'s ready.'
+                    : 'Episode published successfully!';
+
+                Alert.alert('Success', successMessage, [
                     { text: 'OK', onPress: () => router.back() },
                 ]);
             } catch (error) {

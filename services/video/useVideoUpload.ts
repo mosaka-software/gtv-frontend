@@ -70,22 +70,27 @@ export const useVideoUpload = () => {
                 const credentials = await videoService.createVideoUpload(title);
                 console.log('Credentials received:', credentials);
 
-                // Step 2: Convert file to blob for TUS
+                // Step 2: Store videoId immediately so publish can proceed while upload continues
+                setUploadState((prev) => ({
+                    ...prev,
+                    uploadId: credentials.videoId,
+                }));
+
+                // Step 3: Convert file to blob for TUS
                 const fileResp = await fetch(file.uri);
                 const blob = await fileResp.blob();
 
-                // Step 3: Upload using TUS protocol
+                // Step 4: Upload using TUS protocol
                 console.log('=== STARTING TUS UPLOAD ===');
                 console.log('Endpoint:', BUNNY_TUS_ENDPOINT);
                 await uploadWithTus(blob, credentials, file);
 
-                // Step 4: Mark success and store videoId
+                // Step 5: Mark success
                 console.log('=== UPLOAD SUCCESS ===');
                 console.log('Video ID:', credentials.videoId);
                 setUploadState((prev) => ({
                     ...prev,
                     status: 'success',
-                    uploadId: credentials.videoId,
                     progress: 1,
                 }));
             } catch (error) {
