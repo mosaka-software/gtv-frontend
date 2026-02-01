@@ -1,35 +1,53 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
+import * as tus from 'tus-js-client';
 import type { DocumentPickerAsset } from 'expo-document-picker';
-import { videoService } from './video.service';
+import { videoService, type TusUploadCredentials } from './video.service';
 import {
     INITIAL_UPLOAD_STATE,
     type UploadFileState,
 } from '@/screens/CreateEpisodeScreen/CreateEpisodeScreen.types';
 
+const BUNNY_TUS_ENDPOINT = 'https://video.bunnycdn.com/tusupload';
+
 export const useVideoUpload = () => {
     const [uploadState, setUploadState] =
         useState<UploadFileState>(INITIAL_UPLOAD_STATE);
+    const uploadRef = useRef<tus.Upload | null>(null);
 
-    const uploadToBunny = useCallback(
-        async (uploadUrl: string, file: DocumentPickerAsset) => {
-            // If using mock URL, simulate upload instead of actual PUT
-            if (uploadUrl.includes('mock-bunny-upload')) {
-                // Simulate upload progress
-                for (let i = 0; i <= 10; i++) {
-                    await new Promise((resolve) => setTimeout(resolve, 200));
-                    setUploadState((prev) => ({ ...prev, progress: i / 10 }));
-                }
-                return;
-            }
+    const uploadWithTus = useCallback(
+        (
+            blob: Blob,
+            credentials: TusUploadCredentials,
+            file: DocumentPickerAsset
+        ): Promise<void> => {
+            return new Promise((resolve, reject) => {
+                const upload = new tus.Upload(blob, {
+                    endpoint: BUNNY_TUS_ENDPOINT,
+                    retryDelays: [0, 3000, 5000, 10000, 20000],
+                    headers: {
+                        AuthorizationSignature: credentials.signature,
+                        AuthorizationExpire: credentials.expirationTime,
+                        VideoId: credentials.videoId,
+                        LibraryId: credentials.libraryId,
+                    },
+                    metadata: {
+                        filetype: file.mimeType || 'video/mp4',
+                        title: `video-${Date.now()}`,
+                    },
+                    onProgress: (bytesUploaded, bytesTotal) => {
+                        const progress = bytesUploaded / bytesTotal;
+                        setUploadState((prev) => ({ ...prev, progress }));
+                    },
+                    onSuccess: () => {
+                        resolve();
+                    },
+                    onError: (error) => {
+                        reject(error);
+                    },
+                });
 
-            // Real upload
-            const fileResp = await fetch(file.uri);
-            const blob = await fileResp.blob();
-
-            await fetch(uploadUrl, {
-                method: 'PUT',
-                headers: { 'Content-Type': file.mimeType ?? 'video/mp4' },
-                body: blob,
+                uploadRef.current = upload;
+                upload.start();
             });
         },
         []
@@ -45,22 +63,29 @@ export const useVideoUpload = () => {
             }));
 
             try {
-                // Step 1: Get signed upload URL from backend
-                const { upload_url, video_id } =
-                    await videoService.createUploadUrl({
-                        file_name: file.name ?? 'video.mp4',
-                        file_size: file.size ?? 0,
-                        mime_type: file.mimeType ?? 'video/mp4',
-                    });
+                // Step 1: Get TUS credentials from backend
+                const title = `video-${Date.now()}`;
+                console.log('=== CREATING VIDEO UPLOAD ===');
+                console.log('Title:', title);
+                const credentials = await videoService.createVideoUpload(title);
+                console.log('Credentials received:', credentials);
 
-                // Step 2: Upload file to Bunny.net (or mock)
-                await uploadToBunny(upload_url, file);
+                // Step 2: Convert file to blob for TUS
+                const fileResp = await fetch(file.uri);
+                const blob = await fileResp.blob();
 
-                // Step 3: Mark success
+                // Step 3: Upload using TUS protocol
+                console.log('=== STARTING TUS UPLOAD ===');
+                console.log('Endpoint:', BUNNY_TUS_ENDPOINT);
+                await uploadWithTus(blob, credentials, file);
+
+                // Step 4: Mark success and store videoId
+                console.log('=== UPLOAD SUCCESS ===');
+                console.log('Video ID:', credentials.videoId);
                 setUploadState((prev) => ({
                     ...prev,
                     status: 'success',
-                    uploadId: video_id,
+                    uploadId: credentials.videoId,
                     progress: 1,
                 }));
             } catch (error) {
@@ -71,10 +96,14 @@ export const useVideoUpload = () => {
                 }));
             }
         },
-        [uploadToBunny]
+        [uploadWithTus]
     );
 
     const resetUpload = useCallback(() => {
+        if (uploadRef.current) {
+            uploadRef.current.abort();
+            uploadRef.current = null;
+        }
         setUploadState(INITIAL_UPLOAD_STATE);
     }, []);
 

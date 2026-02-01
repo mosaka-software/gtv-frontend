@@ -1,10 +1,10 @@
+import * as DocumentPicker from 'expo-document-picker';
 import React from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import * as DocumentPicker from 'expo-document-picker';
 
-import PageHeader from '@/components/shared/PageHeader';
 import ButtonNavigation from '@/components/shared/ButtonNavigation';
+import PageHeader from '@/components/shared/PageHeader';
 import ProgressBar from '@/components/shared/ProgressBar';
 import UploadEpisode, { useSeriesOptions } from '@/modules/UploadEpisode';
 import EpisodeReviewStep from './components/EpisodeReviewStep';
@@ -43,6 +43,13 @@ const CreateEpisodeScreen: React.FC = () => {
         });
 
         if (result.canceled) return;
+
+        // send request to backend to get bunny upload credentials: @app.post("/videos/create-upload")
+        
+
+
+        // take credentials and upload video to bunny (copy JS from routes/pages/shared/series)
+
 
         const file = result.assets[0];
         setUploadState({

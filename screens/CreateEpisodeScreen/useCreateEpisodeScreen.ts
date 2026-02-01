@@ -85,6 +85,7 @@ export const useCreateEpisodeScreen = () => {
                 series_id: Number(episodeData.selectedSeriesId),
                 title: episodeData.title,
                 description: episodeData.description,
+                video_guid: uploadState.uploadId ?? undefined,
             };
             console.log('=== PUBLISHING EPISODE ===');
             console.log('Payload:', JSON.stringify(payload, null, 2));
