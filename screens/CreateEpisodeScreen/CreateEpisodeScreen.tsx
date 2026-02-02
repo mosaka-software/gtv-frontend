@@ -1,6 +1,7 @@
 import * as DocumentPicker from 'expo-document-picker';
+import * as ImagePicker from 'expo-image-picker';
 import React from 'react';
-import { ScrollView, View } from 'react-native';
+import { ActionSheetIOS, Alert, Platform, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import ButtonNavigation from '@/components/shared/ButtonNavigation';
@@ -36,26 +37,91 @@ const CreateEpisodeScreen: React.FC = () => {
         return series?.label || '—';
     };
 
-    const handleUploadVideo = async () => {
-        const result = await DocumentPicker.getDocumentAsync({
-            type: 'video/*',
-            copyToCacheDirectory: true,
-        });
+    const handleVideoFromPhotoLibrary = async () => {
+        Alert.alert('Debug', 'Photo Library handler called');
+        try {
+            const result = await ImagePicker.launchImageLibraryAsync({
+                mediaTypes: ['videos'],
+            });
 
-        if (result.canceled) return;
-        
+            if (result.canceled) {
+                Alert.alert('Debug', 'User canceled');
+                return;
+            }
 
-        const file = result.assets[0];
-        setUploadState({
-            file,
-            uploadId: null,
-            needsUpload: true,
-            status: 'idle',
-            progress: 0,
-        });
+            const asset = result.assets[0];
+            const file: DocumentPicker.DocumentPickerAsset = {
+                uri: asset.uri,
+                name: asset.fileName || `video-${Date.now()}.mp4`,
+                size: asset.fileSize,
+                mimeType: asset.mimeType || 'video/mp4',
+                lastModified: Date.now(),
+            };
 
-        // Also update episodeData for form state
-        updateEpisodeData({ videoUri: file.uri });
+            setUploadState({
+                file,
+                uploadId: null,
+                needsUpload: true,
+                status: 'idle',
+                progress: 0,
+            });
+            updateEpisodeData({ videoUri: file.uri });
+            Alert.alert('Video Selected (Photo Library)', `Name: ${file.name}`);
+        } catch (error) {
+            Alert.alert('Error', `Photo Library error: ${error}`);
+        }
+    };
+
+    const handleVideoFromFiles = async () => {
+        Alert.alert('Debug', 'Files handler called');
+        try {
+            const result = await DocumentPicker.getDocumentAsync({
+                type: 'video/*',
+                copyToCacheDirectory: true,
+            });
+
+            if (result.canceled) {
+                Alert.alert('Debug', 'User canceled');
+                return;
+            }
+
+            const file = result.assets[0];
+            setUploadState({
+                file,
+                uploadId: null,
+                needsUpload: true,
+                status: 'idle',
+                progress: 0,
+            });
+            updateEpisodeData({ videoUri: file.uri });
+            Alert.alert('Video Selected (Files)', `Name: ${file.name}`);
+        } catch (error) {
+            Alert.alert('Error', `Files error: ${error}`);
+        }
+    };
+
+    const handleUploadVideo = () => {
+        if (Platform.OS === 'ios') {
+            ActionSheetIOS.showActionSheetWithOptions(
+                {
+                    options: ['Photo Library', 'Files', 'Cancel'],
+                    cancelButtonIndex: 2,
+                },
+                (buttonIndex) => {
+                    if (buttonIndex === 0) {
+                        handleVideoFromPhotoLibrary();
+                    } else if (buttonIndex === 1) {
+                        handleVideoFromFiles();
+                    }
+                }
+            );
+        } else {
+            Alert.alert('Select Video', 'Choose where to select your video from', [
+                { text: 'Photo Library', onPress: handleVideoFromPhotoLibrary },
+                { text: 'Files', onPress: handleVideoFromFiles },
+                { text: 'Cancel', style: 'cancel' },
+            ]);
+        }
     };
 
     const handleUploadThumbnail = () => {

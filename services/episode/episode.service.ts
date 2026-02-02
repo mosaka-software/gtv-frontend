@@ -21,7 +21,7 @@ export interface EpisodeStreamResponse {
 
 export const episodeService = {
     create: (payload: CreateEpisodePayload) =>
-        apiClient.postWithParams<Episode>('/episode', payload as unknown as Record<string, unknown>),
+        apiClient.postFormUrlEncoded<Episode>('/episode', payload as unknown as Record<string, unknown>),
 
     getById: (id: number) =>
         apiClient.get<Episode>(`/episode/${id}`),

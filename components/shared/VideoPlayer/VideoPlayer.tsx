@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Pressable, ActivityIndicator } from 'react-native';
+import { View, Text, Pressable, ActivityIndicator, Alert } from 'react-native';
 import { Video, ResizeMode } from 'expo-av';
 
 import { makeStyles } from './VideoPlayer.styles';

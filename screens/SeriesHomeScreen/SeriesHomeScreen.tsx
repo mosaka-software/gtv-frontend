@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, FlatList, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 
@@ -44,11 +44,14 @@ const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
 
     const handleEpisodePress = async (episodeId: number) => {
         try {
-            const { url } = await episodeService.getEpisodePlaybackUri(episodeId);
-            setCurrentVideoUri(url);
+            Alert.alert('Debug', `Fetching stream for episode ${episodeId}`);
+            const response = await episodeService.getEpisodePlaybackUri(episodeId);
+            Alert.alert('Stream URL', `URL: ${response.url || 'empty'}`);
+            setCurrentVideoUri(response.url);
             setVideoModalVisible(true);
         } catch (err) {
-            console.error('Failed to get playback URL:', err);
+            const errorMessage = err instanceof Error ? err.message : String(err);
+            Alert.alert('Error', `Failed to get playback URL: ${errorMessage}`);
         }
     };
 

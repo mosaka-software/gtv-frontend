@@ -114,7 +114,11 @@ export const useCreateEpisodeScreen = () => {
                 ]);
             } catch (error) {
                 console.error('Failed to publish episode:', error);
-                Alert.alert('Error', 'Failed to publish episode. Please try again.');
+                const errorMessage = error instanceof Error ? error.message : String(error);
+                Alert.alert(
+                    'Error',
+                    `Failed to publish episode.\n\nDetails: ${errorMessage}\n\nPayload sent:\n${JSON.stringify(payload, null, 2)}`
+                );
             }
         },
     });
