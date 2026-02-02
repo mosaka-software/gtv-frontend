@@ -43,13 +43,7 @@ const CreateEpisodeScreen: React.FC = () => {
         });
 
         if (result.canceled) return;
-
-        // send request to backend to get bunny upload credentials: @app.post("/videos/create-upload")
         
-
-
-        // take credentials and upload video to bunny (copy JS from routes/pages/shared/series)
-
 
         const file = result.assets[0];
         setUploadState({

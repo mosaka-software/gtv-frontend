@@ -9,6 +9,7 @@ import SpotlightHero from '@/components/shared/SpotlightHero';
 import TabView from '@/components/shared/TabView';
 import { TEST_HLS_URL } from '@/components/shared/VideoPlayer';
 import VideoPlayerModal from '@/components/shared/VideoPlayerModal';
+import { episodeService } from '@/services';
 
 import { makeStyles } from './SeriesHomeScreen.styles';
 import type { SeriesHomeScreenProps } from './SeriesHomeScreen.types';
@@ -41,10 +42,14 @@ const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
         setVideoModalVisible(true);
     };
 
-    const handleEpisodePress = (episodeId: number) => {
-        // TODO: Use actual video URL from episode when available
-        setCurrentVideoUri(TEST_HLS_URL);
-        setVideoModalVisible(true);
+    const handleEpisodePress = async (episodeId: number) => {
+        try {
+            const { url } = await episodeService.getEpisodePlaybackUri(episodeId);
+            setCurrentVideoUri(url);
+            setVideoModalVisible(true);
+        } catch (err) {
+            console.error('Failed to get playback URL:', err);
+        }
     };
 
     if (isLoading) {

@@ -1,8 +1,8 @@
-import { useCallback, useState, useEffect, useMemo } from 'react';
-import { Alert } from 'react-native';
-import { useRouter } from 'expo-router';
 import { useButtonNavigation } from '@/components/shared/ButtonNavigation';
 import { apiClient, episodeService, useVideoUpload } from '@/services';
+import { useRouter } from 'expo-router';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Alert } from 'react-native';
 import {
     EpisodeStep,
     type EpisodeFormData,
@@ -52,14 +52,14 @@ export const useCreateEpisodeScreen = () => {
 
     // Trigger upload when entering Review step with a file that needs upload
     useEffect(() => {
-        if (
-            currentStep === EpisodeStep.REVIEW &&
-            uploadState.needsUpload &&
-            uploadState.file
-        ) {
-            startUpload(uploadState.file);
+        if (currentStep === EpisodeStep.REVIEW) {
+            Alert.alert('Series ID', episodeData.selectedSeriesId || 'No series selected');
+
+            if (uploadState.needsUpload && uploadState.file) {
+                startUpload(uploadState.file);
+            }
         }
-    }, [currentStep, uploadState.needsUpload, uploadState.file, startUpload]);
+    }, [currentStep, uploadState.needsUpload, uploadState.file, startUpload, episodeData.selectedSeriesId]);
 
     const updateEpisodeData = useCallback((data: Partial<EpisodeFormData>) => {
         setEpisodeData((prev) => ({ ...prev, ...data }));
@@ -96,7 +96,7 @@ export const useCreateEpisodeScreen = () => {
                 series_id: Number(episodeData.selectedSeriesId),
                 title: episodeData.title,
                 description: episodeData.description,
-                video_guid: uploadState.uploadId,
+                bunny_id: uploadState.uploadId,
             };
             console.log('=== PUBLISHING EPISODE ===');
             console.log('Payload:', JSON.stringify(payload, null, 2));

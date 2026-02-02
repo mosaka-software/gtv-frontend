@@ -4,7 +4,7 @@ export interface CreateEpisodePayload {
     series_id: number;
     title: string;
     description: string;
-    video_guid?: string;
+    bunny_id?: string;
 }
 
 export interface Episode {
@@ -13,6 +13,10 @@ export interface Episode {
     title: string;
     description: string;
     created_at: string;
+}
+
+export interface EpisodeStreamResponse {
+    url: string;
 }
 
 export const episodeService = {
@@ -24,4 +28,7 @@ export const episodeService = {
 
     getEpisodesBySeriesId: (seriesId: number) =>
         apiClient.get<Episode[]>(`/episodes/${seriesId}`),
+
+    getEpisodePlaybackUri: (episodeId: number) =>
+        apiClient.get<EpisodeStreamResponse>(`/episode/stream/${episodeId}`),
 };
