@@ -1,6 +1,6 @@
 import { useButtonNavigation } from '@/components/shared/ButtonNavigation';
 import { TOTAL_STEPS, useSeriesForm } from '@/context/SeriesForm';
-import { apiClient, seriesService } from '@/services';
+import { seriesService } from '@/services';
 import { useRouter } from 'expo-router';
 import { useCallback } from 'react';
 import { Alert } from 'react-native';
@@ -43,9 +43,6 @@ export const useCreateSeriesScreen = () => {
         onBack: goToPreviousStep,
         onContinue: goToNextStep,
         onPublish: async () => {
-            // Check API connectivity first
-            await apiClient.health();
-
             const payload = {
                 owner_id: 123, // TODO: Replace with actual user ID
                 title: formData.details.title,

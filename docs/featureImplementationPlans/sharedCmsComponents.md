@@ -194,7 +194,8 @@ export const CmsStrings = {
     title: {
       label: 'Series Title',
       placeholder: 'Enter your series title...',
-      maxLength: 100,
+      maxLength: 10
+      0,
     },
     description: {
       label: 'Series Description',

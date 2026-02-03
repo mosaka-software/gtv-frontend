@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
 import { seriesService } from '@/services';
+import { useEffect, useState } from 'react';
 import type { SeriesDropdownOption } from './UploadEpisode.types';
 
 const MOCK_OWNER_ID = 123; // TODO: Replace with actual user ID

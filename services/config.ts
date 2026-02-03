@@ -50,6 +50,27 @@ export const apiClient = {
     postWithParams: <T>(endpoint: string, params: Record<string, unknown>, options?: RequestOptions) =>
         request<T>('POST', `${endpoint}?${toQueryString(params)}`, undefined, options),
 
+    postFormUrlEncoded: async <T>(endpoint: string, params: Record<string, unknown>): Promise<T> => {
+        const response = await fetch(`${BASE_URL}${endpoint}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: toQueryString(params),
+        });
+
+        if (!response.ok) {
+            const error = await response.text();
+            throw new Error(error || response.statusText);
+        }
+
+        const text = await response.text();
+        if (!text) {
+            return {} as T;
+        }
+        return JSON.parse(text);
+    },
+
     put: <T>(endpoint: string, data: unknown, options?: RequestOptions) =>
         request<T>('PUT', endpoint, data, options),
 

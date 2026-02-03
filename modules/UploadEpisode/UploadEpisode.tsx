@@ -1,12 +1,12 @@
-import React from 'react';
-import { View, Text, ActivityIndicator } from 'react-native';
+import Dropdown from '@/components/shared/Dropdown';
 import FreeTextInput, { InputType } from '@/components/shared/FreeTextInput';
 import MediaUpload from '@/components/shared/MediaUpload';
-import Dropdown from '@/components/shared/Dropdown';
 import { CmsStrings } from '@/data/CmsStrings';
+import React from 'react';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { makeStyles } from './UploadEpisode.styles';
-import { useSeriesOptions } from './useSeriesOptions';
 import type { UploadEpisodeProps } from './UploadEpisode.types';
+import { useSeriesOptions } from './useSeriesOptions';
 
 const UploadEpisode: React.FC<UploadEpisodeProps> = ({
     isPilot,

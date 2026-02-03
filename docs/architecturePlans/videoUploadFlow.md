@@ -597,7 +597,7 @@ onPublish: async () => {
         series_id: Number(episodeData.selectedSeriesId),
         title: episodeData.title,
         description: episodeData.description,
-        video_guid: uploadState.uploadId,  // Bunny video GUID
+        bunny_id: uploadState.uploadId,
     };
     const episode = await episodeService.create(payload);
 };
@@ -621,7 +621,7 @@ Track progress via onProgress callback
          ↓
 On success: store videoId as uploadId
          ↓
-On publish: include video_guid in episode creation
+On publish: include bunny_id in episode creation
 ```
 
 ### TUS Benefits
