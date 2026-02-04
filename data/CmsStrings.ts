@@ -69,6 +69,12 @@ export const CmsStrings = {
                 description: 'Upload your episode thumbnail',
             },
         },
+        releaseCondition: {
+            label: 'Release Condition',
+            placeholder: 'Select release type...',
+            datePickerLabel: 'Scheduled Release Date',
+            datePickerPlaceholder: 'Select date and time...',
+        },
     },
     asset: {
         title: {
@@ -105,6 +111,10 @@ export const CmsStrings = {
             { label: 'Full Access', value: 'full' },
             { label: 'Content Only', value: 'content' },
             { label: 'Assets Only', value: 'assets' },
+        ],
+        releaseTypes: [
+            { label: 'Immediate Release', value: 'immediate' },
+            { label: 'Scheduled Date', value: 'date' },
         ],
     },
 } as const;

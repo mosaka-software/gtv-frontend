@@ -40,6 +40,8 @@ export const useCreateEpisodeScreen = () => {
         description: '',
         videoUri: null,
         thumbnailUri: null,
+        releaseType: 'immediate',
+        scheduledReleaseDate: null,
     });
 
     // Video upload state
@@ -73,6 +75,17 @@ export const useCreateEpisodeScreen = () => {
         setCurrentStep(step);
     }, []);
 
+    const buildReleaseParams = (): string => {
+        if (episodeData.releaseType === 'immediate') {
+            return '{}';
+        }
+        if (episodeData.releaseType === 'date' && episodeData.scheduledReleaseDate) {
+            const timestamp = Math.floor(episodeData.scheduledReleaseDate.getTime() / 1000);
+            return JSON.stringify({ scheduled_release_ts: timestamp });
+        }
+        return '{}';
+    };
+
     const { handleBack, handleContinue, handlePublish } = useButtonNavigation({
         currentStep,
         totalSteps: TOTAL_STEPS,
@@ -89,6 +102,20 @@ export const useCreateEpisodeScreen = () => {
                 return;
             }
 
+            // Validate scheduled release date if scheduled type
+            if (episodeData.releaseType === 'date' && !episodeData.scheduledReleaseDate) {
+                Alert.alert('Date Required', 'Please select a scheduled release date.');
+                return;
+            }
+
+            // Validate scheduled date is in the future
+            if (episodeData.releaseType === 'date' && episodeData.scheduledReleaseDate) {
+                if (episodeData.scheduledReleaseDate.getTime() < Date.now()) {
+                    Alert.alert('Invalid Date', 'Scheduled release date must be in the future.');
+                    return;
+                }
+            }
+
             // Check API connectivity first
             await apiClient.health();
 
@@ -97,6 +124,8 @@ export const useCreateEpisodeScreen = () => {
                 title: episodeData.title,
                 description: episodeData.description,
                 bunny_id: uploadState.uploadId,
+                release_type: episodeData.releaseType,
+                release_params: buildReleaseParams(),
             };
             console.log('=== PUBLISHING EPISODE ===');
             console.log('Payload:', JSON.stringify(payload, null, 2));

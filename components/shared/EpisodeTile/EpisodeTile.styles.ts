@@ -9,6 +9,7 @@ export const makeStyles = () =>
             paddingHorizontal: 16,
             borderBottomWidth: 1,
             borderBottomColor: NOTION.border,
+            alignItems: 'center',
         },
         pressed: {
             backgroundColor: NOTION.backgroundSecondary,
@@ -25,6 +26,38 @@ export const makeStyles = () =>
         description: {
             fontSize: 14,
             color: NOTION.textSecondary,
-            numberOfLines: 2,
+        },
+        actionContainer: {
+            marginLeft: 12,
+            alignItems: 'flex-end',
+        },
+        watchButton: {
+            backgroundColor: NOTION.accent,
+            paddingHorizontal: 16,
+            paddingVertical: 8,
+            borderRadius: 6,
+        },
+        watchButtonText: {
+            color: '#FFFFFF',
+            fontSize: 14,
+            fontWeight: '600',
+        },
+        unreleasedPill: {
+            backgroundColor: NOTION.backgroundSecondary,
+            paddingHorizontal: 12,
+            paddingVertical: 6,
+            borderRadius: 12,
+            borderWidth: 1,
+            borderColor: NOTION.border,
+        },
+        unreleasedText: {
+            color: NOTION.textSecondary,
+            fontSize: 12,
+            fontWeight: '500',
+        },
+        releaseDateLabel: {
+            marginTop: 4,
+            fontSize: 11,
+            color: NOTION.textSecondary,
         },
     });

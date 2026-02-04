@@ -1,7 +1,9 @@
+import DateTimePicker from '@/components/shared/DateTimePicker';
 import Dropdown from '@/components/shared/Dropdown';
 import FreeTextInput, { InputType } from '@/components/shared/FreeTextInput';
 import MediaUpload from '@/components/shared/MediaUpload';
 import { CmsStrings } from '@/data/CmsStrings';
+import type { ReleaseType } from '@/services/episode/episode.service';
 import React from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { makeStyles } from './UploadEpisode.styles';
@@ -61,6 +63,26 @@ const UploadEpisode: React.FC<UploadEpisodeProps> = ({
                 maxLength={strings.description.maxLength}
                 inputType={InputType.DESCRIPTION}
             />
+
+            <Dropdown
+                label={strings.releaseCondition.label}
+                placeholder={strings.releaseCondition.placeholder}
+                value={data.releaseType}
+                options={CmsStrings.dropdownOptions.releaseTypes}
+                onChange={(releaseType) => onDataChange({
+                    releaseType: releaseType as ReleaseType,
+                    scheduledReleaseDate: releaseType === 'immediate' ? null : data.scheduledReleaseDate,
+                })}
+            />
+
+            {data.releaseType === 'date' && (
+                <DateTimePicker
+                    label={strings.releaseCondition.datePickerLabel}
+                    placeholder={strings.releaseCondition.datePickerPlaceholder}
+                    value={data.scheduledReleaseDate}
+                    onChange={(scheduledReleaseDate) => onDataChange({ scheduledReleaseDate })}
+                />
+            )}
 
             <MediaUpload
                 title={strings.upload.video.title}
