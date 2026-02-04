@@ -1,10 +1,14 @@
 import { apiClient } from '../config';
 
+export type ReleaseType = 'immediate' | 'date';
+
 export interface CreateEpisodePayload {
     series_id: number;
     title: string;
     description: string;
     bunny_id?: string;
+    release_type: ReleaseType;
+    release_params: string;
 }
 
 export interface Episode {
@@ -13,7 +17,33 @@ export interface Episode {
     title: string;
     description: string;
     created_at: string;
+    release_type: ReleaseType;
+    release_kwargs: string;
+    released: boolean;
+    released_ts: number | null;
 }
+
+export interface ParsedReleaseKwargs {
+    scheduled_release_ts?: number;
+}
+
+export const parseReleaseKwargs = (kwargs: string): ParsedReleaseKwargs => {
+    try {
+        return JSON.parse(kwargs);
+    } catch {
+        return {};
+    }
+};
+
+export const formatScheduledDate = (timestamp: number): string => {
+    return new Date(timestamp * 1000).toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+    });
+};
 
 export interface EpisodeStreamResponse {
     url: string;

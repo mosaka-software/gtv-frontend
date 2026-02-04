@@ -4,6 +4,25 @@ import ReviewSection from '@/components/shared/ReviewSection';
 import { makeStyles } from './EpisodeReviewStep.styles';
 import type { EpisodeReviewStepProps } from './EpisodeReviewStep.types';
 
+const formatReleaseCondition = (
+    releaseType: 'immediate' | 'date',
+    scheduledDate: Date | null
+): string => {
+    if (releaseType === 'immediate') {
+        return 'Immediate Release';
+    }
+    if (scheduledDate) {
+        return `Scheduled: ${scheduledDate.toLocaleDateString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit',
+        })}`;
+    }
+    return 'Scheduled (date not set)';
+};
+
 const EpisodeReviewStep: React.FC<EpisodeReviewStepProps> = ({
     seriesLabel,
     episodeData,
@@ -41,6 +60,15 @@ const EpisodeReviewStep: React.FC<EpisodeReviewStepProps> = ({
                     <Text style={styles.fieldLabel}>Description</Text>
                     <Text style={styles.fieldValue}>
                         {episodeData.description || '—'}
+                    </Text>
+                </View>
+                <View style={styles.field}>
+                    <Text style={styles.fieldLabel}>Release Condition</Text>
+                    <Text style={styles.fieldValue}>
+                        {formatReleaseCondition(
+                            episodeData.releaseType,
+                            episodeData.scheduledReleaseDate
+                        )}
                     </Text>
                 </View>
                 <View style={styles.mediaStatus}>

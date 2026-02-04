@@ -1,3 +1,5 @@
+import type { ReleaseType } from '@/services/episode/episode.service';
+
 export interface SeriesDropdownOption {
     label: string;
     value: string;
@@ -7,6 +9,8 @@ export interface UploadEpisodeData {
     title: string;
     description: string;
     selectedSeriesId?: string;
+    releaseType: ReleaseType;
+    scheduledReleaseDate: Date | null;
 }
 
 export interface UploadEpisodeProps {

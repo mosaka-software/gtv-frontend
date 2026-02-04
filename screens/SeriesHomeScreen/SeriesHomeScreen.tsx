@@ -82,6 +82,10 @@ const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
           title={item.title}
           description={item.description}
           onPress={handleEpisodePress}
+          released={item.released}
+          releasedTs={item.released_ts}
+          releaseType={item.release_type}
+          releaseKwargs={item.release_kwargs}
         />
       )}
       style={styles.episodeList}

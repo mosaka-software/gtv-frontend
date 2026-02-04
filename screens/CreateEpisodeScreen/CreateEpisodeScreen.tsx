@@ -140,6 +140,8 @@ const CreateEpisodeScreen: React.FC = () => {
                                 title: episodeData.title,
                                 description: episodeData.description,
                                 selectedSeriesId: episodeData.selectedSeriesId,
+                                releaseType: episodeData.releaseType,
+                                scheduledReleaseDate: episodeData.scheduledReleaseDate,
                             }}
                             onDataChange={(data) => updateEpisodeData(data)}
                             onUploadVideo={handleUploadVideo}

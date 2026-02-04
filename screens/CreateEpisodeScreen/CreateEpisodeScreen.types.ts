@@ -1,4 +1,5 @@
 import type { DocumentPickerAsset } from 'expo-document-picker';
+import type { ReleaseType } from '@/services/episode/episode.service';
 
 export enum EpisodeStep {
     UPLOAD = 1,
@@ -11,6 +12,8 @@ export interface EpisodeFormData {
     description: string;
     videoUri: string | null;
     thumbnailUri: string | null;
+    releaseType: ReleaseType;
+    scheduledReleaseDate: Date | null;
 }
 
 export interface UploadFileState {
