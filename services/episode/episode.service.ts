@@ -21,6 +21,10 @@ export interface Episode {
     release_kwargs: string;
     released: boolean;
     released_ts: number | null;
+    // Purchase fields
+    price: number | null;
+    currency: string;
+    has_watch_access: boolean;
 }
 
 export interface ParsedReleaseKwargs {

@@ -1,4 +1,5 @@
 import * as Clipboard from "expo-clipboard";
+import * as WebBrowser from "expo-web-browser";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import { ActivityIndicator, Alert, FlatList, Text, View } from "react-native";
@@ -10,7 +11,8 @@ import SpotlightHero from "@/components/shared/SpotlightHero";
 import TabView from "@/components/shared/TabView";
 import { TEST_HLS_URL } from "@/components/shared/VideoPlayer";
 import VideoPlayerModal from "@/components/shared/VideoPlayerModal";
-import { episodeService } from "@/services";
+import { episodeService, paymentService } from "@/services";
+import type { Episode } from "@/services";
 
 import { makeStyles } from "./SeriesHomeScreen.styles";
 import type { SeriesHomeScreenProps } from "./SeriesHomeScreen.types";
@@ -52,6 +54,24 @@ const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
     }
   };
 
+  const handleBuyPress = async (episode: Episode) => {
+    try {
+      const { url } = await paymentService.createCheckoutSession({
+        series_creator_id: 1, // TODO: get from series data
+        user_id: 123, // TODO: get from auth context
+        content_id: episode.id,
+        content_title: episode.title,
+        series_id: seriesId,
+        content_type: "episode",
+        price: episode.price!,
+        currency: episode.currency,
+      });
+      await WebBrowser.openBrowserAsync(url);
+    } catch {
+      Alert.alert("Error", "Failed to start checkout. Please try again.");
+    }
+  };
+
   if (isLoading) {
     return (
       <SafeAreaView style={styles.container}>
@@ -86,6 +106,10 @@ const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
           releasedTs={item.released_ts}
           releaseType={item.release_type}
           releaseKwargs={item.release_kwargs}
+          price={item.price}
+          currency={item.currency}
+          hasWatchAccess={item.has_watch_access}
+          onBuyPress={() => handleBuyPress(item)}
         />
       )}
       style={styles.episodeList}

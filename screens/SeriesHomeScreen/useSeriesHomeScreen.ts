@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react';
 import { episodeService, type Episode } from '@/services';
+import { MOCK_EPISODES } from '@/data/mockEpisodes';
+
+// Set to false when the backend returns price/currency/has_watch_access on episodes
+const USE_MOCK_DATA = true;
 
 interface UseSeriesHomeScreenOptions {
     seriesId: number;
@@ -14,6 +18,12 @@ export const useSeriesHomeScreen = ({ seriesId }: UseSeriesHomeScreenOptions) =>
         const fetchEpisodes = async () => {
             try {
                 setIsLoading(true);
+
+                if (USE_MOCK_DATA) {
+                    setEpisodes(MOCK_EPISODES.filter(ep => ep.series_id === seriesId));
+                    return;
+                }
+
                 const episodesList = await episodeService.getEpisodesBySeriesId(seriesId);
                 setEpisodes(episodesList);
             } catch (err) {
