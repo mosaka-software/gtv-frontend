@@ -4,7 +4,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { makeStyles } from './PageHeader.styles';
 import type { PageHeaderProps } from './PageHeader.types';
 
-const ICON_COLOR = '#37352F';
+const ICON_COLOR = '#F0ECE5';
 
 const PageHeader: React.FC<PageHeaderProps> = ({ title, onBackPress }) => {
     const styles = makeStyles();

@@ -9,4 +9,5 @@ export interface EpisodeTileProps {
     releasedTs?: number | null;
     releaseType: ReleaseType;
     releaseKwargs?: string;
+    index?: number;
 }

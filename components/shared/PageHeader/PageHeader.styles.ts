@@ -10,16 +10,15 @@ export const makeStyles = () =>
             paddingHorizontal: 16,
             paddingVertical: 12,
             backgroundColor: NOTION.background,
-            borderBottomWidth: 1,
-            borderBottomColor: NOTION.border,
         },
         backButton: {
             padding: 4,
         },
         title: {
-            fontSize: 18,
-            fontWeight: '600',
+            fontSize: 16,
+            fontWeight: '500',
             color: NOTION.text,
+            letterSpacing: 0.3,
         },
         placeholder: {
             width: 36,
