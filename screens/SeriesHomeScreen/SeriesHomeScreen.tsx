@@ -56,18 +56,19 @@ const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
 
   const handleBuyPress = async (episode: Episode) => {
     try {
-      const { url } = await paymentService.createCheckoutSession({
-        series_creator_id: 1, // TODO: get from series data
-        user_id: 123, // TODO: get from auth context
-        content_id: episode.id,
-        content_title: episode.title,
+      const { checkout_url } = await paymentService.createCheckoutSession({
+        customer_id: 123, // TODO: get from auth context
+        creator_id: 123, // TODO: get from series data
         series_id: seriesId,
+        content_id: episode.id,
         content_type: "episode",
+        title: episode.title,
         price: episode.price!,
         currency: episode.currency,
       });
-      await WebBrowser.openBrowserAsync(url);
-    } catch {
+      await WebBrowser.openBrowserAsync(checkout_url);
+    } catch (err) {
+      console.error("Checkout error:", err);
       Alert.alert("Error", "Failed to start checkout. Please try again.");
     }
   };
