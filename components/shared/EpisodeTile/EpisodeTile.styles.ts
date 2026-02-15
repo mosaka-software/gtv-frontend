@@ -42,6 +42,17 @@ export const makeStyles = () =>
             fontSize: 14,
             fontWeight: '600',
         },
+        buyButton: {
+            backgroundColor: '#10B981',
+            paddingHorizontal: 16,
+            paddingVertical: 8,
+            borderRadius: 6,
+        },
+        buyButtonText: {
+            color: '#FFFFFF',
+            fontSize: 14,
+            fontWeight: '600',
+        },
         unreleasedPill: {
             backgroundColor: NOTION.backgroundSecondary,
             paddingHorizontal: 12,

@@ -5,8 +5,13 @@ export interface EpisodeTileProps {
     title: string;
     description: string;
     onPress?: (id: number) => void;
+    onBuyPress?: () => void;
     released: boolean;
     releasedTs?: number | null;
     releaseType: ReleaseType;
     releaseKwargs?: string;
+    // Purchase fields
+    price: number | null;
+    currency: string;
+    hasWatchAccess: boolean;
 }

@@ -84,6 +84,22 @@ const UploadEpisode: React.FC<UploadEpisodeProps> = ({
                 />
             )}
 
+            <FreeTextInput
+                title="Price (USD)"
+                placeholder="0.00"
+                value={data.price}
+                onChangeText={(price) => {
+                    const cleaned = price.replace(/[^0-9.]/g, '');
+                    const parts = cleaned.split('.');
+                    const formatted = parts.length > 2
+                        ? parts[0] + '.' + parts.slice(1).join('')
+                        : cleaned;
+                    onDataChange({ price: formatted });
+                }}
+                maxLength={10}
+                inputType={InputType.TITLE}
+            />
+
             <MediaUpload
                 title={strings.upload.video.title}
                 description={videoDescription}

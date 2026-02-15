@@ -9,6 +9,7 @@ export interface CreateEpisodePayload {
     bunny_id?: string;
     release_type: ReleaseType;
     release_params: string;
+    price: number;
 }
 
 export interface Episode {
@@ -21,6 +22,10 @@ export interface Episode {
     release_kwargs: string;
     released: boolean;
     released_ts: number | null;
+    // Purchase fields
+    price: number | null;
+    currency: string;
+    has_access: boolean;
 }
 
 export interface ParsedReleaseKwargs {
@@ -56,8 +61,8 @@ export const episodeService = {
     getById: (id: number) =>
         apiClient.get<Episode>(`/episode/${id}`),
 
-    getEpisodesBySeriesId: (seriesId: number) =>
-        apiClient.get<Episode[]>(`/episodes/${seriesId}`),
+    getEpisodesBySeriesId: (seriesId: number, userId: number) =>
+        apiClient.get<Episode[]>(`/episodes/${seriesId}?user_id=${userId}`),
 
     getEpisodePlaybackUri: (episodeId: number) =>
         apiClient.get<EpisodeStreamResponse>(`/episode/stream/${episodeId}`),
