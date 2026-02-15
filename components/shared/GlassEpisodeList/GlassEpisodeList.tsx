@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Text, View } from 'react-native';
 import Animated, {
     Extrapolation,
@@ -15,24 +15,6 @@ import {
     SNAP_INTERVAL,
 } from './GlassEpisodeList.styles';
 import type { GlassEpisodeListProps } from './GlassEpisodeList.types';
-
-const SPROCKET_COUNT = 40;
-
-const FilmRail: React.FC = () => {
-    const styles = makeStyles();
-    const sprockets = useMemo(
-        () => Array.from({ length: SPROCKET_COUNT }, (_, i) => i),
-        [],
-    );
-
-    return (
-        <View style={styles.filmRail}>
-            {sprockets.map((i) => (
-                <View key={i} style={styles.sprocketHole} />
-            ))}
-        </View>
-    );
-};
 
 const CoverFlowCard: React.FC<{
     index: number;
@@ -123,42 +105,35 @@ const GlassEpisodeList: React.FC<GlassEpisodeListProps> = ({
     }
 
     return (
-        <View style={styles.filmStripContainer}>
-            <FilmRail />
-
-            <View style={styles.coverFlowArea}>
-                <Animated.ScrollView
-                    onScroll={scrollHandler}
-                    scrollEventThrottle={16}
-                    showsVerticalScrollIndicator={false}
-                    snapToInterval={SNAP_INTERVAL}
-                    decelerationRate="fast"
-                    contentContainerStyle={styles.scrollContent}
+        <Animated.ScrollView
+            style={styles.container}
+            onScroll={scrollHandler}
+            scrollEventThrottle={16}
+            showsVerticalScrollIndicator={false}
+            snapToInterval={SNAP_INTERVAL}
+            decelerationRate="fast"
+            contentContainerStyle={styles.scrollContent}
+        >
+            {episodes.map((episode, index) => (
+                <CoverFlowCard
+                    key={episode.id}
+                    index={index}
+                    scrollY={scrollY}
                 >
-                    {episodes.map((episode, index) => (
-                        <CoverFlowCard
-                            key={episode.id}
-                            index={index}
-                            scrollY={scrollY}
-                        >
-                            <GlassEpisodePane
-                                id={episode.id}
-                                title={episode.title}
-                                description={episode.description}
-                                episodeNumber={index + 1}
-                                onPress={onEpisodePress}
-                                released={episode.released}
-                                releaseKwargs={episode.release_kwargs}
-                                isCentered={index === centeredIndex}
-                                index={index}
-                            />
-                        </CoverFlowCard>
-                    ))}
-                </Animated.ScrollView>
-            </View>
-
-            <FilmRail />
-        </View>
+                    <GlassEpisodePane
+                        id={episode.id}
+                        title={episode.title}
+                        description={episode.description}
+                        episodeNumber={index + 1}
+                        onPress={onEpisodePress}
+                        released={episode.released}
+                        releaseKwargs={episode.release_kwargs}
+                        isCentered={index === centeredIndex}
+                        index={index}
+                    />
+                </CoverFlowCard>
+            ))}
+        </Animated.ScrollView>
     );
 };
 

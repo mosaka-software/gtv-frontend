@@ -9,7 +9,6 @@ import Animated, {
 } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import { parseReleaseKwargs, formatScheduledDate } from '@/services/episode/episode.service';
-import { NOTION } from '@/styles';
 import { makeStyles } from './GlassEpisodePane.styles';
 import type { GlassEpisodePaneProps } from './GlassEpisodePane.types';
 
@@ -75,20 +74,51 @@ const GlassEpisodePane: React.FC<GlassEpisodePaneProps> = ({
                 accessibilityRole="button"
                 accessibilityLabel={`Episode ${episodeNumber}: ${title}${!released ? ' - Unreleased' : ''}`}
             >
-                {isCentered && (
-                    <LinearGradient
-                        colors={[`${NOTION.accent}18`, 'transparent']}
-                        start={{ x: 0, y: 0 }}
-                        end={{ x: 1, y: 1 }}
-                        style={styles.centeredGradientOverlay}
-                        pointerEvents="none"
-                    />
-                )}
+                {/* Iridescent shimmer — diagonal teal-blue to violet-pink */}
+                <LinearGradient
+                    colors={
+                        isCentered
+                            ? ['rgba(100, 180, 220, 0.12)', 'rgba(160, 120, 220, 0.10)', 'rgba(220, 140, 200, 0.08)']
+                            : ['rgba(100, 160, 200, 0.06)', 'rgba(140, 120, 180, 0.04)', 'rgba(180, 130, 170, 0.03)']
+                    }
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={styles.chromeGradientOverlay}
+                    pointerEvents="none"
+                />
+
+                {/* Top shine streak — simulates chrome light catch */}
+                <LinearGradient
+                    colors={
+                        isCentered
+                            ? ['rgba(220, 230, 255, 0.18)', 'rgba(200, 210, 240, 0.06)', 'transparent']
+                            : ['rgba(200, 210, 230, 0.10)', 'rgba(190, 200, 220, 0.03)', 'transparent']
+                    }
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 0.3, y: 1 }}
+                    style={styles.shineOverlay}
+                    pointerEvents="none"
+                />
+
+                {/* Chrome edge — thin bright reflective line at top */}
+                <LinearGradient
+                    colors={
+                        isCentered
+                            ? ['rgba(180, 200, 255, 0.5)', 'rgba(200, 180, 240, 0.4)', 'rgba(180, 200, 255, 0.5)']
+                            : ['rgba(180, 200, 240, 0.2)', 'rgba(190, 180, 220, 0.15)', 'rgba(180, 200, 240, 0.2)']
+                    }
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 0 }}
+                    style={styles.chromeEdge}
+                    pointerEvents="none"
+                />
 
                 <View style={styles.headerRow}>
-                    <Text style={styles.episodeNumber}>EP {String(episodeNumber).padStart(2, '0')}</Text>
+                    <Text style={[styles.episodeNumber, isCentered && styles.episodeNumberCentered]}>
+                        EP {String(episodeNumber).padStart(2, '0')}
+                    </Text>
                     {released ? (
-                        <Text style={styles.playLabel}>PLAY ▶</Text>
+                        <Text style={[styles.playLabel, isCentered && styles.playLabelCentered]}>PLAY ▶</Text>
                     ) : (
                         <Text style={styles.unreleasedLabel}>UNRELEASED</Text>
                     )}
@@ -98,6 +128,7 @@ const GlassEpisodePane: React.FC<GlassEpisodePaneProps> = ({
                     style={[
                         styles.title,
                         isFeatured && styles.titleFeatured,
+                        isCentered && styles.titleCentered,
                         !released && styles.titleUnreleased,
                     ]}
                     numberOfLines={1}
@@ -115,7 +146,11 @@ const GlassEpisodePane: React.FC<GlassEpisodePaneProps> = ({
                     {description}
                 </Text>
 
-                <View style={[styles.accentLine, isFeatured && styles.accentLineFeatured]} />
+                <View style={[
+                    styles.accentLine,
+                    isFeatured && styles.accentLineFeatured,
+                    isCentered && styles.accentLineCentered,
+                ]} />
 
                 {!released && scheduledReleaseTs && (
                     <Text style={styles.releaseDateText}>

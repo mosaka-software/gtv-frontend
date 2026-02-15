@@ -4,32 +4,56 @@ import { NOTION } from '@/styles';
 export const makeStyles = () =>
     StyleSheet.create({
         pane: {
-            backgroundColor: 'rgba(155, 166, 144, 0.08)',
+            backgroundColor: 'rgba(140, 160, 200, 0.08)',
             borderRadius: 16,
             borderWidth: 1,
-            borderColor: 'rgba(155, 166, 144, 0.2)',
-            borderTopColor: 'rgba(200, 210, 190, 0.3)',
+            borderColor: 'rgba(180, 190, 220, 0.2)',
+            borderTopColor: 'rgba(220, 225, 240, 0.35)',
+            borderLeftColor: 'rgba(200, 180, 220, 0.15)',
             padding: 16,
+            overflow: 'hidden',
         },
         paneFeatured: {
-            backgroundColor: 'rgba(155, 166, 144, 0.12)',
+            backgroundColor: 'rgba(160, 170, 210, 0.12)',
             padding: 20,
         },
         paneCentered: {
-            backgroundColor: 'rgba(155, 166, 144, 0.14)',
-            borderColor: 'rgba(155, 166, 144, 0.3)',
-            borderTopColor: 'rgba(200, 210, 190, 0.4)',
+            backgroundColor: 'rgba(140, 160, 220, 0.14)',
+            borderColor: 'rgba(180, 190, 240, 0.35)',
+            borderTopColor: 'rgba(230, 235, 255, 0.5)',
+            borderLeftColor: 'rgba(200, 170, 240, 0.25)',
             padding: 20,
         },
         paneUnreleased: {
-            backgroundColor: 'rgba(120, 140, 160, 0.05)',
-            borderColor: 'rgba(120, 140, 160, 0.1)',
-            borderTopColor: 'rgba(150, 170, 190, 0.15)',
+            backgroundColor: 'rgba(100, 110, 140, 0.05)',
+            borderColor: 'rgba(120, 130, 160, 0.1)',
+            borderTopColor: 'rgba(150, 160, 180, 0.12)',
         },
-        centeredGradientOverlay: {
+        // Iridescent shimmer — diagonal gradient from teal-blue to violet-pink
+        chromeGradientOverlay: {
             ...StyleSheet.absoluteFillObject,
             borderRadius: 16,
             overflow: 'hidden',
+        },
+        // Secondary shine layer — horizontal light streak
+        shineOverlay: {
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 48,
+            borderTopLeftRadius: 16,
+            borderTopRightRadius: 16,
+            overflow: 'hidden',
+        },
+        // Chrome edge highlight — thin reflective strip at top
+        chromeEdge: {
+            position: 'absolute',
+            top: 0,
+            left: 16,
+            right: 16,
+            height: 1,
+            borderRadius: 0.5,
         },
         headerRow: {
             flexDirection: 'row',
@@ -40,9 +64,12 @@ export const makeStyles = () =>
         episodeNumber: {
             fontSize: 11,
             fontWeight: '700',
-            color: NOTION.accent,
+            color: '#B8C4E0',
             letterSpacing: 1.8,
             textTransform: 'uppercase',
+        },
+        episodeNumberCentered: {
+            color: '#D0D8F0',
         },
         playLabel: {
             fontSize: 12,
@@ -50,10 +77,13 @@ export const makeStyles = () =>
             color: NOTION.accent,
             letterSpacing: 0.8,
         },
+        playLabelCentered: {
+            color: '#C8D8C0',
+        },
         unreleasedLabel: {
             fontSize: 11,
             fontWeight: '500',
-            color: 'rgba(255, 255, 255, 0.3)',
+            color: 'rgba(180, 190, 210, 0.4)',
             letterSpacing: 0.5,
             textTransform: 'uppercase',
         },
@@ -66,28 +96,34 @@ export const makeStyles = () =>
         titleFeatured: {
             fontSize: 19,
         },
+        titleCentered: {
+            color: '#FFFFFF',
+        },
         titleUnreleased: {
-            color: 'rgba(255, 255, 255, 0.4)',
+            color: 'rgba(180, 190, 210, 0.5)',
         },
         description: {
             fontSize: 13,
-            color: 'rgba(255, 255, 255, 0.5)',
+            color: 'rgba(200, 210, 230, 0.5)',
             lineHeight: 18,
             marginBottom: 12,
         },
         descriptionUnreleased: {
-            color: 'rgba(255, 255, 255, 0.25)',
+            color: 'rgba(160, 170, 190, 0.3)',
         },
         accentLine: {
             height: 1,
-            backgroundColor: 'rgba(155, 166, 144, 0.3)',
+            backgroundColor: 'rgba(160, 180, 220, 0.2)',
+        },
+        accentLineCentered: {
+            backgroundColor: 'rgba(180, 190, 240, 0.35)',
         },
         accentLineFeatured: {
             backgroundColor: 'rgba(155, 166, 144, 0.45)',
         },
         releaseDateText: {
             fontSize: 10,
-            color: 'rgba(255, 255, 255, 0.25)',
+            color: 'rgba(180, 190, 210, 0.3)',
             marginTop: 4,
             textAlign: 'right',
         },
