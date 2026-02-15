@@ -34,6 +34,7 @@ const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
 
   const { episodes, isLoading, error, refetch } = useSeriesHomeScreen({
     seriesId,
+    userId: 123, // TODO: get from auth context
   });
 
   const handlePlaySpotlight = () => {
@@ -118,7 +119,7 @@ const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
           releaseKwargs={item.release_kwargs}
           price={item.price}
           currency={item.currency}
-          hasWatchAccess={item.has_watch_access}
+          hasWatchAccess={item.has_access}
           onBuyPress={() => handleBuyPress(item)}
         />
       )}

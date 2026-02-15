@@ -13,7 +13,7 @@ export const MOCK_EPISODES: Episode[] = [
         released_ts: 1704067200,
         price: null,
         currency: 'usd',
-        has_watch_access: true,
+        has_access: true,
     },
     {
         id: 2,
@@ -27,7 +27,7 @@ export const MOCK_EPISODES: Episode[] = [
         released_ts: 1705276800,
         price: 299,
         currency: 'usd',
-        has_watch_access: false,
+        has_access: false,
     },
     {
         id: 3,
@@ -41,6 +41,6 @@ export const MOCK_EPISODES: Episode[] = [
         released_ts: null,
         price: 499,
         currency: 'usd',
-        has_watch_access: false,
+        has_access: false,
     },
 ];
