@@ -4,21 +4,32 @@ import { NOTION } from '@/styles';
 export const makeStyles = () =>
     StyleSheet.create({
         pane: {
-            backgroundColor: 'rgba(255, 255, 255, 0.06)',
+            backgroundColor: 'rgba(155, 166, 144, 0.08)',
             borderRadius: 16,
             borderWidth: 1,
-            borderColor: 'rgba(255, 255, 255, 0.12)',
-            borderTopColor: 'rgba(255, 255, 255, 0.18)',
+            borderColor: 'rgba(155, 166, 144, 0.2)',
+            borderTopColor: 'rgba(200, 210, 190, 0.3)',
             padding: 16,
         },
         paneFeatured: {
-            backgroundColor: 'rgba(255, 255, 255, 0.09)',
+            backgroundColor: 'rgba(155, 166, 144, 0.12)',
+            padding: 20,
+        },
+        paneCentered: {
+            backgroundColor: 'rgba(155, 166, 144, 0.14)',
+            borderColor: 'rgba(155, 166, 144, 0.3)',
+            borderTopColor: 'rgba(200, 210, 190, 0.4)',
             padding: 20,
         },
         paneUnreleased: {
-            backgroundColor: 'rgba(255, 255, 255, 0.03)',
-            borderColor: 'rgba(255, 255, 255, 0.06)',
-            borderTopColor: 'rgba(255, 255, 255, 0.08)',
+            backgroundColor: 'rgba(120, 140, 160, 0.05)',
+            borderColor: 'rgba(120, 140, 160, 0.1)',
+            borderTopColor: 'rgba(150, 170, 190, 0.15)',
+        },
+        centeredGradientOverlay: {
+            ...StyleSheet.absoluteFillObject,
+            borderRadius: 16,
+            overflow: 'hidden',
         },
         headerRow: {
             flexDirection: 'row',

@@ -1,66 +1,95 @@
-import React, { useEffect } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import React, { useCallback, useMemo, useState } from 'react';
+import { Text, View } from 'react-native';
 import Animated, {
-    Easing,
-    FadeIn,
+    Extrapolation,
+    interpolate,
+    runOnJS,
+    SharedValue,
+    useAnimatedScrollHandler,
     useAnimatedStyle,
     useSharedValue,
-    withRepeat,
-    withTiming,
 } from 'react-native-reanimated';
 import GlassEpisodePane from '@/components/shared/GlassEpisodePane';
-import { makeStyles } from './GlassEpisodeList.styles';
+import {
+    makeStyles,
+    SNAP_INTERVAL,
+} from './GlassEpisodeList.styles';
 import type { GlassEpisodeListProps } from './GlassEpisodeList.types';
 
-const FeaturedPane: React.FC<{
-    episode: GlassEpisodeListProps['episodes'][0];
-    onPress: (id: number) => void;
-}> = ({ episode, onPress }) => {
+const SPROCKET_COUNT = 40;
+
+const FilmRail: React.FC = () => {
     const styles = makeStyles();
-
-    const translateY = useSharedValue(0);
-    const glowOpacity = useSharedValue(0.15);
-
-    useEffect(() => {
-        translateY.value = withRepeat(
-            withTiming(-6, { duration: 2500, easing: Easing.inOut(Easing.sin) }),
-            -1,
-            true,
-        );
-        glowOpacity.value = withRepeat(
-            withTiming(0.4, { duration: 3000, easing: Easing.inOut(Easing.sin) }),
-            -1,
-            true,
-        );
-    }, []);
-
-    const floatStyle = useAnimatedStyle(() => ({
-        transform: [{ translateY: translateY.value }],
-    }));
-
-    const glowStyle = useAnimatedStyle(() => ({
-        opacity: glowOpacity.value,
-    }));
+    const sprockets = useMemo(
+        () => Array.from({ length: SPROCKET_COUNT }, (_, i) => i),
+        [],
+    );
 
     return (
-        <Animated.View
-            entering={FadeIn.delay(200).duration(800).easing(Easing.out(Easing.cubic))}
-            style={styles.featuredSection}
-        >
-            <Text style={styles.featuredLabel}>UP NEXT</Text>
-            <Animated.View style={[styles.featuredPaneWrapper, floatStyle]}>
-                <Animated.View style={[styles.glowLayer, glowStyle]} />
-                <GlassEpisodePane
-                    id={episode.id}
-                    title={episode.title}
-                    description={episode.description}
-                    episodeNumber={1}
-                    onPress={onPress}
-                    released={episode.released}
-                    releaseKwargs={episode.release_kwargs}
-                    isFeatured
-                />
-            </Animated.View>
+        <View style={styles.filmRail}>
+            {sprockets.map((i) => (
+                <View key={i} style={styles.sprocketHole} />
+            ))}
+        </View>
+    );
+};
+
+const CoverFlowCard: React.FC<{
+    index: number;
+    scrollY: SharedValue<number>;
+    children: React.ReactNode;
+}> = ({ index, scrollY, children }) => {
+    const styles = makeStyles();
+
+    const animatedStyle = useAnimatedStyle(() => {
+        const inputRange = [
+            (index - 1) * SNAP_INTERVAL,
+            index * SNAP_INTERVAL,
+            (index + 1) * SNAP_INTERVAL,
+        ];
+
+        const rotateX = interpolate(
+            scrollY.value,
+            inputRange,
+            [45, 0, -45],
+            Extrapolation.CLAMP,
+        );
+
+        const scale = interpolate(
+            scrollY.value,
+            inputRange,
+            [0.8, 1, 0.8],
+            Extrapolation.CLAMP,
+        );
+
+        const opacity = interpolate(
+            scrollY.value,
+            inputRange,
+            [0.5, 1, 0.5],
+            Extrapolation.CLAMP,
+        );
+
+        const translateZ = interpolate(
+            scrollY.value,
+            inputRange,
+            [-50, 0, -50],
+            Extrapolation.CLAMP,
+        );
+
+        return {
+            transform: [
+                { perspective: 800 },
+                { rotateX: `${rotateX}deg` },
+                { scale },
+                { translateY: translateZ * 0.3 },
+            ],
+            opacity,
+        };
+    });
+
+    return (
+        <Animated.View style={[styles.cardWrapper, animatedStyle]}>
+            {children}
         </Animated.View>
     );
 };
@@ -70,6 +99,20 @@ const GlassEpisodeList: React.FC<GlassEpisodeListProps> = ({
     onEpisodePress,
 }) => {
     const styles = makeStyles();
+    const scrollY = useSharedValue(0);
+    const [centeredIndex, setCenteredIndex] = useState(0);
+
+    const updateCenteredIndex = useCallback((index: number) => {
+        setCenteredIndex(index);
+    }, []);
+
+    const scrollHandler = useAnimatedScrollHandler({
+        onScroll: (event) => {
+            scrollY.value = event.contentOffset.y;
+            const newIndex = Math.round(event.contentOffset.y / SNAP_INTERVAL);
+            runOnJS(updateCenteredIndex)(newIndex);
+        },
+    });
 
     if (!episodes || episodes.length === 0) {
         return (
@@ -79,42 +122,43 @@ const GlassEpisodeList: React.FC<GlassEpisodeListProps> = ({
         );
     }
 
-    const featuredEpisode = episodes[0];
-    const remainingEpisodes = episodes.slice(1);
-
     return (
-        <ScrollView
-            style={styles.container}
-            contentContainerStyle={styles.scrollContent}
-            showsVerticalScrollIndicator={false}
-        >
-            <FeaturedPane
-                episode={featuredEpisode}
-                onPress={onEpisodePress}
-            />
+        <View style={styles.filmStripContainer}>
+            <FilmRail />
 
-            {remainingEpisodes.length > 0 && (
-                <View style={styles.listSection}>
-                    <Animated.View entering={FadeIn.delay(600).duration(500)}>
-                        <Text style={styles.dividerLabel}>ALL EPISODES</Text>
-                    </Animated.View>
-
-                    {remainingEpisodes.map((episode, index) => (
-                        <GlassEpisodePane
+            <View style={styles.coverFlowArea}>
+                <Animated.ScrollView
+                    onScroll={scrollHandler}
+                    scrollEventThrottle={16}
+                    showsVerticalScrollIndicator={false}
+                    snapToInterval={SNAP_INTERVAL}
+                    decelerationRate="fast"
+                    contentContainerStyle={styles.scrollContent}
+                >
+                    {episodes.map((episode, index) => (
+                        <CoverFlowCard
                             key={episode.id}
-                            id={episode.id}
-                            title={episode.title}
-                            description={episode.description}
-                            episodeNumber={index + 2}
-                            onPress={onEpisodePress}
-                            released={episode.released}
-                            releaseKwargs={episode.release_kwargs}
                             index={index}
-                        />
+                            scrollY={scrollY}
+                        >
+                            <GlassEpisodePane
+                                id={episode.id}
+                                title={episode.title}
+                                description={episode.description}
+                                episodeNumber={index + 1}
+                                onPress={onEpisodePress}
+                                released={episode.released}
+                                releaseKwargs={episode.release_kwargs}
+                                isCentered={index === centeredIndex}
+                                index={index}
+                            />
+                        </CoverFlowCard>
                     ))}
-                </View>
-            )}
-        </ScrollView>
+                </Animated.ScrollView>
+            </View>
+
+            <FilmRail />
+        </View>
     );
 };
 

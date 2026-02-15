@@ -7,5 +7,6 @@ export interface GlassEpisodePaneProps {
     released: boolean;
     releaseKwargs?: string;
     isFeatured?: boolean;
+    isCentered?: boolean;
     index?: number;
 }

@@ -7,7 +7,9 @@ import Animated, {
     useSharedValue,
     withSpring,
 } from 'react-native-reanimated';
+import { LinearGradient } from 'expo-linear-gradient';
 import { parseReleaseKwargs, formatScheduledDate } from '@/services/episode/episode.service';
+import { NOTION } from '@/styles';
 import { makeStyles } from './GlassEpisodePane.styles';
 import type { GlassEpisodePaneProps } from './GlassEpisodePane.types';
 
@@ -24,6 +26,7 @@ const GlassEpisodePane: React.FC<GlassEpisodePaneProps> = ({
     released,
     releaseKwargs,
     isFeatured = false,
+    isCentered = false,
     index = 0,
 }) => {
     const styles = makeStyles();
@@ -61,6 +64,7 @@ const GlassEpisodePane: React.FC<GlassEpisodePaneProps> = ({
                 style={[
                     styles.pane,
                     isFeatured && styles.paneFeatured,
+                    isCentered && styles.paneCentered,
                     !released && styles.paneUnreleased,
                     animatedStyle,
                 ]}
@@ -71,6 +75,16 @@ const GlassEpisodePane: React.FC<GlassEpisodePaneProps> = ({
                 accessibilityRole="button"
                 accessibilityLabel={`Episode ${episodeNumber}: ${title}${!released ? ' - Unreleased' : ''}`}
             >
+                {isCentered && (
+                    <LinearGradient
+                        colors={[`${NOTION.accent}18`, 'transparent']}
+                        start={{ x: 0, y: 0 }}
+                        end={{ x: 1, y: 1 }}
+                        style={styles.centeredGradientOverlay}
+                        pointerEvents="none"
+                    />
+                )}
+
                 <View style={styles.headerRow}>
                     <Text style={styles.episodeNumber}>EP {String(episodeNumber).padStart(2, '0')}</Text>
                     {released ? (

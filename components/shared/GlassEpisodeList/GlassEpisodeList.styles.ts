@@ -1,54 +1,52 @@
-import { StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 import { NOTION } from '@/styles';
+
+const { height: SCREEN_HEIGHT } = Dimensions.get('window');
+
+export const CARD_HEIGHT = 180;
+export const CARD_SPACING = 16;
+export const SNAP_INTERVAL = CARD_HEIGHT + CARD_SPACING;
+export const FILM_RAIL_WIDTH = 28;
+export const SPROCKET_WIDTH = 8;
+export const SPROCKET_HEIGHT = 12;
+export const SPROCKET_INTERVAL = 30;
 
 export const makeStyles = () =>
     StyleSheet.create({
         container: {
             flex: 1,
         },
+        filmStripContainer: {
+            flex: 1,
+            flexDirection: 'row',
+        },
+        filmRail: {
+            width: FILM_RAIL_WIDTH,
+            backgroundColor: '#1A1510',
+            alignItems: 'center',
+            justifyContent: 'flex-start',
+            paddingTop: 4,
+        },
+        sprocketHole: {
+            width: SPROCKET_WIDTH,
+            height: SPROCKET_HEIGHT,
+            borderRadius: 2,
+            backgroundColor: '#0A0A08',
+            marginBottom: SPROCKET_INTERVAL - SPROCKET_HEIGHT,
+        },
+        coverFlowArea: {
+            flex: 1,
+        },
         scrollContent: {
-            paddingBottom: 40,
+            // Top/bottom padding so the first/last card can center
+            paddingTop: (SCREEN_HEIGHT * 0.4 - CARD_HEIGHT) / 2,
+            paddingBottom: (SCREEN_HEIGHT * 0.4 - CARD_HEIGHT) / 2,
+            paddingHorizontal: 8,
         },
-        featuredSection: {
-            paddingHorizontal: 20,
-            paddingTop: 16,
-            paddingBottom: 8,
-        },
-        featuredLabel: {
-            fontSize: 10,
-            fontWeight: '700',
-            color: NOTION.accent,
-            letterSpacing: 2,
-            textTransform: 'uppercase',
-            marginBottom: 12,
-        },
-        featuredPaneWrapper: {
-            // wrapper for glow positioning
-        },
-        glowLayer: {
-            position: 'absolute',
-            top: -4,
-            left: -4,
-            right: -4,
-            bottom: -4,
-            borderRadius: 20,
-            borderWidth: 1.5,
-            borderColor: NOTION.accent,
-            backgroundColor: 'transparent',
-        },
-        listSection: {
-            paddingHorizontal: 20,
-            paddingTop: 12,
-            gap: 12,
-        },
-        dividerLabel: {
-            fontSize: 10,
-            fontWeight: '700',
-            color: NOTION.textSecondary,
-            letterSpacing: 2,
-            textTransform: 'uppercase',
-            textAlign: 'center',
-            marginBottom: 4,
+        cardWrapper: {
+            height: CARD_HEIGHT,
+            marginBottom: CARD_SPACING,
+            justifyContent: 'center',
         },
         emptyContainer: {
             flex: 1,
