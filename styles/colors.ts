@@ -1,22 +1,22 @@
 /**
- * Notion-inspired color palette
- * Centralized color definitions for consistent styling across the app
+ * Dark cinematic color palette
+ * Inspired by "Open - a mindfulness studio"
  */
 export const NOTION = {
     // Backgrounds
-    background: '#FFFFFF',
-    backgroundSecondary: '#F7F6F3',
+    background: '#000000',
+    backgroundSecondary: '#111111',
 
     // Text
-    text: '#37352F',
-    textSecondary: '#787774',
+    text: '#F0ECE5',
+    textSecondary: '#8A8578',
 
     // Borders
-    border: '#E9E9E7',
+    border: '#1C1C1C',
 
-    // Accent (interactive elements)
-    accent: '#2383E2',
-    accentHover: '#1A6BC4',
+    // Accent (interactive elements — sage green)
+    accent: '#9BA690',
+    accentHover: '#8A9580',
 
     // Utility
     white: '#FFFFFF',

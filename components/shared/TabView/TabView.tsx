@@ -32,6 +32,9 @@ const TabView: React.FC<TabViewProps> = ({ tabs, initialIndex = 0 }) => {
                         accessibilityRole="tab"
                         accessibilityState={{ selected: activeIndex === index }}
                     >
+                        {activeIndex === index && (
+                            <View style={styles.tabGlow} />
+                        )}
                         <View
                             style={[
                                 activeIndex === index
