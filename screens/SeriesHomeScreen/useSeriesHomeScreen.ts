@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { episodeService, type Episode } from '@/services';
 import { MOCK_EPISODES } from '@/data/mockEpisodes';
 
@@ -14,28 +14,30 @@ export const useSeriesHomeScreen = ({ seriesId }: UseSeriesHomeScreenOptions) =>
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    useEffect(() => {
-        const fetchEpisodes = async () => {
-            try {
-                setIsLoading(true);
+    const fetchEpisodes = useCallback(async (showLoading = true) => {
+        try {
+            if (showLoading) setIsLoading(true);
 
-                if (USE_MOCK_DATA) {
-                    setEpisodes(MOCK_EPISODES.filter(ep => ep.series_id === seriesId));
-                    return;
-                }
-
-                const episodesList = await episodeService.getEpisodesBySeriesId(seriesId);
-                setEpisodes(episodesList);
-            } catch (err) {
-                console.error('Failed to fetch episodes:', err);
-                setError('Failed to load episodes');
-            } finally {
-                setIsLoading(false);
+            if (USE_MOCK_DATA) {
+                setEpisodes(MOCK_EPISODES.filter(ep => ep.series_id === seriesId));
+                return;
             }
-        };
 
-        fetchEpisodes();
+            const episodesList = await episodeService.getEpisodesBySeriesId(seriesId);
+            setEpisodes(episodesList);
+        } catch (err) {
+            console.error('Failed to fetch episodes:', err);
+            setError('Failed to load episodes');
+        } finally {
+            setIsLoading(false);
+        }
     }, [seriesId]);
+
+    useEffect(() => {
+        fetchEpisodes();
+    }, [fetchEpisodes]);
+
+    const refetch = useCallback(() => fetchEpisodes(false), [fetchEpisodes]);
 
     const spotlightEpisode = episodes.length > 0 ? episodes[0] : null;
 
@@ -44,5 +46,6 @@ export const useSeriesHomeScreen = ({ seriesId }: UseSeriesHomeScreenOptions) =>
         spotlightEpisode,
         isLoading,
         error,
+        refetch,
     };
 };

@@ -32,7 +32,7 @@ const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
     router.back();
   };
 
-  const { episodes, spotlightEpisode, isLoading, error } = useSeriesHomeScreen({
+  const { episodes, isLoading, error, refetch } = useSeriesHomeScreen({
     seriesId,
   });
 
@@ -66,7 +66,16 @@ const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
         price: episode.price!,
         currency: episode.currency,
       });
-      await WebBrowser.openBrowserAsync(checkout_url);
+      const result = await WebBrowser.openAuthSessionAsync(
+        checkout_url,
+        "vertvest://checkout/success",
+      );
+      if (result.type === "success" && result.url) {
+        const sessionId = new URL(result.url).searchParams.get("session_id");
+        console.log("Checkout completed, session:", sessionId);
+        Alert.alert("Purchase Complete", "Your episode is now available to watch.");
+        refetch();
+      }
     } catch (err) {
       console.error("Checkout error:", err);
       Alert.alert("Error", "Failed to start checkout. Please try again.");
