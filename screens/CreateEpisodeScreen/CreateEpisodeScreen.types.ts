@@ -14,6 +14,7 @@ export interface EpisodeFormData {
     thumbnailUri: string | null;
     releaseType: ReleaseType;
     scheduledReleaseDate: Date | null;
+    price: string;
 }
 
 export interface UploadFileState {

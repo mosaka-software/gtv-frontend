@@ -1,6 +1,7 @@
 import * as Clipboard from "expo-clipboard";
 import { LinearGradient } from "expo-linear-gradient";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import * as WebBrowser from "expo-web-browser";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import { Alert, Pressable, Text, View } from "react-native";
@@ -12,7 +13,8 @@ import SpotlightHero from "@/components/shared/SpotlightHero";
 import TabView from "@/components/shared/TabView";
 import { TEST_HLS_URL } from "@/components/shared/VideoPlayer";
 import VideoPlayerModal from "@/components/shared/VideoPlayerModal";
-import { episodeService } from "@/services";
+import { episodeService, paymentService } from "@/services";
+import type { Episode } from "@/services";
 
 import { makeStyles } from "./SeriesHomeScreen.styles";
 import type { SeriesHomeScreenProps } from "./SeriesHomeScreen.types";
@@ -37,8 +39,9 @@ const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
     router.back();
   };
 
-  const { episodes, spotlightEpisode, isLoading, error } = useSeriesHomeScreen({
+  const { episodes, isLoading, error, refetch } = useSeriesHomeScreen({
     seriesId,
+    userId: 123, // TODO: get from auth context
   });
 
   const handlePlaySpotlight = () => {
@@ -55,6 +58,34 @@ const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : String(err);
       Alert.alert("Error", `Failed to get playback URL: ${errorMessage}`);
+    }
+  };
+
+  const handleBuyPress = async (episode: Episode) => {
+    try {
+      const { checkout_url } = await paymentService.createCheckoutSession({
+        customer_id: 123, // TODO: get from auth context
+        creator_id: 123, // TODO: get from series data
+        series_id: seriesId,
+        content_id: episode.id,
+        content_type: "episode",
+        title: episode.title,
+        price: episode.price!,
+        currency: episode.currency,
+      });
+      const result = await WebBrowser.openAuthSessionAsync(
+        checkout_url,
+        "vertvest://checkout/success",
+      );
+      if (result.type === "success" && result.url) {
+        const sessionId = new URL(result.url).searchParams.get("session_id");
+        console.log("Checkout completed, session:", sessionId);
+        Alert.alert("Purchase Complete", "Your episode is now available to watch.");
+        refetch();
+      }
+    } catch (err) {
+      console.error("Checkout error:", err);
+      Alert.alert("Error", "Failed to start checkout. Please try again.");
     }
   };
 

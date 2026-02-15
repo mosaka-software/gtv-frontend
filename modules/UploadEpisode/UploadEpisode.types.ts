@@ -11,6 +11,7 @@ export interface UploadEpisodeData {
     selectedSeriesId?: string;
     releaseType: ReleaseType;
     scheduledReleaseDate: Date | null;
+    price: string;
 }
 
 export interface UploadEpisodeProps {

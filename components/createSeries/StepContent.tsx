@@ -172,6 +172,9 @@ const MediaStep: React.FC = () => {
                 data={{
                     title: pilotEpisode.title,
                     description: pilotEpisode.description,
+                    releaseType: 'immediate',
+                    scheduledReleaseDate: null,
+                    price: '',
                 }}
                 onDataChange={(data) => updatePilotEpisodeForm(data)}
                 onUploadVideo={handleUploadVideo}

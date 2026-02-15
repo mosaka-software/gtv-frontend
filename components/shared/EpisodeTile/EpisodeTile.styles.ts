@@ -59,6 +59,17 @@ export const makeStyles = () =>
             fontWeight: '600',
             letterSpacing: 0.3,
         },
+        buyButton: {
+            backgroundColor: '#10B981',
+            paddingHorizontal: 16,
+            paddingVertical: 8,
+            borderRadius: 6,
+        },
+        buyButtonText: {
+            color: '#FFFFFF',
+            fontSize: 14,
+            fontWeight: '600',
+        },
         unreleasedPill: {
             backgroundColor: 'transparent',
             paddingHorizontal: 14,

@@ -42,6 +42,7 @@ export const useCreateEpisodeScreen = () => {
         thumbnailUri: null,
         releaseType: 'immediate',
         scheduledReleaseDate: null,
+        price: '',
     });
 
     // Video upload state
@@ -116,8 +117,17 @@ export const useCreateEpisodeScreen = () => {
                 }
             }
 
+            // Validate price
+            const priceFloat = parseFloat(episodeData.price);
+            if (!episodeData.price || isNaN(priceFloat) || priceFloat <= 0) {
+                Alert.alert('Price Required', 'Please set a valid price for your episode.');
+                return;
+            }
+
             // Check API connectivity first
             await apiClient.health();
+
+            const priceInCents = Math.round(priceFloat * 100);
 
             const payload = {
                 series_id: Number(episodeData.selectedSeriesId),
@@ -126,6 +136,7 @@ export const useCreateEpisodeScreen = () => {
                 bunny_id: uploadState.uploadId,
                 release_type: episodeData.releaseType,
                 release_params: buildReleaseParams(),
+                price: priceInCents,
             };
             console.log('=== PUBLISHING EPISODE ===');
             console.log('Payload:', JSON.stringify(payload, null, 2));

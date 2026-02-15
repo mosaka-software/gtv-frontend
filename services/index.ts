@@ -5,3 +5,5 @@ export { episodeService } from './episode';
 export type { CreateEpisodePayload, Episode } from './episode';
 export { videoService, useVideoUpload } from './video';
 export type { TusUploadCredentials } from './video';
+export { paymentService } from './payment';
+export type { ContentType, CreateCheckoutSessionPayload, CheckoutSessionResponse } from './payment';
