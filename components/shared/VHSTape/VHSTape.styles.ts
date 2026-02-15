@@ -1,0 +1,112 @@
+import { StyleSheet } from 'react-native';
+
+export const makeStyles = () =>
+    StyleSheet.create({
+        tapeBody: {
+            backgroundColor: '#1A1A1A',
+            borderRadius: 6,
+            borderWidth: 1,
+            borderColor: '#2A2A2A',
+            paddingVertical: 8,
+            overflow: 'hidden',
+        },
+        topRidge: {
+            height: 4,
+            backgroundColor: '#0D0D0D',
+            marginBottom: 6,
+        },
+        reelWindow: {
+            backgroundColor: '#080808',
+            borderRadius: 4,
+            borderWidth: 1,
+            borderColor: '#222222',
+            height: 44,
+            marginHorizontal: 20,
+            flexDirection: 'row',
+            justifyContent: 'space-around',
+            alignItems: 'center',
+            paddingHorizontal: 16,
+        },
+        reel: {
+            width: 28,
+            height: 28,
+            borderRadius: 14,
+            borderWidth: 2,
+            borderColor: '#333333',
+            backgroundColor: '#111111',
+            justifyContent: 'center',
+            alignItems: 'center',
+        },
+        reelHub: {
+            width: 10,
+            height: 10,
+            borderRadius: 5,
+            backgroundColor: '#222222',
+        },
+        reelGuard: {
+            flex: 1,
+            height: 2,
+            backgroundColor: '#1F1F1F',
+            marginHorizontal: 12,
+        },
+        labelArea: {
+            backgroundColor: '#E8E0D0',
+            marginHorizontal: 12,
+            marginTop: 8,
+            marginBottom: 4,
+            borderRadius: 3,
+            padding: 10,
+            borderWidth: 1,
+            borderColor: '#D0C8B8',
+        },
+        episodeNumber: {
+            fontSize: 10,
+            color: '#777777',
+            fontWeight: '700',
+            letterSpacing: 1.5,
+            textTransform: 'uppercase',
+            marginBottom: 2,
+        },
+        episodeTitle: {
+            fontSize: 14,
+            color: '#222222',
+            fontWeight: '600',
+            marginBottom: 3,
+        },
+        episodeDescription: {
+            fontSize: 11,
+            color: '#666666',
+            lineHeight: 15,
+            marginBottom: 6,
+        },
+        statusRow: {
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+        },
+        playLabel: {
+            fontSize: 11,
+            fontWeight: '700',
+            color: '#6B7A60',
+            letterSpacing: 1,
+        },
+        unreleasedStamp: {
+            fontSize: 10,
+            fontWeight: '700',
+            color: '#999999',
+            letterSpacing: 0.8,
+            textTransform: 'uppercase',
+        },
+        releaseDateText: {
+            fontSize: 9,
+            color: '#999999',
+        },
+        bottomRidge: {
+            height: 3,
+            backgroundColor: '#0D0D0D',
+            marginTop: 4,
+        },
+        unreleased: {
+            opacity: 0.55,
+        },
+    });

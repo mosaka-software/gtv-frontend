@@ -3,10 +3,10 @@ import { LinearGradient } from "expo-linear-gradient";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
-import { Alert, FlatList, Pressable, Text, View } from "react-native";
+import { Alert, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import EpisodeTile from "@/components/shared/EpisodeTile";
+import VHSTapeStack from "@/components/shared/VHSTapeStack";
 import { SeriesHomeSkeleton } from "@/components/shared/Shimmer";
 import SpotlightHero from "@/components/shared/SpotlightHero";
 import TabView from "@/components/shared/TabView";
@@ -77,28 +77,9 @@ const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
   }
 
   const watchTabContent = (
-    <FlatList
-      data={episodes}
-      keyExtractor={(item) => String(item.id)}
-      renderItem={({ item, index }) => (
-        <EpisodeTile
-          id={item.id}
-          title={item.title}
-          description={item.description}
-          onPress={handleEpisodePress}
-          released={item.released}
-          releasedTs={item.released_ts}
-          releaseType={item.release_type}
-          releaseKwargs={item.release_kwargs}
-          index={index}
-        />
-      )}
-      style={styles.episodeList}
-      ListEmptyComponent={
-        <View style={styles.emptyContainer}>
-          <Text style={styles.emptyText}>No episodes yet</Text>
-        </View>
-      }
+    <VHSTapeStack
+      episodes={episodes}
+      onEpisodePress={handleEpisodePress}
     />
   );
 
