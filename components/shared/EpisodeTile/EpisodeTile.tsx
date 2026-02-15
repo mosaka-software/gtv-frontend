@@ -1,9 +1,14 @@
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import Animated, { Easing, FadeIn, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { parseReleaseKwargs, formatScheduledDate } from '@/services/episode/episode.service';
 import { formatPrice } from '@/utils/formatPrice';
 import { makeStyles } from './EpisodeTile.styles';
 import type { EpisodeTileProps } from './EpisodeTile.types';
+
+const AnimatedPressable = Animated.createAnimatedComponent(
+    require('react-native').Pressable
+);
 
 const EpisodeTile: React.FC<EpisodeTileProps> = ({
     id,
@@ -13,11 +18,13 @@ const EpisodeTile: React.FC<EpisodeTileProps> = ({
     onBuyPress,
     released,
     releaseKwargs,
+    index = 0,
     price,
     currency,
     hasWatchAccess,
 }) => {
     const styles = makeStyles();
+    const scale = useSharedValue(1);
 
     const scheduledReleaseTs = releaseKwargs
         ? parseReleaseKwargs(releaseKwargs).scheduled_release_ts
@@ -36,9 +43,20 @@ const EpisodeTile: React.FC<EpisodeTileProps> = ({
         }
     };
 
+    const handlePressIn = () => {
+        scale.value = withSpring(0.97, { damping: 15, stiffness: 400 });
+    };
+
+    const handlePressOut = () => {
+        scale.value = withSpring(1, { damping: 15, stiffness: 400 });
+    };
+
+    const animatedStyle = useAnimatedStyle(() => ({
+        transform: [{ scale: scale.value }],
+    }));
+
     const renderActionButton = () => {
         if (!released) {
-            // Unreleased episode
             return (
                 <>
                     <View style={styles.unreleasedPill}>
@@ -54,7 +72,6 @@ const EpisodeTile: React.FC<EpisodeTileProps> = ({
         }
 
         if (hasWatchAccess) {
-            // User has access - show Watch button
             return (
                 <View style={styles.watchButton}>
                     <Text style={styles.watchButtonText}>Watch</Text>
@@ -63,7 +80,6 @@ const EpisodeTile: React.FC<EpisodeTileProps> = ({
         }
 
         if (price !== null) {
-            // User needs to purchase - show Buy button
             return (
                 <View style={styles.buyButton}>
                     <Text style={styles.buyButtonText}>
@@ -73,7 +89,6 @@ const EpisodeTile: React.FC<EpisodeTileProps> = ({
             );
         }
 
-        // Free content without access (shouldn't happen normally)
         return (
             <View style={styles.watchButton}>
                 <Text style={styles.watchButtonText}>Watch</Text>
@@ -82,29 +97,32 @@ const EpisodeTile: React.FC<EpisodeTileProps> = ({
     };
 
     return (
-        <Pressable
-            style={({ pressed }) => [
-                styles.container,
-                pressed && isInteractive && styles.pressed,
-            ]}
-            onPress={handlePress}
-            disabled={!isInteractive}
-            accessibilityRole="button"
-            accessibilityLabel={`Episode: ${title}${!released ? ' - Unreleased' : canBuy ? ` - ${formatPrice(price!, currency)}` : ''}`}
+        <Animated.View
+            entering={FadeIn.delay(index * 120).duration(600).easing(Easing.out(Easing.cubic))}
         >
-            <View style={styles.content}>
-                <Text style={styles.title} numberOfLines={1}>
-                    {title}
-                </Text>
-                <Text style={styles.description} numberOfLines={2}>
-                    {description}
-                </Text>
-            </View>
+            <AnimatedPressable
+                style={[styles.container, animatedStyle]}
+                onPress={handlePress}
+                onPressIn={handlePressIn}
+                onPressOut={handlePressOut}
+                disabled={!isInteractive}
+                accessibilityRole="button"
+                accessibilityLabel={`Episode: ${title}${!released ? ' - Unreleased' : canBuy ? ` - ${formatPrice(price!, currency)}` : ''}`}
+            >
+                <View style={styles.content}>
+                    <Text style={styles.title} numberOfLines={1}>
+                        {title}
+                    </Text>
+                    <Text style={styles.description} numberOfLines={2}>
+                        {description}
+                    </Text>
+                </View>
 
-            <View style={styles.actionContainer}>
-                {renderActionButton()}
-            </View>
-        </Pressable>
+                <View style={styles.actionContainer}>
+                    {renderActionButton()}
+                </View>
+            </AnimatedPressable>
+        </Animated.View>
     );
 };
 

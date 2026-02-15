@@ -10,6 +10,7 @@ export interface EpisodeTileProps {
     releasedTs?: number | null;
     releaseType: ReleaseType;
     releaseKwargs?: string;
+    index?: number;
     // Purchase fields
     price: number | null;
     currency: string;

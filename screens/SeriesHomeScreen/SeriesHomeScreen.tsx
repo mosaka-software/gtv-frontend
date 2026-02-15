@@ -1,12 +1,14 @@
 import * as Clipboard from "expo-clipboard";
+import { LinearGradient } from "expo-linear-gradient";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import * as WebBrowser from "expo-web-browser";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
-import { ActivityIndicator, Alert, FlatList, Text, View } from "react-native";
+import { Alert, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import EpisodeTile from "@/components/shared/EpisodeTile";
-import PageHeader from "@/components/shared/PageHeader";
+import GlassEpisodeList from "@/components/shared/GlassEpisodeList";
+import { SeriesHomeSkeleton } from "@/components/shared/Shimmer";
 import SpotlightHero from "@/components/shared/SpotlightHero";
 import TabView from "@/components/shared/TabView";
 import { TEST_HLS_URL } from "@/components/shared/VideoPlayer";
@@ -18,6 +20,12 @@ import { makeStyles } from "./SeriesHomeScreen.styles";
 import type { SeriesHomeScreenProps } from "./SeriesHomeScreen.types";
 import { useSeriesHomeScreen } from "./useSeriesHomeScreen";
 
+const DUMMY_THUMBNAIL =
+  "https://images.unsplash.com/photo-1518834107812-67b0b7c58434?w=800&q=80";
+
+// Dominant color from the thumbnail — later the backend can provide this per series
+const GLOW_COLOR = "#9BA690";
+
 const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
   seriesId,
   seriesTitle,
@@ -27,7 +35,6 @@ const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
   const router = useRouter();
   const [videoModalVisible, setVideoModalVisible] = useState(false);
   const [currentVideoUri, setCurrentVideoUri] = useState("");
-
   const handleBackPress = () => {
     router.back();
   };
@@ -38,7 +45,6 @@ const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
   });
 
   const handlePlaySpotlight = () => {
-    // TODO: Use actual video URL from spotlightEpisode when available
     setCurrentVideoUri(TEST_HLS_URL);
     setVideoModalVisible(true);
   };
@@ -86,9 +92,7 @@ const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
   if (isLoading) {
     return (
       <SafeAreaView style={styles.container}>
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" />
-        </View>
+        <SeriesHomeSkeleton />
       </SafeAreaView>
     );
   }
@@ -104,31 +108,9 @@ const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
   }
 
   const watchTabContent = (
-    <FlatList
-      data={episodes}
-      keyExtractor={(item) => String(item.id)}
-      renderItem={({ item }) => (
-        <EpisodeTile
-          id={item.id}
-          title={item.title}
-          description={item.description}
-          onPress={handleEpisodePress}
-          released={item.released}
-          releasedTs={item.released_ts}
-          releaseType={item.release_type}
-          releaseKwargs={item.release_kwargs}
-          price={item.price}
-          currency={item.currency}
-          hasWatchAccess={item.has_access}
-          onBuyPress={() => handleBuyPress(item)}
-        />
-      )}
-      style={styles.episodeList}
-      ListEmptyComponent={
-        <View style={styles.emptyContainer}>
-          <Text style={styles.emptyText}>No episodes yet</Text>
-        </View>
-      }
+    <GlassEpisodeList
+      episodes={episodes}
+      onEpisodePress={handleEpisodePress}
     />
   );
 
@@ -140,20 +122,37 @@ const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
 
   const tabs = [
     {
-      icon: <Text style={styles.tabIcon}>📺</Text>,
+      icon: <Text style={styles.tabLabel}>Episodes</Text>,
       content: watchTabContent,
     },
     {
-      icon: <Text style={styles.tabIcon}>💰</Text>,
+      icon: <Text style={styles.tabLabel}>Economy</Text>,
       content: economyTabContent,
     },
   ];
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
-      <PageHeader title={seriesTitle} onBackPress={handleBackPress} />
+      <LinearGradient
+        colors={[
+          `${GLOW_COLOR}1F`,
+          `${GLOW_COLOR}0D`,
+          "transparent",
+        ]}
+        locations={[0, 0.35, 0.6]}
+        style={styles.ambientGlow}
+      />
+      <Pressable
+        onPress={handleBackPress}
+        style={styles.floatingBackButton}
+        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+        accessibilityRole="button"
+        accessibilityLabel="Go back"
+      >
+        <MaterialIcons name="chevron-left" size={28} color="#F0ECE5" />
+      </Pressable>
       <SpotlightHero
-        thumbnailUri={null}
+        thumbnailUri={DUMMY_THUMBNAIL}
         title={seriesTitle}
         description={seriesDescription}
         onPlayPress={handlePlaySpotlight}

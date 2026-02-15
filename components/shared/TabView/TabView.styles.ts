@@ -8,18 +8,32 @@ export const makeStyles = () =>
         },
         tabHeader: {
             flexDirection: 'row',
-            borderBottomWidth: 1,
-            borderBottomColor: NOTION.border,
+            backgroundColor: NOTION.background,
+            paddingTop: 4,
         },
         tab: {
             flex: 1,
             alignItems: 'center',
             justifyContent: 'center',
-            paddingVertical: 12,
+            paddingVertical: 14,
+            position: 'relative',
+            overflow: 'visible',
         },
         tabActive: {
             borderBottomWidth: 2,
-            borderBottomColor: NOTION.text,
+            borderBottomColor: NOTION.accent,
+        },
+        tabGlow: {
+            position: 'absolute',
+            width: 60,
+            height: 24,
+            borderRadius: 12,
+            backgroundColor: NOTION.accent,
+            opacity: 0.12,
+            shadowColor: NOTION.accent,
+            shadowOffset: { width: 0, height: 0 },
+            shadowOpacity: 0.6,
+            shadowRadius: 16,
         },
         tabIcon: {
             fontSize: 20,
@@ -28,7 +42,7 @@ export const makeStyles = () =>
             opacity: 1,
         },
         tabIconInactive: {
-            opacity: 0.5,
+            opacity: 0.4,
         },
         pagerView: {
             flex: 1,
