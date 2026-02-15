@@ -61,7 +61,7 @@ export const episodeService = {
     getById: (id: number) =>
         apiClient.get<Episode>(`/episode/${id}`),
 
-    getEpisodesBySeriesId: (seriesId: number, userId: number) =>
+    getEpisodesBySeriesId: (seriesId: number, userId: string) =>
         apiClient.get<Episode[]>(`/episodes/${seriesId}?user_id=${userId}`),
 
     getEpisodePlaybackUri: (episodeId: number) =>

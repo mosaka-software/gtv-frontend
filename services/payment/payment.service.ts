@@ -4,8 +4,8 @@ import { apiClient } from '../config';
 export type ContentType = 'episode' | 'film' | 'merch' | 'digital_asset' | 'event_ticket';
 
 export interface CreateCheckoutSessionPayload {
-    customer_id: number;
-    creator_id: number;
+    customer_id: string;
+    creator_id: string;
     series_id: number;
     content_id: number;
     content_type: ContentType;

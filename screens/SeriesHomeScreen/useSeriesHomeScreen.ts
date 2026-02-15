@@ -7,7 +7,7 @@ import { episodeService, type Episode } from '@/services';
 
 interface UseSeriesHomeScreenOptions {
     seriesId: number;
-    userId: number;
+    userId: string;
 }
 
 export const useSeriesHomeScreen = ({ seriesId, userId }: UseSeriesHomeScreenOptions) => {

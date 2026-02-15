@@ -1,14 +1,14 @@
 import { apiClient } from '../config';
 
 export interface CreateSeriesPayload {
-    owner_id: number;
+    owner_id: string;
     title: string;
     description: string;
 }
 
 export interface Series {
     id: number;
-    owner_id: number;
+    owner_id: string;
     title: string;
     description: string;
     created_at: string;

@@ -7,6 +7,7 @@ import React, { useState } from "react";
 import { Alert, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { useAuth } from "@/hooks/useAuth";
 import GlassEpisodeList from "@/components/shared/GlassEpisodeList";
 import { SeriesHomeSkeleton } from "@/components/shared/Shimmer";
 import SpotlightHero from "@/components/shared/SpotlightHero";
@@ -33,6 +34,7 @@ const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
 }) => {
   const styles = makeStyles();
   const router = useRouter();
+  const { userId } = useAuth();
   const [videoModalVisible, setVideoModalVisible] = useState(false);
   const [currentVideoUri, setCurrentVideoUri] = useState("");
   const handleBackPress = () => {
@@ -41,7 +43,7 @@ const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
 
   const { episodes, isLoading, error, refetch } = useSeriesHomeScreen({
     seriesId,
-    userId: 123, // TODO: get from auth context
+    userId: userId ?? '',
   });
 
   const handlePlaySpotlight = () => {
@@ -64,8 +66,8 @@ const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
   const handleBuyPress = async (episode: Episode) => {
     try {
       const { checkout_url } = await paymentService.createCheckoutSession({
-        customer_id: 123, // TODO: get from auth context
-        creator_id: 123, // TODO: get from series data
+        customer_id: userId ?? '',
+        creator_id: '', // TODO: get from series data
         series_id: seriesId,
         content_id: episode.id,
         content_type: "episode",

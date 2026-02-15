@@ -1,12 +1,24 @@
+import { Ionicons } from '@expo/vector-icons';
 import { User } from '@supabase/supabase-js';
 import React, { useState } from 'react';
-import { Button, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { supabase } from '../../lib/supabaseClient';
+import { NOTION } from '@/styles/colors';
 
-const AuthNavigator: React.FC = () => {
+interface AuthNavigatorProps {
+  initialMode?: 'signin' | 'signup';
+  onBack?: () => void;
+}
+
+const AuthNavigator: React.FC<AuthNavigatorProps> = ({
+  initialMode = 'signin',
+  onBack,
+}) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<User | null>(null);
+  const [mode, setMode] = useState(initialMode);
 
   async function signIn() {
     const { data, error } = await supabase.auth.signInWithPassword({
@@ -28,53 +40,140 @@ const [user, setUser] = useState<User | null>(null);
 
   if (user) {
     return (
-      <View style={styles.container}>
-        <Text>Welcome, {user.email}</Text>
-        <Button title="Sign Out" onPress={() => supabase.auth.signOut()} />
-      </View>
+      <SafeAreaView style={styles.container} edges={['top']}>
+        <Text style={styles.welcomeText}>Welcome, {user.email}</Text>
+        <Pressable style={styles.secondaryButton} onPress={() => supabase.auth.signOut()}>
+          <Text style={styles.secondaryButtonText}>Sign Out</Text>
+        </Pressable>
+      </SafeAreaView>
     );
   }
 
+  const isSignUp = mode === 'signup';
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Vert Login</Text>
-      <TextInput
-        placeholder="Email"
-        value={email}
-        onChangeText={setEmail}
-        style={styles.input}
-      />
-      <TextInput
-        placeholder="Password"
-        secureTextEntry
-        value={password}
-        onChangeText={setPassword}
-        style={styles.input}
-      />
-      <Button title="Sign In" onPress={signIn} />
-      <Button title="Sign Up" onPress={signUp} />
-    </View>
+    <SafeAreaView style={styles.container} edges={['top']}>
+      {onBack && (
+        <Pressable style={styles.backButton} onPress={onBack}>
+          <Ionicons name="chevron-back" size={24} color={NOTION.accent} />
+        </Pressable>
+      )}
+
+      <View style={styles.formContainer}>
+        <Text style={styles.title}>{isSignUp ? 'Create account' : 'Sign in'}</Text>
+
+        <TextInput
+          placeholder="Email"
+          placeholderTextColor={NOTION.textSecondary}
+          value={email}
+          onChangeText={setEmail}
+          style={styles.input}
+          autoCapitalize="none"
+          keyboardType="email-address"
+        />
+        <TextInput
+          placeholder="Password"
+          placeholderTextColor={NOTION.textSecondary}
+          secureTextEntry
+          value={password}
+          onChangeText={setPassword}
+          style={styles.input}
+        />
+
+        <Pressable
+          style={({ pressed }) => [styles.primaryButton, pressed && styles.primaryButtonPressed]}
+          onPress={isSignUp ? signUp : signIn}
+        >
+          <Text style={styles.primaryButtonText}>
+            {isSignUp ? 'Create account' : 'Sign in'}
+          </Text>
+        </Pressable>
+
+        <Pressable
+          style={styles.toggleButton}
+          onPress={() => setMode(isSignUp ? 'signin' : 'signup')}
+        >
+          <Text style={styles.toggleText}>
+            {isSignUp ? 'Already have an account? Sign in' : "Don't have an account? Create one"}
+          </Text>
+        </Pressable>
+      </View>
+    </SafeAreaView>
   );
-}
+};
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: 'center',
+    backgroundColor: NOTION.background,
+  },
+  backButton: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    alignSelf: 'flex-start',
+  },
+  formContainer: {
+    flex: 1,
     justifyContent: 'center',
-    padding: 20,
+    paddingHorizontal: 32,
   },
   title: {
-    fontSize: 24,
-    marginBottom: 24,
+    fontSize: 28,
+    fontWeight: '300',
+    color: NOTION.accent,
+    marginBottom: 32,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
+    borderColor: NOTION.border,
+    borderRadius: 12,
     width: '100%',
-    padding: 10,
-    marginBottom: 10,
+    padding: 14,
+    marginBottom: 14,
+    fontSize: 16,
+    color: NOTION.text,
+    backgroundColor: NOTION.backgroundSecondary,
+  },
+  primaryButton: {
+    backgroundColor: NOTION.accent,
+    borderRadius: 999,
+    paddingVertical: 16,
+    alignItems: 'center',
+    marginTop: 8,
+  },
+  primaryButtonPressed: {
+    backgroundColor: NOTION.accentHover,
+  },
+  primaryButtonText: {
+    fontSize: 17,
+    fontWeight: '500',
+    color: NOTION.background,
+  },
+  secondaryButton: {
+    borderWidth: 1,
+    borderColor: NOTION.accent,
+    borderRadius: 999,
+    paddingVertical: 14,
+    paddingHorizontal: 32,
+    alignItems: 'center',
+  },
+  secondaryButtonText: {
+    fontSize: 16,
+    color: NOTION.accent,
+  },
+  toggleButton: {
+    marginTop: 24,
+    alignItems: 'center',
+  },
+  toggleText: {
+    fontSize: 15,
+    color: NOTION.textSecondary,
+  },
+  welcomeText: {
+    fontSize: 18,
+    color: NOTION.text,
+    textAlign: 'center',
+    marginTop: 40,
   },
 });
 

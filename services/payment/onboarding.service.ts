@@ -1,22 +1,24 @@
-// TODO: Replace mock with real API calls when backend is ready
+import { apiClient } from '../config';
 
-export interface CreateAccountLinkResponse {
-    url: string;
+export interface ConnectAccountResponse {
+    onboarding_url: string;
+    stripe_account_id: string;
 }
 
-const MOCK_DELAY_MS = 800;
+export interface ConnectStatusResponse {
+    connected: boolean;
+    onboarding_complete: boolean;
+    charges_enabled: boolean;
+    stripe_account_id?: string;
+}
 
 export const onboardingService = {
-    createAccountLink: async (): Promise<CreateAccountLinkResponse> => {
-        // Mock: simulate network delay then return a fake Stripe onboarding URL
-        await new Promise((resolve) => setTimeout(resolve, MOCK_DELAY_MS));
-        return {
-            url: 'https://connect.stripe.com/setup/s/mock-account-link',
-        };
+    createConnectedAccount: (userId: string) =>
+        apiClient.postWithParams<ConnectAccountResponse>('/stripe/connect', { user_id: userId }),
 
-        // When backend is ready, replace with:
-        // return apiClient.post<CreateAccountLinkResponse>('/connect/account-links', {
-        //     creator_id: creatorId,
-        // });
-    },
+    refreshOnboardingLink: (userId: string) =>
+        apiClient.postWithParams<ConnectAccountResponse>('/stripe/connect/refresh', { user_id: userId }),
+
+    getConnectStatus: (userId: string) =>
+        apiClient.get<ConnectStatusResponse>(`/stripe/connect/status?user_id=${userId}`),
 };
