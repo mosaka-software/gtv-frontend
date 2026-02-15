@@ -8,14 +8,14 @@ import Animated, {
     withSpring,
 } from 'react-native-reanimated';
 import { parseReleaseKwargs, formatScheduledDate } from '@/services/episode/episode.service';
-import { makeStyles } from './VHSTape.styles';
-import type { VHSTapeProps } from './VHSTape.types';
+import { makeStyles } from './GlassEpisodePane.styles';
+import type { GlassEpisodePaneProps } from './GlassEpisodePane.types';
 
 const AnimatedPressable = Animated.createAnimatedComponent(
     require('react-native').Pressable
 );
 
-const VHSTape: React.FC<VHSTapeProps> = ({
+const GlassEpisodePane: React.FC<GlassEpisodePaneProps> = ({
     id,
     title,
     description,
@@ -59,9 +59,10 @@ const VHSTape: React.FC<VHSTapeProps> = ({
         >
             <AnimatedPressable
                 style={[
-                    styles.tapeBody,
+                    styles.pane,
+                    isFeatured && styles.paneFeatured,
+                    !released && styles.paneUnreleased,
                     animatedStyle,
-                    !released && styles.unreleased,
                 ]}
                 onPress={handlePress}
                 onPressIn={handlePressIn}
@@ -70,48 +71,46 @@ const VHSTape: React.FC<VHSTapeProps> = ({
                 accessibilityRole="button"
                 accessibilityLabel={`Episode ${episodeNumber}: ${title}${!released ? ' - Unreleased' : ''}`}
             >
-                <View style={styles.topRidge} />
-
-                <View style={styles.reelWindow}>
-                    <View style={styles.reel}>
-                        <View style={styles.reelHub} />
-                    </View>
-                    <View style={styles.reelGuard} />
-                    <View style={styles.reel}>
-                        <View style={styles.reelHub} />
-                    </View>
+                <View style={styles.headerRow}>
+                    <Text style={styles.episodeNumber}>EP {String(episodeNumber).padStart(2, '0')}</Text>
+                    {released ? (
+                        <Text style={styles.playLabel}>PLAY ▶</Text>
+                    ) : (
+                        <Text style={styles.unreleasedLabel}>UNRELEASED</Text>
+                    )}
                 </View>
 
-                <View style={styles.labelArea}>
-                    <Text style={styles.episodeNumber}>
-                        EP {episodeNumber}
-                    </Text>
-                    <Text style={styles.episodeTitle} numberOfLines={1}>
-                        {title}
-                    </Text>
-                    <Text style={styles.episodeDescription} numberOfLines={2}>
-                        {description}
-                    </Text>
-                    <View style={styles.statusRow}>
-                        {released ? (
-                            <Text style={styles.playLabel}>PLAY ▶</Text>
-                        ) : (
-                            <View>
-                                <Text style={styles.unreleasedStamp}>UNRELEASED</Text>
-                                {scheduledReleaseTs && (
-                                    <Text style={styles.releaseDateText}>
-                                        {formatScheduledDate(scheduledReleaseTs)}
-                                    </Text>
-                                )}
-                            </View>
-                        )}
-                    </View>
-                </View>
+                <Text
+                    style={[
+                        styles.title,
+                        isFeatured && styles.titleFeatured,
+                        !released && styles.titleUnreleased,
+                    ]}
+                    numberOfLines={1}
+                >
+                    {title}
+                </Text>
 
-                <View style={styles.bottomRidge} />
+                <Text
+                    style={[
+                        styles.description,
+                        !released && styles.descriptionUnreleased,
+                    ]}
+                    numberOfLines={2}
+                >
+                    {description}
+                </Text>
+
+                <View style={[styles.accentLine, isFeatured && styles.accentLineFeatured]} />
+
+                {!released && scheduledReleaseTs && (
+                    <Text style={styles.releaseDateText}>
+                        {formatScheduledDate(scheduledReleaseTs)}
+                    </Text>
+                )}
             </AnimatedPressable>
         </Animated.View>
     );
 };
 
-export default VHSTape;
+export default GlassEpisodePane;

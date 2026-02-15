@@ -6,7 +6,7 @@ import React, { useState } from "react";
 import { Alert, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import VHSTapeStack from "@/components/shared/VHSTapeStack";
+import GlassEpisodeList from "@/components/shared/GlassEpisodeList";
 import { SeriesHomeSkeleton } from "@/components/shared/Shimmer";
 import SpotlightHero from "@/components/shared/SpotlightHero";
 import TabView from "@/components/shared/TabView";
@@ -77,7 +77,7 @@ const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
   }
 
   const watchTabContent = (
-    <VHSTapeStack
+    <GlassEpisodeList
       episodes={episodes}
       onEpisodePress={handleEpisodePress}
     />

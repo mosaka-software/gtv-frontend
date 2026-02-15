@@ -10,8 +10,7 @@ export const makeStyles = () =>
             paddingBottom: 40,
         },
         featuredSection: {
-            alignItems: 'center',
-            paddingHorizontal: 24,
+            paddingHorizontal: 20,
             paddingTop: 16,
             paddingBottom: 8,
         },
@@ -23,33 +22,33 @@ export const makeStyles = () =>
             textTransform: 'uppercase',
             marginBottom: 12,
         },
-        featuredTapeWrapper: {
-            width: '100%',
+        featuredPaneWrapper: {
+            // wrapper for glow positioning
         },
         glowLayer: {
             position: 'absolute',
-            top: -6,
-            left: -6,
-            right: -6,
-            bottom: -6,
-            borderRadius: 12,
-            backgroundColor: NOTION.accent,
+            top: -4,
+            left: -4,
+            right: -4,
+            bottom: -4,
+            borderRadius: 20,
+            borderWidth: 1.5,
+            borderColor: NOTION.accent,
+            backgroundColor: 'transparent',
         },
-        collectionSection: {
-            paddingHorizontal: 28,
+        listSection: {
+            paddingHorizontal: 20,
             paddingTop: 12,
+            gap: 12,
         },
-        collectionLabel: {
+        dividerLabel: {
             fontSize: 10,
             fontWeight: '700',
             color: NOTION.textSecondary,
             letterSpacing: 2,
             textTransform: 'uppercase',
-            marginBottom: 16,
             textAlign: 'center',
-        },
-        stackedTape: {
-            // individual overrides applied inline
+            marginBottom: 4,
         },
         emptyContainer: {
             flex: 1,
