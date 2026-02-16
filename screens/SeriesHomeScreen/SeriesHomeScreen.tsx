@@ -1,21 +1,21 @@
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import * as Clipboard from "expo-clipboard";
 import { LinearGradient } from "expo-linear-gradient";
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
-import * as WebBrowser from "expo-web-browser";
 import { useRouter } from "expo-router";
+import * as WebBrowser from "expo-web-browser";
 import React, { useState } from "react";
 import { Alert, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { useAuth } from "@/hooks/useAuth";
 import GlassEpisodeList from "@/components/shared/GlassEpisodeList";
 import { SeriesHomeSkeleton } from "@/components/shared/Shimmer";
 import SpotlightHero from "@/components/shared/SpotlightHero";
 import TabView from "@/components/shared/TabView";
 import { TEST_HLS_URL } from "@/components/shared/VideoPlayer";
 import VideoPlayerModal from "@/components/shared/VideoPlayerModal";
-import { episodeService, paymentService } from "@/services";
+import { useAuth } from "@/hooks/useAuth";
 import type { Episode } from "@/services";
+import { episodeService, paymentService } from "@/services";
 
 import { makeStyles } from "./SeriesHomeScreen.styles";
 import type { SeriesHomeScreenProps } from "./SeriesHomeScreen.types";
@@ -41,10 +41,11 @@ const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
     router.back();
   };
 
-  const { episodes, isLoading, error, refetch } = useSeriesHomeScreen({
-    seriesId,
-    userId: userId ?? '',
-  });
+  const { episodes, creatorId, isLoading, error, refetch } =
+    useSeriesHomeScreen({
+      seriesId,
+      userId: userId ?? "",
+    });
 
   const handlePlaySpotlight = () => {
     setCurrentVideoUri(TEST_HLS_URL);
@@ -65,9 +66,9 @@ const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
 
   const handleBuyPress = async (episode: Episode) => {
     try {
-      const { checkout_url } = await paymentService.createCheckoutSession({
-        customer_id: userId ?? '',
-        creator_id: '', // TODO: get from series data
+      const checkoutResponse = await paymentService.createCheckoutSession({
+        customer_id: userId ?? "",
+        creator_id: creatorId,
         series_id: seriesId,
         content_id: episode.id,
         content_type: "episode",
@@ -75,14 +76,37 @@ const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
         price: episode.price!,
         currency: episode.currency,
       });
+      console.log(
+        "Checkout response:",
+        JSON.stringify(checkoutResponse, null, 2),
+      );
+      Alert.alert(
+        "Debug: Checkout Response",
+        JSON.stringify(checkoutResponse, null, 2),
+      );
+
       const result = await WebBrowser.openAuthSessionAsync(
-        checkout_url,
+        checkoutResponse.checkout_url,
         "vertvest://checkout/success",
       );
-      if (result.type === "success" && result.url) {
-        const sessionId = new URL(result.url).searchParams.get("session_id");
+      console.log("Browser result:", JSON.stringify(result, null, 2));
+      Alert.alert(
+        "Debug: Browser Result",
+        `type: ${result.type}\n${result.type === "success" ? `url: ${(result as any).url}` : ""}`,
+      );
+
+      if (result.type === "success") {
+        const sessionId = new URL((result as any).url).searchParams.get(
+          "session_id",
+        );
         console.log("Checkout completed, session:", sessionId);
-        Alert.alert("Purchase Complete", "Your episode is now available to watch.");
+        Alert.alert(
+          "Purchase Complete",
+          "Your episode is now available to watch.",
+        );
+        refetch();
+      } else {
+        // Browser was dismissed but payment may have completed — refetch anyway
         refetch();
       }
     } catch (err) {
@@ -113,6 +137,7 @@ const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
     <GlassEpisodeList
       episodes={episodes}
       onEpisodePress={handleEpisodePress}
+      onBuyPress={handleBuyPress}
     />
   );
 
@@ -136,11 +161,7 @@ const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <LinearGradient
-        colors={[
-          `${GLOW_COLOR}1F`,
-          `${GLOW_COLOR}0D`,
-          "transparent",
-        ]}
+        colors={[`${GLOW_COLOR}1F`, `${GLOW_COLOR}0D`, "transparent"]}
         locations={[0, 0.35, 0.6]}
         style={styles.ambientGlow}
       />

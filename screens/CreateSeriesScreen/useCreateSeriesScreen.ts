@@ -52,16 +52,19 @@ export const useCreateSeriesScreen = () => {
             };
             console.log('=== PUBLISHING SERIES ===');
             console.log('Payload:', JSON.stringify(payload, null, 2));
+            console.log('owner_id type:', typeof payload.owner_id, 'value:', payload.owner_id);
+            Alert.alert('Debug', `Sending:\nowner_id: ${payload.owner_id}\ntitle: ${payload.title}\ndesc: ${payload.description}`);
 
             try {
                 const series = await seriesService.create(payload);
-                console.log('Series created:', series);
+                console.log('Series created:', JSON.stringify(series, null, 2));
                 Alert.alert('Success', 'Series published successfully!', [
                     { text: 'OK', onPress: () => router.back() },
                 ]);
             } catch (error) {
-                console.error('Failed to publish series:', error);
-                Alert.alert('Error', 'Failed to publish series. Please try again.');
+                const errorMsg = error instanceof Error ? error.message : String(error);
+                console.error('Failed to publish series:', errorMsg);
+                Alert.alert('Error', `Failed to publish series:\n\n${errorMsg}`);
             }
         },
     });

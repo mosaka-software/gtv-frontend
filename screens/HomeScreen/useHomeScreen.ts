@@ -6,8 +6,6 @@ import { mockGalleryItemsMovies } from '@/data/mockContentData';
 
 type TabType = 'Home' | 'Discovery' | 'Portfolio';
 
-const MOCK_OWNER_ID = 123;
-
 // Hardcoded thumbnails since backend doesn't have them yet
 const PLACEHOLDER_THUMBNAILS = [
     'https://picsum.photos/id/1025/480/720',
@@ -29,7 +27,7 @@ export const useHomeScreen = () => {
     useEffect(() => {
         const fetchSeries = async () => {
             try {
-                const seriesList = await seriesService.getByOwnerId(MOCK_OWNER_ID);
+                const seriesList = await seriesService.getAll();
                 // Sort by created_at descending (most recent first)
                 const sorted = seriesList.sort(
                     (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()

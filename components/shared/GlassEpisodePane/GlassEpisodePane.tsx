@@ -9,6 +9,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import { parseReleaseKwargs, formatScheduledDate } from '@/services/episode/episode.service';
+import { formatPrice } from '@/utils/formatPrice';
 import { makeStyles } from './GlassEpisodePane.styles';
 import type { GlassEpisodePaneProps } from './GlassEpisodePane.types';
 
@@ -22,8 +23,12 @@ const GlassEpisodePane: React.FC<GlassEpisodePaneProps> = ({
     description,
     episodeNumber,
     onPress,
+    onBuyPress,
     released,
     releaseKwargs,
+    price,
+    currency,
+    hasWatchAccess,
     isFeatured = false,
     isCentered = false,
     index = 0,
@@ -35,9 +40,15 @@ const GlassEpisodePane: React.FC<GlassEpisodePaneProps> = ({
         ? parseReleaseKwargs(releaseKwargs).scheduled_release_ts
         : undefined;
 
+    const canWatch = released && hasWatchAccess;
+    const canBuy = released && !hasWatchAccess && price !== null;
+    const isInteractive = canWatch || canBuy;
+
     const handlePress = () => {
-        if (released && onPress) {
+        if (canWatch && onPress) {
             onPress(id);
+        } else if (canBuy && onBuyPress) {
+            onBuyPress();
         }
     };
 
@@ -70,9 +81,9 @@ const GlassEpisodePane: React.FC<GlassEpisodePaneProps> = ({
                 onPress={handlePress}
                 onPressIn={handlePressIn}
                 onPressOut={handlePressOut}
-                disabled={!released}
+                disabled={!isInteractive}
                 accessibilityRole="button"
-                accessibilityLabel={`Episode ${episodeNumber}: ${title}${!released ? ' - Unreleased' : ''}`}
+                accessibilityLabel={`Episode ${episodeNumber}: ${title}${!released ? ' - Unreleased' : canBuy ? ` - ${formatPrice(price!, currency)}` : ''}`}
             >
                 {/* Iridescent shimmer — diagonal teal-blue to violet-pink */}
                 <LinearGradient
@@ -117,10 +128,14 @@ const GlassEpisodePane: React.FC<GlassEpisodePaneProps> = ({
                     <Text style={[styles.episodeNumber, isCentered && styles.episodeNumberCentered]}>
                         EP {String(episodeNumber).padStart(2, '0')}
                     </Text>
-                    {released ? (
-                        <Text style={[styles.playLabel, isCentered && styles.playLabelCentered]}>PLAY ▶</Text>
-                    ) : (
+                    {!released ? (
                         <Text style={styles.unreleasedLabel}>UNRELEASED</Text>
+                    ) : canWatch ? (
+                        <Text style={[styles.playLabel, isCentered && styles.playLabelCentered]}>PLAY ▶</Text>
+                    ) : canBuy ? (
+                        <Text style={[styles.playLabel, isCentered && styles.playLabelCentered]}>BUY {formatPrice(price!, currency)}</Text>
+                    ) : (
+                        <Text style={[styles.playLabel, isCentered && styles.playLabelCentered]}>PLAY ▶</Text>
                     )}
                 </View>
 

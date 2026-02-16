@@ -27,8 +27,11 @@ async function request<T>(
     });
 
     if (!response.ok) {
-        const error = await response.text();
-        throw new Error(error || response.statusText);
+        const errorBody = await response.text();
+        const url = `${BASE_URL}${endpoint}`;
+        console.error(`API Error: ${method} ${url} → ${response.status} ${response.statusText}`);
+        console.error('Response body:', errorBody);
+        throw new Error(`${response.status} ${response.statusText}: ${errorBody}`);
     }
 
     return response.json();

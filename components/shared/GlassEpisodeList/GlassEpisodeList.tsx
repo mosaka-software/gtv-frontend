@@ -79,6 +79,7 @@ const CoverFlowCard: React.FC<{
 const GlassEpisodeList: React.FC<GlassEpisodeListProps> = ({
     episodes,
     onEpisodePress,
+    onBuyPress,
 }) => {
     const styles = makeStyles();
     const scrollY = useSharedValue(0);
@@ -126,8 +127,12 @@ const GlassEpisodeList: React.FC<GlassEpisodeListProps> = ({
                         description={episode.description}
                         episodeNumber={index + 1}
                         onPress={onEpisodePress}
+                        onBuyPress={() => onBuyPress(episode)}
                         released={episode.released}
                         releaseKwargs={episode.release_kwargs}
+                        price={episode.price}
+                        currency={episode.currency}
+                        hasWatchAccess={episode.has_access}
                         isCentered={index === centeredIndex}
                         index={index}
                     />
