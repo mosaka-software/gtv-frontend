@@ -4,8 +4,12 @@ export interface GlassEpisodePaneProps {
     description: string;
     episodeNumber: number;
     onPress?: (id: number) => void;
+    onBuyPress?: () => void;
     released: boolean;
     releaseKwargs?: string;
+    price: number | null;
+    currency: string;
+    hasWatchAccess: boolean;
     isFeatured?: boolean;
     isCentered?: boolean;
     index?: number;

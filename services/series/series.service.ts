@@ -1,26 +1,30 @@
-import { apiClient } from '../config';
+import { apiClient } from "../config";
 
 export interface CreateSeriesPayload {
-    owner_id: number;
-    title: string;
-    description: string;
+  owner_id: string;
+  title: string;
+  description: string;
 }
 
 export interface Series {
-    id: number;
-    owner_id: number;
-    title: string;
-    description: string;
-    created_at: string;
+  id: number;
+  owner_id: string;
+  title: string;
+  description: string;
+  created_at: string;
 }
 
 export const seriesService = {
-    create: (payload: CreateSeriesPayload) =>
-        apiClient.post<Series>('/series', payload),
+  create: (payload: CreateSeriesPayload) =>
+    apiClient.postFormUrlEncoded<Series>(
+      "/series",
+      payload as unknown as Record<string, unknown>,
+    ),
 
-    getById: (id: number) =>
-        apiClient.get<Series>(`/series/${id}`),
+  getAll: () => apiClient.get<Series[]>("/series"),
 
-    getByOwnerId: (ownerId: number) =>
-        apiClient.get<Series[]>(`/series/${ownerId}`),
+  getById: (id: string) => apiClient.get<Series>(`/series/${id}`),
+
+  getByOwnerId: (ownerId: string) =>
+    apiClient.get<Series[]>(`/series/${ownerId}`),
 };
