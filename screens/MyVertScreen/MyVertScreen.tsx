@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { WetGlassBackground } from '@/components/shared/WetGlassBackground/WetGlassBackground';
 import { useAuth } from '@/hooks/useAuth';
 import { onboardingService } from '@/services';
 import type { ConnectStatusResponse } from '@/services';
@@ -127,26 +128,29 @@ const MyVertScreen: React.FC = () => {
     };
 
     return (
-        <SafeAreaView style={styles.container} edges={['top']}>
-            <View style={styles.content}>
-                <Text style={styles.title}>My Vert</Text>
-                {renderContent()}
-            </View>
-            <View style={styles.footer}>
-                <Pressable
-                    style={({ pressed }) => [
-                        styles.signOutButton,
-                        pressed && styles.signOutButtonPressed,
-                    ]}
-                    onPress={async () => {
-                        await supabase.auth.signOut();
-                        router.replace('/');
-                    }}
-                >
-                    <Text style={styles.signOutText}>Sign out</Text>
-                </Pressable>
-            </View>
-        </SafeAreaView>
+        <View style={styles.container}>
+            <WetGlassBackground />
+            <SafeAreaView style={{ flex: 1 }} edges={['top']}>
+                <View style={styles.content}>
+                    <Text style={styles.title}>My Vert</Text>
+                    {renderContent()}
+                </View>
+                <View style={styles.footer}>
+                    <Pressable
+                        style={({ pressed }) => [
+                            styles.signOutButton,
+                            pressed && styles.signOutButtonPressed,
+                        ]}
+                        onPress={async () => {
+                            await supabase.auth.signOut();
+                            router.replace('/');
+                        }}
+                    >
+                        <Text style={styles.signOutText}>Sign out</Text>
+                    </Pressable>
+                </View>
+            </SafeAreaView>
+        </View>
     );
 };
 

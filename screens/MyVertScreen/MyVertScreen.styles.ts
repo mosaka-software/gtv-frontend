@@ -1,11 +1,10 @@
 import { StyleSheet } from 'react-native';
-import { NOTION } from '@/styles/colors';
 
 export const makeStyles = () =>
     StyleSheet.create({
         container: {
             flex: 1,
-            backgroundColor: NOTION.background,
+            backgroundColor: '#0a0a0f',
         },
         content: {
             flex: 1,
@@ -16,31 +15,33 @@ export const makeStyles = () =>
         title: {
             fontSize: 28,
             fontWeight: '700',
-            color: NOTION.text,
+            color: '#c0c5d0',
             marginBottom: 12,
         },
         subtitle: {
             fontSize: 15,
-            color: NOTION.textSecondary,
+            color: '#8a8f9a',
             textAlign: 'center',
             marginBottom: 40,
             lineHeight: 22,
         },
         button: {
-            backgroundColor: NOTION.accent,
+            backgroundColor: 'rgba(192, 197, 208, 0.15)',
             paddingVertical: 16,
             paddingHorizontal: 32,
             borderRadius: 12,
             alignItems: 'center',
             minWidth: 220,
+            borderWidth: 1,
+            borderColor: 'rgba(192, 197, 208, 0.2)',
         },
         buttonPressed: {
-            backgroundColor: NOTION.accentHover,
+            backgroundColor: 'rgba(192, 197, 208, 0.25)',
         },
         buttonText: {
             fontSize: 16,
             fontWeight: '600',
-            color: NOTION.background,
+            color: '#d8dce6',
         },
         statusContainer: {
             alignItems: 'center',
@@ -52,12 +53,12 @@ export const makeStyles = () =>
         statusText: {
             fontSize: 17,
             fontWeight: '600',
-            color: NOTION.accent,
+            color: '#c0c5d0',
             marginBottom: 4,
         },
         statusSubtext: {
             fontSize: 14,
-            color: NOTION.textSecondary,
+            color: '#8a8f9a',
         },
         footer: {
             paddingHorizontal: 24,
@@ -72,6 +73,6 @@ export const makeStyles = () =>
         },
         signOutText: {
             fontSize: 15,
-            color: NOTION.textSecondary,
+            color: '#6a6f7a',
         },
     });

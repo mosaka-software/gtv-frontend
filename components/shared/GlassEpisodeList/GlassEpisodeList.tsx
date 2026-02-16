@@ -40,7 +40,7 @@ const CoverFlowCard: React.FC<{
         const scale = interpolate(
             scrollY.value,
             inputRange,
-            [0.8, 1, 0.8],
+            [0.75, 1, 0.75],
             Extrapolation.CLAMP,
         );
 
@@ -63,7 +63,7 @@ const CoverFlowCard: React.FC<{
                 { perspective: 800 },
                 { rotateX: `${rotateX}deg` },
                 { scale },
-                { translateY: translateZ * 0.3 },
+                { translateY: translateZ * 0.5 },
             ],
             opacity,
         };

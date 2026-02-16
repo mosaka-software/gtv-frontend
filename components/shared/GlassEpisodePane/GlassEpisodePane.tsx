@@ -70,6 +70,23 @@ const GlassEpisodePane: React.FC<GlassEpisodePaneProps> = ({
         <Animated.View
             entering={FadeIn.delay(enterDelay).duration(600).easing(Easing.out(Easing.cubic))}
         >
+            <View>
+            {isCentered && (
+                <View style={styles.depthGlow} pointerEvents="none">
+                    <LinearGradient
+                        colors={[
+                            'transparent',
+                            'rgba(100, 80, 200, 0.25)',
+                            'rgba(120, 100, 220, 0.35)',
+                            'rgba(100, 80, 200, 0.25)',
+                            'transparent',
+                        ]}
+                        start={{ x: 0.1, y: 0 }}
+                        end={{ x: 0.9, y: 1 }}
+                        style={styles.depthGlowGradient}
+                    />
+                </View>
+            )}
             <AnimatedPressable
                 style={[
                     styles.pane,
@@ -173,6 +190,7 @@ const GlassEpisodePane: React.FC<GlassEpisodePaneProps> = ({
                     </Text>
                 )}
             </AnimatedPressable>
+            </View>
         </Animated.View>
     );
 };
