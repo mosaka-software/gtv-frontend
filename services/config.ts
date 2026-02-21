@@ -1,7 +1,7 @@
 import { supabase } from '@/lib/supabaseClient';
 
 const BASE_URL = __DEV__
-    ? 'http://192.168.1.218:5001'
+    ? 'http://192.168.1.51:5001'
     : 'https://guillotine-api-production.up.railway.app';
 
 // const BASE_URL = 'https://guillotine-api-production.up.railway.app';
