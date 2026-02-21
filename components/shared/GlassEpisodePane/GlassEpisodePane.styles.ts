@@ -127,4 +127,16 @@ export const makeStyles = () =>
             marginTop: 4,
             textAlign: 'right',
         },
+        depthGlow: {
+            position: 'absolute',
+            top: -8,
+            left: -12,
+            right: -12,
+            bottom: -14,
+            zIndex: -1,
+        },
+        depthGlowGradient: {
+            flex: 1,
+            borderRadius: 24,
+        },
     });

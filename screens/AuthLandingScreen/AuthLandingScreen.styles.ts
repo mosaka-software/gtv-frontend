@@ -29,10 +29,10 @@ export const makeStyles = () =>
             paddingHorizontal: 32,
         },
         brandText: {
-            fontSize: 48,
-            fontWeight: '300',
-            letterSpacing: 6,
-            color: NOTION.accent,
+            fontSize: 54,
+            fontWeight: '600',
+            letterSpacing: 2,
+            color: '#F0F0FF',
             textAlign: 'center',
         },
         bottomSection: {
