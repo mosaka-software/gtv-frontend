@@ -4,4 +4,5 @@ export interface CheckboxProps {
     label: string;
     disabled?: boolean;
     disabledHint?: string;
+    onDisabledHintPress?: () => void;
 }

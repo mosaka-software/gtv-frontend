@@ -43,11 +43,24 @@ export const makeStyles = () =>
         labelDisabled: {
             color: NOTION.textSecondary,
         },
-        disabledHint: {
-            fontSize: 12,
-            color: NOTION.textSecondary,
+        disabledHintRow: {
+            flexDirection: 'row' as const,
+            alignItems: 'center' as const,
             marginLeft: 32,
             marginTop: -8,
             marginBottom: 16,
+        },
+        infoIcon: {
+            fontSize: 14,
+            color: NOTION.accent,
+            marginRight: 6,
+        },
+        disabledHint: {
+            fontSize: 12,
+            color: NOTION.textSecondary,
+        },
+        disabledHintTappable: {
+            color: NOTION.accent,
+            textDecorationLine: 'underline' as const,
         },
     });

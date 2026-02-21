@@ -21,6 +21,7 @@ const UploadEpisode: React.FC<UploadEpisodeProps> = ({
     selectedVideoName,
     isPaidContentDisabled,
     paidContentDisabledHint,
+    onPaidContentDisabledHintPress,
 }) => {
     const styles = makeStyles();
     const strings = CmsStrings.episode;
@@ -94,6 +95,7 @@ const UploadEpisode: React.FC<UploadEpisodeProps> = ({
                 label="Paywall this episode"
                 disabled={isPaidContentDisabled}
                 disabledHint={paidContentDisabledHint}
+                onDisabledHintPress={onPaidContentDisabledHintPress}
             />
 
             {data.isPaidContent ? (

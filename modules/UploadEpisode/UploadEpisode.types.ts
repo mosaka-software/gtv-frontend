@@ -25,4 +25,5 @@ export interface UploadEpisodeProps {
     selectedVideoName?: string | null;
     isPaidContentDisabled?: boolean;
     paidContentDisabledHint?: string;
+    onPaidContentDisabledHintPress?: () => void;
 }

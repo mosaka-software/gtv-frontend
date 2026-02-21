@@ -1,5 +1,6 @@
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
+import { useRouter } from 'expo-router';
 import React from 'react';
 import { ActionSheetIOS, Alert, Platform, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -33,6 +34,7 @@ const CreateEpisodeScreen: React.FC = () => {
     } = useCreateEpisodeScreen();
     const { seriesOptions } = useSeriesOptions();
     const { canAcceptPayments } = useStripeStatus();
+    const router = useRouter();
 
     const getSeriesLabel = (seriesId: string): string => {
         const series = seriesOptions.find((s) => s.value === seriesId);
@@ -153,7 +155,8 @@ const CreateEpisodeScreen: React.FC = () => {
                             onUploadThumbnail={handleUploadThumbnail}
                             selectedVideoName={selectedVideoName}
                             isPaidContentDisabled={!canAcceptPayments}
-                            paidContentDisabledHint="Set up payouts in My Vert to enable paid content"
+                            paidContentDisabledHint="Set up your Stripe account to enable paid content"
+                            onPaidContentDisabledHintPress={() => router.push('/stripeSetup')}
                         />
                     </View>
                 );

@@ -3,7 +3,7 @@ import { View, Text, Pressable } from 'react-native';
 import { makeStyles } from './Checkbox.styles';
 import type { CheckboxProps } from './Checkbox.types';
 
-const Checkbox: React.FC<CheckboxProps> = ({ isChecked, onToggle, label, disabled, disabledHint }) => {
+const Checkbox: React.FC<CheckboxProps> = ({ isChecked, onToggle, label, disabled, disabledHint, onDisabledHintPress }) => {
     const styles = makeStyles();
 
     return (
@@ -18,7 +18,16 @@ const Checkbox: React.FC<CheckboxProps> = ({ isChecked, onToggle, label, disable
                 <Text style={[styles.label, disabled && styles.labelDisabled]}>{label}</Text>
             </Pressable>
             {disabled && disabledHint && (
-                <Text style={styles.disabledHint}>{disabledHint}</Text>
+                <Pressable
+                    style={styles.disabledHintRow}
+                    onPress={onDisabledHintPress}
+                    disabled={!onDisabledHintPress}
+                >
+                    {onDisabledHintPress && <Text style={styles.infoIcon}>ⓘ</Text>}
+                    <Text style={[styles.disabledHint, onDisabledHintPress && styles.disabledHintTappable]}>
+                        {disabledHint}
+                    </Text>
+                </Pressable>
             )}
         </View>
     );
