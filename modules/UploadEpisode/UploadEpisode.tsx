@@ -1,3 +1,4 @@
+import Checkbox from '@/components/shared/Checkbox';
 import DateTimePicker from '@/components/shared/DateTimePicker';
 import Dropdown from '@/components/shared/Dropdown';
 import FreeTextInput, { InputType } from '@/components/shared/FreeTextInput';
@@ -14,9 +15,12 @@ const UploadEpisode: React.FC<UploadEpisodeProps> = ({
     isPilot,
     data,
     onDataChange,
+    onTogglePaidContent,
     onUploadVideo,
     onUploadThumbnail,
     selectedVideoName,
+    isPaidContentDisabled,
+    paidContentDisabledHint,
 }) => {
     const styles = makeStyles();
     const strings = CmsStrings.episode;
@@ -84,21 +88,33 @@ const UploadEpisode: React.FC<UploadEpisodeProps> = ({
                 />
             )}
 
-            <FreeTextInput
-                title="Price (USD)"
-                placeholder="0.00"
-                value={data.price}
-                onChangeText={(price) => {
-                    const cleaned = price.replace(/[^0-9.]/g, '');
-                    const parts = cleaned.split('.');
-                    const formatted = parts.length > 2
-                        ? parts[0] + '.' + parts.slice(1).join('')
-                        : cleaned;
-                    onDataChange({ price: formatted });
-                }}
-                maxLength={10}
-                inputType={InputType.TITLE}
+            <Checkbox
+                isChecked={data.isPaidContent}
+                onToggle={onTogglePaidContent}
+                label="Paywall this episode"
+                disabled={isPaidContentDisabled}
+                disabledHint={paidContentDisabledHint}
             />
+
+            {data.isPaidContent ? (
+                <FreeTextInput
+                    title="Price (USD)"
+                    placeholder="0.00"
+                    value={data.price}
+                    onChangeText={(price) => {
+                        const cleaned = price.replace(/[^0-9.]/g, '');
+                        const parts = cleaned.split('.');
+                        const formatted = parts.length > 2
+                            ? parts[0] + '.' + parts.slice(1).join('')
+                            : cleaned;
+                        onDataChange({ price: formatted });
+                    }}
+                    maxLength={10}
+                    inputType={InputType.TITLE}
+                />
+            ) : (
+                <Text style={styles.freeLabel}>Episode will be available for free</Text>
+            )}
 
             <MediaUpload
                 title={strings.upload.video.title}

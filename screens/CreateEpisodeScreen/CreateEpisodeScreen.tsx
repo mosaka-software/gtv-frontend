@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import ButtonNavigation from '@/components/shared/ButtonNavigation';
 import PageHeader from '@/components/shared/PageHeader';
 import ProgressBar from '@/components/shared/ProgressBar';
+import { useStripeStatus } from '@/hooks/useStripeStatus';
 import UploadEpisode, { useSeriesOptions } from '@/modules/UploadEpisode';
 import EpisodeReviewStep from './components/EpisodeReviewStep';
 
@@ -31,6 +32,7 @@ const CreateEpisodeScreen: React.FC = () => {
         handleEditStep,
     } = useCreateEpisodeScreen();
     const { seriesOptions } = useSeriesOptions();
+    const { canAcceptPayments } = useStripeStatus();
 
     const getSeriesLabel = (seriesId: string): string => {
         const series = seriesOptions.find((s) => s.value === seriesId);
@@ -142,12 +144,16 @@ const CreateEpisodeScreen: React.FC = () => {
                                 selectedSeriesId: episodeData.selectedSeriesId,
                                 releaseType: episodeData.releaseType,
                                 scheduledReleaseDate: episodeData.scheduledReleaseDate,
+                                isPaidContent: episodeData.isPaidContent,
                                 price: episodeData.price,
                             }}
                             onDataChange={(data) => updateEpisodeData(data)}
+                            onTogglePaidContent={() => updateEpisodeData({ isPaidContent: !episodeData.isPaidContent })}
                             onUploadVideo={handleUploadVideo}
                             onUploadThumbnail={handleUploadThumbnail}
                             selectedVideoName={selectedVideoName}
+                            isPaidContentDisabled={!canAcceptPayments}
+                            paidContentDisabledHint="Set up payouts in My Vert to enable paid content"
                         />
                     </View>
                 );

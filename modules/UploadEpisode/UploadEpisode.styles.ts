@@ -17,4 +17,9 @@ export const makeStyles = () =>
             color: NOTION.textSecondary,
             marginBottom: 24,
         },
+        freeLabel: {
+            fontSize: 14,
+            color: NOTION.textSecondary,
+            marginBottom: 16,
+        },
     });

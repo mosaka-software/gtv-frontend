@@ -1,12 +1,12 @@
 import * as WebBrowser from 'expo-web-browser';
 import { useRouter } from 'expo-router';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/hooks/useAuth';
+import { useStripeStatus } from '@/hooks/useStripeStatus';
 import { onboardingService } from '@/services';
-import type { ConnectStatusResponse } from '@/services';
 import { supabase } from '@/lib/supabaseClient';
 
 import { makeStyles } from './MyVertScreen.styles';
@@ -15,25 +15,8 @@ const MyVertScreen: React.FC = () => {
     const styles = makeStyles();
     const router = useRouter();
     const { userId } = useAuth();
+    const { isLoading: isCheckingStatus, status, refetch } = useStripeStatus();
     const [isLoading, setIsLoading] = useState(false);
-    const [isCheckingStatus, setIsCheckingStatus] = useState(true);
-    const [status, setStatus] = useState<ConnectStatusResponse | null>(null);
-
-    const checkStatus = useCallback(async () => {
-        if (!userId) return;
-        try {
-            const result = await onboardingService.getConnectStatus(userId);
-            setStatus(result);
-        } catch (err) {
-            console.error('Failed to check connect status:', err);
-        } finally {
-            setIsCheckingStatus(false);
-        }
-    }, [userId]);
-
-    useEffect(() => {
-        checkStatus();
-    }, [checkStatus]);
 
     const handleOnboarding = async () => {
         if (!userId) return;
@@ -50,7 +33,7 @@ const MyVertScreen: React.FC = () => {
             );
 
             // Re-check status after browser closes (regardless of how it closed)
-            await checkStatus();
+            await refetch();
         } catch (err) {
             console.error('Onboarding error:', err);
             Alert.alert('Error', 'Failed to start onboarding. Please try again.');

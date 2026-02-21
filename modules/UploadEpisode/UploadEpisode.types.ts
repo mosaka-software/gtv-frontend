@@ -11,6 +11,7 @@ export interface UploadEpisodeData {
     selectedSeriesId?: string;
     releaseType: ReleaseType;
     scheduledReleaseDate: Date | null;
+    isPaidContent: boolean;
     price: string;
 }
 
@@ -18,7 +19,10 @@ export interface UploadEpisodeProps {
     isPilot: boolean;
     data: UploadEpisodeData;
     onDataChange: (data: Partial<UploadEpisodeData>) => void;
+    onTogglePaidContent: () => void;
     onUploadVideo: () => void;
     onUploadThumbnail: () => void;
     selectedVideoName?: string | null;
+    isPaidContentDisabled?: boolean;
+    paidContentDisabledHint?: string;
 }
