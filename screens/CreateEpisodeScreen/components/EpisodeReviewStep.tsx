@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 import ReviewSection from '@/components/shared/ReviewSection';
+import { formatPrice } from '@/utils/formatPrice';
 import { makeStyles } from './EpisodeReviewStep.styles';
 import type { EpisodeReviewStepProps } from './EpisodeReviewStep.types';
 
@@ -69,6 +70,14 @@ const EpisodeReviewStep: React.FC<EpisodeReviewStepProps> = ({
                             episodeData.releaseType,
                             episodeData.scheduledReleaseDate
                         )}
+                    </Text>
+                </View>
+                <View style={styles.field}>
+                    <Text style={styles.fieldLabel}>Pricing</Text>
+                    <Text style={styles.fieldValue}>
+                        {episodeData.isPaidContent
+                            ? formatPrice(Math.round(parseFloat(episodeData.price || '0') * 100))
+                            : 'Free'}
                     </Text>
                 </View>
                 <View style={styles.mediaStatus}>

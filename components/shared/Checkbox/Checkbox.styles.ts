@@ -33,4 +33,21 @@ export const makeStyles = () =>
             color: NOTION.text,
             flex: 1,
         },
+        containerDisabled: {
+            opacity: 0.5,
+        },
+        checkboxDisabled: {
+            borderColor: NOTION.border,
+            backgroundColor: NOTION.white,
+        },
+        labelDisabled: {
+            color: NOTION.textSecondary,
+        },
+        disabledHint: {
+            fontSize: 12,
+            color: NOTION.textSecondary,
+            marginLeft: 32,
+            marginTop: -8,
+            marginBottom: 16,
+        },
     });

@@ -14,6 +14,7 @@ export interface EpisodeFormData {
     thumbnailUri: string | null;
     releaseType: ReleaseType;
     scheduledReleaseDate: Date | null;
+    isPaidContent: boolean;
     price: string;
 }
 
