@@ -1,3 +1,5 @@
+import { supabase } from '@/lib/supabaseClient';
+
 const BASE_URL = __DEV__
     ? 'http://192.168.1.218:5001'
     : 'https://guillotine-api-production.up.railway.app';
@@ -10,17 +12,24 @@ interface RequestOptions {
     headers?: Record<string, string>;
 }
 
+async function getAuthHeaders(): Promise<Record<string, string>> {
+    const { data } = await supabase.auth.getSession();
+    const token = data.session?.access_token;
+    return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 async function request<T>(
     method: HttpMethod,
     endpoint: string,
     data?: unknown,
     options?: RequestOptions
 ): Promise<T> {
+    const authHeaders = await getAuthHeaders();
     const response = await fetch(`${BASE_URL}${endpoint}`, {
         method,
         headers: {
             'Content-Type': 'application/json',
-            // TODO: Add auth token header here
+            ...authHeaders,
             ...options?.headers,
         },
         body: data ? JSON.stringify(data) : undefined,
@@ -54,10 +63,12 @@ export const apiClient = {
         request<T>('POST', `${endpoint}?${toQueryString(params)}`, undefined, options),
 
     postFormUrlEncoded: async <T>(endpoint: string, params: Record<string, unknown>): Promise<T> => {
+        const authHeaders = await getAuthHeaders();
         const response = await fetch(`${BASE_URL}${endpoint}`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded',
+                ...authHeaders,
             },
             body: toQueryString(params),
         });
