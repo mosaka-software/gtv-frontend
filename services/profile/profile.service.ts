@@ -8,8 +8,8 @@ export interface Profile {
 }
 
 export const profileService = {
-    create: (username: string) =>
-        apiClient.postWithParams<Profile>('/profiles', { username }),
+    create: () =>
+        apiClient.postWithParams<Profile>('/profiles', {}),
 
     get: async (): Promise<Profile | null> => {
         try {

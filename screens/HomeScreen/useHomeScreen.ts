@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
 import { seriesService, type Series } from '@/services';
 import type { GalleryItem } from '@/components/home/GalleryRow/GalleryRow.types';
 import type { SpotlightCardData } from '@/components/home/SpotlightCard/SpotlightCard.types';
@@ -24,23 +25,24 @@ export const useHomeScreen = () => {
     const [series, setSeries] = useState<Series[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 
-    useEffect(() => {
-        const fetchSeries = async () => {
-            try {
-                const seriesList = await seriesService.getAll();
-                // Sort by created_at descending (most recent first)
-                const sorted = seriesList.sort(
-                    (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-                );
-                setSeries(sorted);
-            } catch (error) {
-                console.error('Failed to fetch series:', error);
-            } finally {
-                setIsLoading(false);
-            }
-        };
-        fetchSeries();
-    }, []);
+    useFocusEffect(
+        useCallback(() => {
+            const fetchSeries = async () => {
+                try {
+                    const seriesList = await seriesService.getAll();
+                    const sorted = seriesList.sort(
+                        (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+                    );
+                    setSeries(sorted);
+                } catch (error) {
+                    console.error('Failed to fetch series:', error);
+                } finally {
+                    setIsLoading(false);
+                }
+            };
+            fetchSeries();
+        }, [])
+    );
 
     // Most recent series for spotlight
     const spotlightSeries = series[0];
