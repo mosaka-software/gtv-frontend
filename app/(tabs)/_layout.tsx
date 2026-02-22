@@ -5,9 +5,13 @@ import { HapticTab } from '@/app/components/haptic-tab';
 import { IconSymbol } from '@/app/components/ui/icon-symbol';
 import { Colors } from '@/app/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useAuth } from '@/hooks/useAuth';
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
+  const { userId } = useAuth();
+
+  if (!userId) return null;
 
   return (
     <Tabs

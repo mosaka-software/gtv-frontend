@@ -25,13 +25,17 @@ async function request<T>(
     options?: RequestOptions
 ): Promise<T> {
     const authHeaders = await getAuthHeaders();
+    console.log('[API] Auth token present:', !!authHeaders.Authorization);
+    const headers: Record<string, string> = {
+        ...authHeaders,
+        ...options?.headers,
+    };
+    if (data) {
+        headers['Content-Type'] = 'application/json';
+    }
     const response = await fetch(`${BASE_URL}${endpoint}`, {
         method,
-        headers: {
-            'Content-Type': 'application/json',
-            ...authHeaders,
-            ...options?.headers,
-        },
+        headers,
         body: data ? JSON.stringify(data) : undefined,
     });
 
