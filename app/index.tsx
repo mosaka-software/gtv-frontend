@@ -1,5 +1,5 @@
 import { Redirect } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabaseClient';
 import { profileService } from '@/services/profile';
 import AuthLandingScreen from '@/screens/AuthLandingScreen';
@@ -13,6 +13,7 @@ export default function Index() {
   const [hasProfile, setHasProfile] = useState<boolean | null>(null);
   const [showAuthForm, setShowAuthForm] = useState(false);
   const [authMode, setAuthMode] = useState<AuthMode>('signin');
+  const [signupInProgress, setSignupInProgress] = useState(false);
 
   useEffect(() => {
     checkAuthStatus().then(setIsAuthenticated);
@@ -29,13 +30,18 @@ export default function Index() {
   }, []);
 
   useEffect(() => {
-    if (!isAuthenticated) return;
+    if (!isAuthenticated || signupInProgress) return;
     const checkProfile = async () => {
       const profile = await profileService.get();
       setHasProfile(!!profile);
     };
     checkProfile();
-  }, [isAuthenticated]);
+  }, [isAuthenticated, signupInProgress]);
+
+  const handleSignupComplete = useCallback(() => {
+    setSignupInProgress(false);
+    setHasProfile(true);
+  }, []);
 
   if (isAuthenticated === null) return null;
 
@@ -50,6 +56,8 @@ export default function Index() {
       <AuthNavigator
         initialMode={authMode}
         onBack={() => setShowAuthForm(false)}
+        onSignupStart={() => setSignupInProgress(true)}
+        onSignupComplete={handleSignupComplete}
       />
     );
   }

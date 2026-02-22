@@ -1,36 +1,24 @@
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import FreeTextInput from '@/components/shared/FreeTextInput/FreeTextInput';
 import { InputType } from '@/components/shared/FreeTextInput/FreeTextInput.types';
-import { useAuth } from '@/hooks/useAuth';
-import { profileService } from '@/services/profile';
 
 import { makeStyles } from './OnboardingScreen.styles';
 
 const OnboardingScreen: React.FC = () => {
     const styles = makeStyles();
     const router = useRouter();
-    const { userId } = useAuth();
     const [username, setUsername] = useState('');
-    const [isLoading, setIsLoading] = useState(false);
 
     const canContinue = username.trim().length > 0;
 
     const handleContinue = async () => {
-        if (!userId || !canContinue) return;
-        setIsLoading(true);
-        try {
-            await profileService.create(username.trim());
-        } catch (err) {
-            console.error('Profile creation error:', err);
-            // Backend not ready yet — continue anyway
-        } finally {
-            setIsLoading(false);
-            router.replace('/(tabs)');
-        }
+        if (!canContinue) return;
+        // TODO: PATCH /profiles with username once endpoint is ready
+        router.replace('/(tabs)');
     };
 
     return (
@@ -59,13 +47,9 @@ const OnboardingScreen: React.FC = () => {
                         !canContinue && styles.continueButtonDisabled,
                     ]}
                     onPress={handleContinue}
-                    disabled={!canContinue || isLoading}
+                    disabled={!canContinue}
                 >
-                    {isLoading ? (
-                        <ActivityIndicator size="small" color="#000" />
-                    ) : (
-                        <Text style={styles.continueButtonText}>Continue</Text>
-                    )}
+                    <Text style={styles.continueButtonText}>Continue</Text>
                 </Pressable>
             </View>
         </SafeAreaView>
