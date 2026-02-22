@@ -39,6 +39,7 @@ export default function RootLayout() {
         <Stack.Screen name="createAsset" options={{ headerShown: false }} />
         <Stack.Screen name="series/[id]" options={{ headerShown: false }} />
         <Stack.Screen name="stripeSetup" options={{ headerShown: false }} />
+        <Stack.Screen name="onboarding" options={{ headerShown: false }} />
       </Stack>
       <StatusBar style="auto" />
     </ThemeProvider>

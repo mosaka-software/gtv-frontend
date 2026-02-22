@@ -1,6 +1,7 @@
 import { Redirect } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabaseClient';
+import { profileService } from '@/services/profile';
 import AuthLandingScreen from '@/screens/AuthLandingScreen';
 import AuthNavigator from './navigation/AuthNavigator';
 import { checkAuthStatus } from './utils/auth';
@@ -9,6 +10,7 @@ type AuthMode = 'signin' | 'signup';
 
 export default function Index() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  const [hasProfile, setHasProfile] = useState<boolean | null>(null);
   const [showAuthForm, setShowAuthForm] = useState(false);
   const [authMode, setAuthMode] = useState<AuthMode>('signin');
 
@@ -19,15 +21,29 @@ export default function Index() {
       setIsAuthenticated(!!session);
       if (!session) {
         setShowAuthForm(false);
+        setHasProfile(null);
       }
     });
 
     return () => subscription.unsubscribe();
   }, []);
 
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const checkProfile = async () => {
+      const profile = await profileService.get();
+      setHasProfile(!!profile);
+    };
+    checkProfile();
+  }, [isAuthenticated]);
+
   if (isAuthenticated === null) return null;
 
-  if (isAuthenticated) return <Redirect href="/(tabs)" />;
+  if (isAuthenticated) {
+    if (hasProfile === null) return null; // loading profile check
+    if (!hasProfile) return <Redirect href="/onboarding" />;
+    return <Redirect href="/(tabs)" />;
+  }
 
   if (showAuthForm) {
     return (

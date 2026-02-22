@@ -6,7 +6,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/hooks/useAuth';
 import { useStripeStatus } from '@/hooks/useStripeStatus';
-import { onboardingService } from '@/services';
+import { onboardingService, profileService } from '@/services';
+import type { Profile } from '@/services';
 import { supabase } from '@/lib/supabaseClient';
 
 import { makeStyles } from './MyVertScreen.styles';
@@ -17,6 +18,11 @@ const MyVertScreen: React.FC = () => {
     const { userId } = useAuth();
     const { isLoading: isCheckingStatus, status, refetch } = useStripeStatus();
     const [isLoading, setIsLoading] = useState(false);
+    const [profile, setProfile] = useState<Profile | null>(null);
+
+    React.useEffect(() => {
+        profileService.get().then(setProfile);
+    }, []);
 
     const handleOnboarding = async () => {
         if (!userId) return;
@@ -112,7 +118,9 @@ const MyVertScreen: React.FC = () => {
     return (
         <SafeAreaView style={styles.container} edges={['top']}>
             <View style={styles.content}>
-                <Text style={styles.title}>My Vert</Text>
+                <Text style={styles.title}>
+                    {profile?.username ?? 'My Vert'}
+                </Text>
                 {renderContent()}
             </View>
             <View style={styles.footer}>
