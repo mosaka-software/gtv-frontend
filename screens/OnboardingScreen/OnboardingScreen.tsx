@@ -12,6 +12,7 @@ const OnboardingScreen: React.FC = () => {
     const styles = makeStyles();
     const router = useRouter();
     const [username, setUsername] = useState('');
+    const [tagline, setTagline] = useState('');
 
     const canContinue = username.trim().length > 0;
 
@@ -35,6 +36,15 @@ const OnboardingScreen: React.FC = () => {
                     value={username}
                     onChangeText={setUsername}
                     maxLength={30}
+                    inputType={InputType.TITLE}
+                />
+
+                <FreeTextInput
+                    title="Your tag"
+                    placeholder="Who are you in one line?"
+                    value={tagline}
+                    onChangeText={setTagline}
+                    maxLength={80}
                     inputType={InputType.TITLE}
                 />
             </View>

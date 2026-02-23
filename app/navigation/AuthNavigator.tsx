@@ -20,6 +20,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useRouter } from "expo-router";
 import { supabase } from "../../lib/supabaseClient";
 import { profileService } from "@/services/profile";
 
@@ -143,6 +144,7 @@ const AuthNavigator: React.FC<AuthNavigatorProps> = ({
   onSignupStart,
   onSignupComplete,
 }) => {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [user, setUser] = useState<User | null>(null);
@@ -173,6 +175,7 @@ const AuthNavigator: React.FC<AuthNavigatorProps> = ({
       console.error("Failed to create profile:", err);
     }
     onSignupComplete?.();
+    router.replace("/onboarding");
   }
 
   const insets = useSafeAreaInsets();
