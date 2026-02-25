@@ -89,11 +89,11 @@ export const makeStyles = () =>
 
         galleryRowHeader: {
             color: WARM_MUTED,
-            fontSize: 10,
+            fontSize: 14,
             fontWeight: "400",
             letterSpacing: 4,
             textTransform: "uppercase",
             marginLeft: 24,
-            marginBottom: 28,
+            marginBottom: 40,
         },
     });
