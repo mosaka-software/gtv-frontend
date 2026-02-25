@@ -1,93 +1,99 @@
-import { CYAN, CYAN_DARK } from "@/appThemes/colors";
-import { StyleSheet } from "react-native";
+import {
+    WARM_WHITE,
+    WARM_MUTED,
+} from "@/appThemes/colors";
+import { Dimensions, StyleSheet } from "react-native";
 
-export const makeStyles = () => 
+const { width: SCREEN_WIDTH } = Dimensions.get("window");
+
+// Card dimensions
+export const CARD_WIDTH = SCREEN_WIDTH * 0.58;
+export const CARD_SPACING = 28;
+
+export const makeStyles = () =>
     StyleSheet.create({
+        // --- Floating card wrapper (animated) ---
+
+        floatingCardWrapper: {
+            width: CARD_WIDTH,
+            marginHorizontal: CARD_SPACING / 2,
+            overflow: "visible",
+        },
+
+        // --- GalleryRowItem ---
+
         cardContainer: {
-            width: 160,
-            marginLeft: 16,
-            position: "relative",
-          },
-        
-          rankNumber: {
-            position: "absolute",
-            top: -20,
-            fontSize: 68,
-            fontWeight: "900",
-            color: "rgba(255, 255, 255, 0.72)",
-            zIndex: 8,
-          },
-        
-          imageWrapper: {
-            borderRadius: 14,
-            overflow: "hidden",
-            marginBottom: 6,
-            backgroundColor: CYAN_DARK,
-          },
-        
-          imageGradient: {
-            ...StyleSheet.absoluteFillObject,
-            zIndex: 1,
-          },
-        
-          image: {
             width: "100%",
-            height: 220,
-            borderRadius: 14,
-          },
-        
-          titleText: {
-            color: "white",
-            fontSize: 15,
-            fontWeight: "700",
-            marginTop: 2,
-          },
-        
-          priceRow: {
-            flexDirection: "row",
-            justifyContent: "space-between",
-            marginTop: 4,
-            marginBottom: 6,
-          },
-        
-          priceText: {
-            color: "#D9D9D9",
-            fontSize: 13,
-          },
-        
-          percentText: {
-            fontSize: 13,
-            fontWeight: "700",
-          },
-        
-          watchButton: {
-            marginTop: 4,
-          },
-        
-          watchGradient: {
-            paddingVertical: 6,
-            borderRadius: 10,
-            justifyContent: "center",
             alignItems: "center",
-          },
-        
-          watchText: {
-            color: "white",
-            fontWeight: "700",
-            fontSize: 14,
-          },
-          galleryRowContainer: {
-                marginBottom: 40,
-                width: '100%',
-            },
-          galleryRowHeader: {
-            color: "white",
-            fontSize: 28,
-            fontWeight: "800",
-            marginLeft: 16,
-            marginBottom: 14,
-            textShadowColor: CYAN,
-            textShadowOffset: { width: 0, height: 0 },
-            textShadowRadius: 8,
-            },
+            overflow: "visible",
+        },
+
+        // ==========================================
+        // FLOOR REFLECTION — row-level gradient
+        // ==========================================
+
+        floorReflection: {
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: -40,
+        },
+
+        // ==========================================
+        // THE THUMBNAIL — frameless, shadow for depth
+        // ==========================================
+
+        thumbnailWrapper: {
+            width: "100%",
+            borderRadius: 8,
+            overflow: "hidden",
+            backgroundColor: "#000",
+            // Shadow gives it dimension without a visible frame
+            shadowColor: "#000",
+            shadowOffset: { width: 0, height: 12 },
+            shadowOpacity: 0.50,
+            shadowRadius: 20,
+            elevation: 14,
+        },
+
+        image: {
+            width: "100%",
+            height: CARD_WIDTH * 1.35,
+        },
+
+        // Title
+        titleText: {
+            color: WARM_WHITE,
+            fontSize: 11,
+            fontWeight: "500",
+            letterSpacing: 2.5,
+            textTransform: "uppercase",
+            marginTop: 24,
+            alignSelf: "flex-start",
+        },
+
+        // --- GalleryRow container ---
+
+        galleryRowContainer: {
+            marginBottom: 120,
+            paddingBottom: 60,
+            width: "100%",
+            overflow: "visible",
+        },
+
+        scrollContent: {
+            paddingLeft: (SCREEN_WIDTH - CARD_WIDTH) / 2 - CARD_SPACING / 2,
+            paddingRight: (SCREEN_WIDTH - CARD_WIDTH) / 2,
+        },
+
+        galleryRowHeader: {
+            color: WARM_MUTED,
+            fontSize: 10,
+            fontWeight: "400",
+            letterSpacing: 4,
+            textTransform: "uppercase",
+            marginLeft: 24,
+            marginBottom: 28,
+        },
     });

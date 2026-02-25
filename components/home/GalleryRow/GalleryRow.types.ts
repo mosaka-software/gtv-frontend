@@ -8,7 +8,6 @@ export interface GalleryItem {
 
 export interface GalleryRowItemProps {
     item: GalleryItem;
-    index: number;
     onWatchPress?: (item: GalleryItem) => void;
 }
 

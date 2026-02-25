@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { seriesService, type Series } from '@/services';
 import type { GalleryItem } from '@/components/home/GalleryRow/GalleryRow.types';

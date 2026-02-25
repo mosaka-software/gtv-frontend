@@ -1,5 +1,6 @@
 import React from 'react';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter, type Href } from 'expo-router';
 
 import FloatingTabHeader from '@/components/appHeader/floatingTabHeader';
@@ -54,6 +55,24 @@ const HomeScreen: React.FC = () => {
             contentContainerStyle={{ paddingBottom: 80 }}
             style={styles.homeContainer}
         >
+            {/* Ambient room lighting — subtle warm gradient suggesting a dimly lit space */}
+            <LinearGradient
+                colors={[
+                    'rgba(30, 25, 20, 0.0)',
+                    'rgba(30, 25, 20, 0.4)',
+                    'rgba(20, 16, 12, 0.6)',
+                    'rgba(12, 10, 8, 0.3)',
+                ]}
+                locations={[0, 0.4, 0.7, 1]}
+                style={{
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                }}
+            />
+
             <SpotlightCard data={spotlightContent} onWatch={handleSpotlightWatch} />
             <View style={styles.floatingHeaderContainer}>
                 <FloatingTabHeader activeTab={activeTab} setActiveTab={setActiveTab} />
@@ -65,6 +84,19 @@ const HomeScreen: React.FC = () => {
                     onItemWatchPress={handleItemWatchPress}
                 />
             </View>
+
+            {/* Soft transition between gallery rows */}
+            <LinearGradient
+                colors={[
+                    'rgba(10, 9, 8, 0.0)',
+                    'rgba(10, 9, 8, 0.8)',
+                    'rgba(10, 9, 8, 0.8)',
+                    'rgba(10, 9, 8, 0.0)',
+                ]}
+                locations={[0, 0.3, 0.7, 1]}
+                style={styles.gallerySectionDivider}
+            />
+
             <View style={styles.gallerySection}>
                 <GalleryRow
                     title="Top 10 Movies Today"
