@@ -1,11 +1,12 @@
 import { StyleSheet } from 'react-native';
-import { NOTION } from '@/styles/colors';
 
 export const makeStyles = () =>
     StyleSheet.create({
+        backgroundImage: {
+            flex: 1,
+        },
         container: {
             flex: 1,
-            backgroundColor: NOTION.background,
         },
         header: {
             paddingHorizontal: 16,
@@ -13,40 +14,63 @@ export const makeStyles = () =>
         },
         content: {
             flex: 1,
-            paddingHorizontal: 24,
-            paddingTop: 40,
+            paddingHorizontal: 36,
+            paddingTop: 60,
         },
-        title: {
-            fontSize: 26,
-            fontWeight: '700',
-            color: NOTION.text,
-            marginBottom: 12,
-        },
-        subtitle: {
-            fontSize: 16,
-            lineHeight: 24,
-            color: NOTION.textSecondary,
+        typewriterText: {
+            fontSize: 22,
+            fontWeight: '300',
+            letterSpacing: 0.5,
+            lineHeight: 32,
+            color: '#FFFFFF',
             marginBottom: 40,
         },
+        glassCard: {
+            borderRadius: 20,
+            borderWidth: 1,
+            borderColor: 'rgba(255, 255, 255, 0.15)',
+            borderTopColor: 'rgba(255, 255, 255, 0.25)',
+            backgroundColor: 'rgba(255, 255, 255, 0.12)',
+            overflow: 'hidden',
+            marginBottom: 32,
+        },
+        glassGradient: {
+            ...StyleSheet.absoluteFillObject,
+            borderRadius: 20,
+        },
+        input: {
+            width: '100%',
+            paddingVertical: 18,
+            paddingHorizontal: 20,
+            fontSize: 16,
+            fontWeight: '300',
+            letterSpacing: 0.5,
+            color: '#FFFFFF',
+            backgroundColor: 'transparent',
+        },
         footer: {
-            paddingHorizontal: 24,
+            paddingHorizontal: 36,
             paddingBottom: 32,
         },
         continueButton: {
-            backgroundColor: NOTION.accent,
-            paddingVertical: 18,
-            borderRadius: 12,
+            borderWidth: 1,
+            borderColor: 'rgba(255, 255, 255, 0.25)',
+            borderRadius: 999,
+            paddingVertical: 17,
             alignItems: 'center',
+            backgroundColor: 'rgba(255, 255, 255, 0.15)',
         },
         continueButtonPressed: {
-            backgroundColor: NOTION.accentHover,
+            backgroundColor: 'rgba(255, 255, 255, 0.25)',
+            borderColor: 'rgba(255, 255, 255, 0.4)',
         },
         continueButtonDisabled: {
             opacity: 0.4,
         },
         continueButtonText: {
-            fontSize: 17,
-            fontWeight: '600',
-            color: NOTION.background,
+            fontSize: 16,
+            fontWeight: '400',
+            letterSpacing: 1,
+            color: '#FFFFFF',
         },
     });

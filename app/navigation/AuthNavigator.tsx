@@ -2,134 +2,19 @@ import { NOTION } from "@/styles/colors";
 import { Ionicons } from "@expo/vector-icons";
 import { User } from "@supabase/supabase-js";
 import { LinearGradient } from "expo-linear-gradient";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useState } from "react";
 import {
-  Dimensions,
+  ImageBackground,
   Pressable,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from "react-native";
-import Animated, {
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withDelay,
-  withRepeat,
-  withTiming,
-} from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { supabase } from "../../lib/supabaseClient";
 import { profileService } from "@/services/profile";
-
-const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get("window");
-
-const PARTICLE_COUNT = 18;
-
-interface ParticleConfig {
-  id: number;
-  startX: number;
-  startY: number;
-  size: number;
-  opacity: number;
-  driftX: number;
-  driftY: number;
-  duration: number;
-  delay: number;
-}
-
-const Particle: React.FC<{ config: ParticleConfig }> = ({ config }) => {
-  const translateX = useSharedValue(0);
-  const translateY = useSharedValue(0);
-  const particleOpacity = useSharedValue(0);
-
-  useEffect(() => {
-    translateX.value = withDelay(
-      config.delay,
-      withRepeat(
-        withTiming(config.driftX, {
-          duration: config.duration,
-          easing: Easing.inOut(Easing.sin),
-        }),
-        -1,
-        true,
-      ),
-    );
-    translateY.value = withDelay(
-      config.delay,
-      withRepeat(
-        withTiming(config.driftY, {
-          duration: config.duration * 0.8,
-          easing: Easing.inOut(Easing.sin),
-        }),
-        -1,
-        true,
-      ),
-    );
-    particleOpacity.value = withDelay(
-      config.delay,
-      withRepeat(
-        withTiming(config.opacity, {
-          duration: config.duration * 0.6,
-          easing: Easing.inOut(Easing.sin),
-        }),
-        -1,
-        true,
-      ),
-    );
-  }, []);
-
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateX: translateX.value },
-      { translateY: translateY.value },
-    ],
-    opacity: particleOpacity.value,
-  }));
-
-  return (
-    <Animated.View
-      style={[
-        {
-          position: "absolute",
-          left: config.startX,
-          top: config.startY,
-          width: config.size,
-          height: config.size,
-          borderRadius: config.size / 2,
-          backgroundColor: "rgba(160, 150, 220, 0.6)",
-        },
-        animatedStyle,
-      ]}
-    />
-  );
-};
-
-const ParticleField: React.FC = () => {
-  const particles = useMemo<ParticleConfig[]>(() => {
-    return Array.from({ length: PARTICLE_COUNT }, (_, i) => ({
-      id: i,
-      startX: Math.random() * SCREEN_W,
-      startY: Math.random() * SCREEN_H,
-      size: 1.5 + Math.random() * 2.5,
-      opacity: 0.15 + Math.random() * 0.35,
-      driftX: -30 + Math.random() * 60,
-      driftY: -40 + Math.random() * 80,
-      duration: 6000 + Math.random() * 8000,
-      delay: Math.random() * 4000,
-    }));
-  }, []);
-
-  return (
-    <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      {particles.map((p) => (
-        <Particle key={p.id} config={p} />
-      ))}
-    </View>
-  );
-};
 
 interface AuthNavigatorProps {
   initialMode?: "signin" | "signup";
@@ -197,45 +82,11 @@ const AuthNavigator: React.FC<AuthNavigatorProps> = ({
   const isSignUp = mode === "signup";
 
   return (
-    <View style={styles.container}>
-      {/* Ambient void gradient — seamless edge-to-edge depth */}
-      <LinearGradient
-        colors={["#000000", "#050510", "#0a0a1a", "#050510", "#000000"]}
-        start={{ x: 0.5, y: 0 }}
-        end={{ x: 0.5, y: 1 }}
-        style={StyleSheet.absoluteFill}
-      />
-
-      {/* Floating ambient orb — ethereal depth cue */}
-      <View style={styles.ambientOrb} pointerEvents="none">
-        <LinearGradient
-          colors={[
-            "transparent",
-            "rgba(60, 50, 120, 0.08)",
-            "rgba(80, 70, 150, 0.14)",
-            "rgba(60, 50, 120, 0.08)",
-            "transparent",
-          ]}
-          start={{ x: 0, y: 0.5 }}
-          end={{ x: 1, y: 0.5 }}
-          style={StyleSheet.absoluteFill}
-        />
-        <LinearGradient
-          colors={[
-            "transparent",
-            "rgba(60, 50, 120, 0.06)",
-            "rgba(80, 70, 150, 0.12)",
-            "rgba(60, 50, 120, 0.06)",
-            "transparent",
-          ]}
-          start={{ x: 0.5, y: 0 }}
-          end={{ x: 0.5, y: 1 }}
-          style={StyleSheet.absoluteFill}
-        />
-      </View>
-
-      {/* Floating particle field */}
-      <ParticleField />
+    <ImageBackground
+      source={require("@/assets/images/aura-bg.png")}
+      style={styles.container}
+      resizeMode="cover"
+    >
 
       {/* Back button — floats at the top */}
       {onBack && (
@@ -246,7 +97,7 @@ const AuthNavigator: React.FC<AuthNavigatorProps> = ({
           <Ionicons
             name="chevron-back"
             size={22}
-            color="rgba(200, 200, 220, 0.5)"
+            color="rgba(255, 255, 255, 0.6)"
           />
         </Pressable>
       )}
@@ -274,7 +125,7 @@ const AuthNavigator: React.FC<AuthNavigatorProps> = ({
 
           <TextInput
             placeholder="Email"
-            placeholderTextColor="rgba(160, 160, 180, 0.35)"
+            placeholderTextColor="rgba(255, 255, 255, 0.35)"
             value={email}
             onChangeText={setEmail}
             style={styles.input}
@@ -286,7 +137,7 @@ const AuthNavigator: React.FC<AuthNavigatorProps> = ({
 
           <TextInput
             placeholder="Password"
-            placeholderTextColor="rgba(160, 160, 180, 0.35)"
+            placeholderTextColor="rgba(255, 255, 255, 0.35)"
             secureTextEntry
             value={password}
             onChangeText={setPassword}
@@ -317,21 +168,13 @@ const AuthNavigator: React.FC<AuthNavigatorProps> = ({
           </Text>
         </Pressable>
       </View>
-    </View>
+    </ImageBackground>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#000000",
-  },
-  ambientOrb: {
-    position: "absolute",
-    top: 0,
-    left: -80,
-    right: -80,
-    bottom: 0,
   },
   backButton: {
     position: "absolute",
@@ -349,23 +192,23 @@ const styles = StyleSheet.create({
     fontSize: 32,
     fontWeight: "200",
     letterSpacing: 4,
-    color: "rgba(220, 220, 240, 0.9)",
+    color: "#FFFFFF",
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 13,
     fontWeight: "400",
     letterSpacing: 2,
-    color: "rgba(140, 140, 170, 0.4)",
+    color: "rgba(255, 255, 255, 0.5)",
     textTransform: "uppercase",
     marginBottom: 48,
   },
   glassCard: {
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: "rgba(140, 140, 180, 0.1)",
-    borderTopColor: "rgba(180, 180, 210, 0.15)",
-    backgroundColor: "rgba(20, 20, 40, 0.4)",
+    borderColor: "rgba(255, 255, 255, 0.15)",
+    borderTopColor: "rgba(255, 255, 255, 0.25)",
+    backgroundColor: "rgba(255, 255, 255, 0.12)",
     overflow: "hidden",
     marginBottom: 32,
   },
@@ -380,31 +223,31 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "300",
     letterSpacing: 0.5,
-    color: "rgba(220, 220, 240, 0.85)",
+    color: "#FFFFFF",
     backgroundColor: "transparent",
   },
   inputDivider: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: "rgba(140, 140, 180, 0.1)",
+    backgroundColor: "rgba(255, 255, 255, 0.15)",
     marginHorizontal: 20,
   },
   primaryButton: {
     borderWidth: 1,
-    borderColor: "rgba(180, 180, 210, 0.2)",
+    borderColor: "rgba(255, 255, 255, 0.25)",
     borderRadius: 999,
     paddingVertical: 17,
     alignItems: "center",
-    backgroundColor: "rgba(220, 220, 240, 0.06)",
+    backgroundColor: "rgba(255, 255, 255, 0.15)",
   },
   primaryButtonPressed: {
-    backgroundColor: "rgba(220, 220, 240, 0.12)",
-    borderColor: "rgba(180, 180, 210, 0.35)",
+    backgroundColor: "rgba(255, 255, 255, 0.25)",
+    borderColor: "rgba(255, 255, 255, 0.4)",
   },
   primaryButtonText: {
     fontSize: 16,
     fontWeight: "400",
     letterSpacing: 1,
-    color: "rgba(220, 220, 240, 0.8)",
+    color: "#FFFFFF",
   },
   secondaryButton: {
     borderWidth: 1,
@@ -426,7 +269,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "300",
     letterSpacing: 0.3,
-    color: "rgba(140, 140, 170, 0.35)",
+    color: "rgba(255, 255, 255, 0.45)",
   },
   welcomeText: {
     fontSize: 18,

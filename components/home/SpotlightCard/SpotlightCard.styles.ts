@@ -1,68 +1,59 @@
-import { StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
+
+const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 export const makeStyles = () =>
   StyleSheet.create({
     heroImage: {
-    width: '100%',
-    height: 500,
-    justifyContent: 'flex-end',
-  },
-  gradient: {
-    position: 'absolute',
-    bottom: 0,
-    height: 150,
-    width: '100%',
-  },
-  heroContent: {
-    paddingHorizontal: 16,
-    marginTop: -50, // pulls the content up into the faded zone
-  },
-  title: {
-    color: '#fff',
-    fontSize: 28,
-    fontWeight: 'bold',
-  },
-  subtitle: {
-    color: '#ccc',
-    marginTop: 6,
-  },
-  meta: {
-    color: '#999',
-    marginTop: 4,
-  },
-  description: {
-    color: '#aaa',
-    marginTop: 12,
-  },
-  ctaRow: {
-    flexDirection: 'row',
-    marginTop: 20,
-    gap: 10,
-  },
-  watchButton: {
-    backgroundColor: '#fff',
-    borderRadius: 20,
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-  },
-  watchText: {
-    color: '#000',
-    fontWeight: '600',
-  },
-  investButton: {
-    backgroundColor: '#222',
-    borderRadius: 20,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderWidth: 1,
-    borderColor: '#444',
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  investText: {
-    color: '#fff',
-    fontWeight: '600',
-    fontSize: 16,
-    marginLeft: 8,
-  },
+      width: '100%',
+      height: SCREEN_HEIGHT * 0.75,
+      justifyContent: 'flex-end',
+    },
+    gradient: {
+      ...StyleSheet.absoluteFillObject,
+    },
+    heroContent: {
+      alignItems: 'center',
+      paddingHorizontal: 24,
+      paddingBottom: 40,
+    },
+    pillContainer: {
+      borderWidth: 1,
+      borderColor: 'rgba(255,255,255,0.5)',
+      borderRadius: 14,
+      paddingHorizontal: 14,
+      paddingVertical: 5,
+      marginBottom: 16,
+    },
+    pillText: {
+      color: '#fff',
+      fontSize: 13,
+      fontWeight: '500',
+      letterSpacing: 0.5,
+    },
+    title: {
+      color: '#fff',
+      fontSize: 36,
+      fontWeight: '800',
+      textAlign: 'center',
+      letterSpacing: 1,
+      textTransform: 'uppercase',
+      lineHeight: 42,
+      marginBottom: 24,
+    },
+    playButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: '#fff',
+      borderRadius: 28,
+      paddingHorizontal: 40,
+      paddingVertical: 14,
+      gap: 6,
+    },
+    playText: {
+      color: '#000',
+      fontSize: 18,
+      fontWeight: '700',
+    },
   });

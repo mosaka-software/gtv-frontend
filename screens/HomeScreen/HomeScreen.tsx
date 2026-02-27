@@ -3,7 +3,6 @@ import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter, type Href } from 'expo-router';
 
-import FloatingTabHeader from '@/components/appHeader/floatingTabHeader';
 import GalleryRow from '@/components/home/GalleryRow/GalleryRow';
 import SpotlightCard from '@/components/home/SpotlightCard/SpotlightCard';
 import type { GalleryItem } from '@/components/home/GalleryRow/GalleryRow.types';
@@ -15,8 +14,6 @@ const HomeScreen: React.FC = () => {
     const styles = makeStyles();
     const router = useRouter();
     const {
-        activeTab,
-        setActiveTab,
         isLoading,
         spotlightContent,
         spotlightSeriesId,
@@ -74,12 +71,9 @@ const HomeScreen: React.FC = () => {
             />
 
             <SpotlightCard data={spotlightContent} onWatch={handleSpotlightWatch} />
-            <View style={styles.floatingHeaderContainer}>
-                <FloatingTabHeader activeTab={activeTab} setActiveTab={setActiveTab} />
-            </View>
             <View style={styles.gallerySection}>
                 <GalleryRow
-                    title="Top 10 Series Today"
+                    title="Series"
                     items={seriesItems}
                     onItemWatchPress={handleItemWatchPress}
                 />
@@ -99,7 +93,7 @@ const HomeScreen: React.FC = () => {
 
             <View style={styles.gallerySection}>
                 <GalleryRow
-                    title="Top 10 Movies Today"
+                    title="Movies"
                     items={movieItems}
                     onItemWatchPress={handleItemWatchPress}
                 />
