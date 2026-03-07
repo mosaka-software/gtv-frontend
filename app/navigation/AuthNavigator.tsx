@@ -1,7 +1,9 @@
+import { profileService } from "@/services/profile";
 import { NOTION } from "@/styles/colors";
 import { Ionicons } from "@expo/vector-icons";
 import { User } from "@supabase/supabase-js";
 import { LinearGradient } from "expo-linear-gradient";
+import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import {
   ImageBackground,
@@ -12,9 +14,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
 import { supabase } from "../../lib/supabaseClient";
-import { profileService } from "@/services/profile";
 
 interface AuthNavigatorProps {
   initialMode?: "signin" | "signup";
@@ -87,7 +87,6 @@ const AuthNavigator: React.FC<AuthNavigatorProps> = ({
       style={styles.container}
       resizeMode="cover"
     >
-
       {/* Back button — floats at the top */}
       {onBack && (
         <Pressable
@@ -108,7 +107,7 @@ const AuthNavigator: React.FC<AuthNavigatorProps> = ({
           {isSignUp ? "Create account" : "Sign in"}
         </Text>
         <Text style={styles.subtitle}>
-          {isSignUp ? "Enter the void" : "Welcome back"}
+          {isSignUp ? "Join the movement" : "Welcome back"}
         </Text>
 
         <View style={styles.glassCard}>
