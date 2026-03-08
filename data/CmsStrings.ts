@@ -1,3 +1,5 @@
+import { ReleaseType } from '@/services/episode/episode.service';
+
 /**
  * Centralized strings for CMS flows
  * Used by shared components to keep them "dumb" and reusable
@@ -74,6 +76,8 @@ export const CmsStrings = {
             placeholder: 'Select release type...',
             datePickerLabel: 'Scheduled Release Date',
             datePickerPlaceholder: 'Select date and time...',
+            fundraiseLabel: 'Fundraising Goal (USD)',
+            fundraisePlaceholder: 'Enter dollar amount...',
         },
     },
     asset: {
@@ -113,8 +117,10 @@ export const CmsStrings = {
             { label: 'Assets Only', value: 'assets' },
         ],
         releaseTypes: [
-            { label: 'Immediate Release', value: 'immediate' },
-            { label: 'Scheduled Date', value: 'date' },
+            { label: 'Immediate Release', value: ReleaseType.IMMEDIATE },
+            { label: 'Scheduled Date', value: ReleaseType.DATE },
+            { label: 'Fundraise', value: ReleaseType.FUNDRAISE },
+            { label: 'Unreleased', value: ReleaseType.UNRELEASED },
         ],
     },
 } as const;

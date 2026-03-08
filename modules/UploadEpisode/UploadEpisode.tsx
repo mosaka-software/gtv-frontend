@@ -4,7 +4,7 @@ import Dropdown from '@/components/shared/Dropdown';
 import FreeTextInput, { InputType } from '@/components/shared/FreeTextInput';
 import MediaUpload from '@/components/shared/MediaUpload';
 import { CmsStrings } from '@/data/CmsStrings';
-import type { ReleaseType } from '@/services/episode/episode.service';
+import { ReleaseType } from '@/services/episode/episode.service';
 import React from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { makeStyles } from './UploadEpisode.styles';
@@ -76,11 +76,12 @@ const UploadEpisode: React.FC<UploadEpisodeProps> = ({
                 options={CmsStrings.dropdownOptions.releaseTypes}
                 onChange={(releaseType) => onDataChange({
                     releaseType: releaseType as ReleaseType,
-                    scheduledReleaseDate: releaseType === 'immediate' ? null : data.scheduledReleaseDate,
+                    scheduledReleaseDate: releaseType === ReleaseType.DATE ? data.scheduledReleaseDate : null,
+                    fundraisingGoal: releaseType === ReleaseType.FUNDRAISE ? data.fundraisingGoal : '',
                 })}
             />
 
-            {data.releaseType === 'date' && (
+            {data.releaseType === ReleaseType.DATE && (
                 <DateTimePicker
                     label={strings.releaseCondition.datePickerLabel}
                     placeholder={strings.releaseCondition.datePickerPlaceholder}
@@ -88,6 +89,30 @@ const UploadEpisode: React.FC<UploadEpisodeProps> = ({
                     onChange={(scheduledReleaseDate) => onDataChange({ scheduledReleaseDate })}
                 />
             )}
+
+            {data.releaseType === ReleaseType.FUNDRAISE && (
+                <FreeTextInput
+                    title={strings.releaseCondition.fundraiseLabel}
+                    placeholder={strings.releaseCondition.fundraisePlaceholder}
+                    value={data.fundraisingGoal}
+                    onChangeText={(goal) => {
+                        const cleaned = goal.replace(/[^0-9.]/g, '');
+                        const parts = cleaned.split('.');
+                        const formatted = parts.length > 2
+                            ? parts[0] + '.' + parts.slice(1).join('')
+                            : cleaned;
+                        onDataChange({ fundraisingGoal: formatted });
+                    }}
+                    maxLength={10}
+                    inputType={InputType.TITLE}
+                />
+            )}
+
+            <Checkbox
+                isChecked={data.isHidden}
+                onToggle={() => onDataChange({ isHidden: !data.isHidden })}
+                label="Hide this episode"
+            />
 
             <Checkbox
                 isChecked={data.isPaidContent}

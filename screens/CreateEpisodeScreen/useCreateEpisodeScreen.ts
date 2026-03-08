@@ -1,5 +1,6 @@
 import { useButtonNavigation } from "@/components/shared/ButtonNavigation";
 import { useSeriesOptions } from "@/modules/UploadEpisode";
+import { ReleaseType } from "@/services/episode/episode.service";
 import { episodeService, useVideoUpload } from "@/services";
 import * as DocumentPicker from "expo-document-picker";
 import * as ImagePicker from "expo-image-picker";
@@ -45,10 +46,12 @@ export const useCreateEpisodeScreen = () => {
     description: "",
     videoUri: null,
     thumbnailUri: null,
-    releaseType: "immediate",
+    releaseType: ReleaseType.IMMEDIATE,
     scheduledReleaseDate: null,
     isPaidContent: false,
     price: "",
+    fundraisingGoal: "",
+    isHidden: false,
   });
 
   // Video upload state
@@ -92,17 +95,20 @@ export const useCreateEpisodeScreen = () => {
   }, []);
 
   const buildReleaseParams = (): string => {
-    if (episodeData.releaseType === "immediate") {
-      return "{}";
-    }
     if (
-      episodeData.releaseType === "date" &&
+      episodeData.releaseType === ReleaseType.DATE &&
       episodeData.scheduledReleaseDate
     ) {
       const timestamp = Math.floor(
         episodeData.scheduledReleaseDate.getTime() / 1000,
       );
       return JSON.stringify({ scheduled_release_ts: timestamp });
+    }
+    if (episodeData.releaseType === ReleaseType.FUNDRAISE) {
+      const goalInCents = Math.round(
+        parseFloat(episodeData.fundraisingGoal || "0") * 100,
+      );
+      return JSON.stringify({ fundraising_goal: goalInCents });
     }
     return "{}";
   };
@@ -229,7 +235,7 @@ export const useCreateEpisodeScreen = () => {
 
       // Validate scheduled release date if scheduled type
       if (
-        episodeData.releaseType === "date" &&
+        episodeData.releaseType === ReleaseType.DATE &&
         !episodeData.scheduledReleaseDate
       ) {
         Alert.alert("Date Required", "Please select a scheduled release date.");
@@ -238,13 +244,29 @@ export const useCreateEpisodeScreen = () => {
 
       // Validate scheduled date is in the future
       if (
-        episodeData.releaseType === "date" &&
+        episodeData.releaseType === ReleaseType.DATE &&
         episodeData.scheduledReleaseDate
       ) {
         if (episodeData.scheduledReleaseDate.getTime() < Date.now()) {
           Alert.alert(
             "Invalid Date",
             "Scheduled release date must be in the future.",
+          );
+          return;
+        }
+      }
+
+      // Validate fundraising goal
+      if (episodeData.releaseType === ReleaseType.FUNDRAISE) {
+        const goalFloat = parseFloat(episodeData.fundraisingGoal);
+        if (
+          !episodeData.fundraisingGoal ||
+          isNaN(goalFloat) ||
+          goalFloat <= 0
+        ) {
+          Alert.alert(
+            "Goal Required",
+            "Please set a valid fundraising goal for your episode.",
           );
           return;
         }
@@ -272,11 +294,12 @@ export const useCreateEpisodeScreen = () => {
         release_type: episodeData.releaseType,
         release_params: buildReleaseParams(),
         price: priceInCents,
+        hidden: episodeData.isHidden,
+        // fundraising_goal: Math.round(parseFloat(episodeData.fundraisingGoal || '0') * 100), // TODO: uncomment when backend ready
       };
 
       try {
         const episode = await episodeService.create(payload);
-        console.log("Episode created:", episode);
 
         const successMessage =
           uploadState.status === "uploading"

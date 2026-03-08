@@ -13,6 +13,8 @@ export interface UploadEpisodeData {
     scheduledReleaseDate: Date | null;
     isPaidContent: boolean;
     price: string;
+    fundraisingGoal: string;
+    isHidden: boolean;
 }
 
 export interface UploadEpisodeProps {

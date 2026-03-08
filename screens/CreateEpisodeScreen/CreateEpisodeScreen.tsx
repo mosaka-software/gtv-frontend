@@ -50,6 +50,8 @@ const CreateEpisodeScreen: React.FC = () => {
                 scheduledReleaseDate: episodeData.scheduledReleaseDate,
                 isPaidContent: episodeData.isPaidContent,
                 price: episodeData.price,
+                fundraisingGoal: episodeData.fundraisingGoal,
+                isHidden: episodeData.isHidden,
               }}
               onDataChange={(data) => updateEpisodeData(data)}
               onTogglePaidContent={() =>
