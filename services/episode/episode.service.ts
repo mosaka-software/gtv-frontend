@@ -1,6 +1,11 @@
 import { apiClient } from '../config';
 
-export type ReleaseType = 'immediate' | 'date';
+export enum ReleaseType {
+    IMMEDIATE = 'immediate',
+    DATE = 'date',
+    FUNDRAISE = 'fundraise',
+    UNRELEASED = 'unreleased',
+}
 
 export interface CreateEpisodePayload {
     series_id: number;
@@ -10,6 +15,8 @@ export interface CreateEpisodePayload {
     release_type: ReleaseType;
     release_params: string;
     price: number;
+    hidden: boolean;
+    // fundraising_goal: number; // TODO: uncomment when backend ready
 }
 
 export interface Episode {
@@ -30,6 +37,7 @@ export interface Episode {
 
 export interface ParsedReleaseKwargs {
     scheduled_release_ts?: number;
+    fundraising_goal?: number;
 }
 
 export const parseReleaseKwargs = (kwargs: string): ParsedReleaseKwargs => {
