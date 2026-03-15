@@ -41,11 +41,16 @@ const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
     router.back();
   };
 
-  const { episodes, creatorId, isLoading, error, refetch } =
+  const { episodes, creatorId, isCreator, isLoading, error, refetch } =
     useSeriesHomeScreen({
       seriesId,
       userId: userId ?? "",
     });
+
+  // Viewers don't see hidden episodes; creators see all with a HIDDEN badge
+  const visibleEpisodes = isCreator
+    ? episodes
+    : episodes.filter((ep) => !ep.hidden);
 
   const handlePlaySpotlight = () => {
     setCurrentVideoUri(TEST_HLS_URL);
@@ -135,7 +140,7 @@ const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
 
   const watchTabContent = (
     <GlassEpisodeList
-      episodes={episodes}
+      episodes={visibleEpisodes}
       onEpisodePress={handleEpisodePress}
       onBuyPress={handleBuyPress}
     />

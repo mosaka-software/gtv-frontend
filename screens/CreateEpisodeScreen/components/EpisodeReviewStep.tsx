@@ -87,6 +87,12 @@ const EpisodeReviewStep: React.FC<EpisodeReviewStepProps> = ({
                         )}
                     </Text>
                 </View>
+                {episodeData.season ? (
+                    <View style={styles.field}>
+                        <Text style={styles.fieldLabel}>Season</Text>
+                        <Text style={styles.fieldValue}>{episodeData.season}</Text>
+                    </View>
+                ) : null}
                 <View style={styles.field}>
                     <Text style={styles.fieldLabel}>Visibility</Text>
                     <Text style={styles.fieldValue}>

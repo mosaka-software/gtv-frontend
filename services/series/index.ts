@@ -1,2 +1,2 @@
-export { seriesService } from './series.service';
-export type { CreateSeriesPayload, Series } from './series.service';
+export { seriesService, parseSeasons } from './series.service';
+export type { CreateSeriesPayload, UpdateSeriesPayload, Series } from './series.service';

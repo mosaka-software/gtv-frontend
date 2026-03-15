@@ -31,6 +31,8 @@ const CreateEpisodeScreen: React.FC = () => {
     getSeriesLabel,
     handleUploadVideo,
     handleUploadThumbnail,
+    seasonOptions,
+    handleAddSeason,
   } = useCreateEpisodeScreen();
   const { canAcceptPayments } = useStripeStatus();
   const router = useRouter();
@@ -52,6 +54,7 @@ const CreateEpisodeScreen: React.FC = () => {
                 price: episodeData.price,
                 fundraisingGoal: episodeData.fundraisingGoal,
                 isHidden: episodeData.isHidden,
+                season: episodeData.season,
               }}
               onDataChange={(data) => updateEpisodeData(data)}
               onTogglePaidContent={() =>
@@ -63,6 +66,8 @@ const CreateEpisodeScreen: React.FC = () => {
               isPaidContentDisabled={!canAcceptPayments}
               paidContentDisabledHint="Set up your Stripe account to enable paid content"
               onPaidContentDisabledHintPress={() => router.push("/stripeSetup")}
+              seasonOptions={seasonOptions}
+              onAddSeason={handleAddSeason}
             />
           </View>
         );

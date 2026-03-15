@@ -61,6 +61,23 @@ export const makeStyles = () =>
             alignItems: 'center',
             marginBottom: 10,
         },
+        headerLeft: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 8,
+        },
+        hiddenBadge: {
+            backgroundColor: 'rgba(180, 190, 210, 0.15)',
+            borderRadius: 4,
+            paddingHorizontal: 6,
+            paddingVertical: 2,
+        },
+        hiddenBadgeText: {
+            fontSize: 9,
+            fontWeight: '600',
+            color: 'rgba(180, 190, 210, 0.5)',
+            letterSpacing: 0.8,
+        },
         episodeNumber: {
             fontSize: 11,
             fontWeight: '700',
@@ -85,6 +102,13 @@ export const makeStyles = () =>
             fontWeight: '500',
             color: 'rgba(180, 190, 210, 0.4)',
             letterSpacing: 0.5,
+            textTransform: 'uppercase',
+        },
+        fundraiseLabel: {
+            fontSize: 11,
+            fontWeight: '600',
+            color: NOTION.accent,
+            letterSpacing: 0.8,
             textTransform: 'uppercase',
         },
         title: {
@@ -120,6 +144,31 @@ export const makeStyles = () =>
         },
         accentLineFeatured: {
             backgroundColor: 'rgba(155, 166, 144, 0.45)',
+        },
+        progressBarContainer: {
+            marginBottom: 8,
+        },
+        progressBarTrack: {
+            height: 4,
+            backgroundColor: 'rgba(180, 190, 210, 0.12)',
+            borderRadius: 2,
+            overflow: 'hidden' as const,
+        },
+        progressBarFill: {
+            height: '100%' as const,
+            backgroundColor: NOTION.accent,
+            borderRadius: 2,
+        },
+        progressText: {
+            fontSize: 10,
+            color: 'rgba(180, 190, 210, 0.5)',
+            marginTop: 4,
+        },
+        queuedGoalText: {
+            fontSize: 10,
+            color: 'rgba(180, 190, 210, 0.35)',
+            marginBottom: 8,
+            fontStyle: 'italic' as const,
         },
         releaseDateText: {
             fontSize: 10,

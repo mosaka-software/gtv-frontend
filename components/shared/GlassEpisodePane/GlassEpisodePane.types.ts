@@ -6,6 +6,7 @@ export interface GlassEpisodePaneProps {
     onPress?: (id: number) => void;
     onBuyPress?: () => void;
     released: boolean;
+    releaseType: string;
     releaseKwargs?: string;
     price: number | null;
     currency: string;
@@ -13,4 +14,7 @@ export interface GlassEpisodePaneProps {
     isFeatured?: boolean;
     isCentered?: boolean;
     index?: number;
+    hidden?: boolean;
+    fundraiseProgress?: number;
+    fundraiseAmount?: number;
 }

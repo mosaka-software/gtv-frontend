@@ -18,6 +18,7 @@ export interface EpisodeFormData {
     price: string;
     fundraisingGoal: string;
     isHidden: boolean;
+    season: string;
 }
 
 export interface UploadFileState {

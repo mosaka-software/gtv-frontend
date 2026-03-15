@@ -15,6 +15,7 @@ export interface UploadEpisodeData {
     price: string;
     fundraisingGoal: string;
     isHidden: boolean;
+    season: string;
 }
 
 export interface UploadEpisodeProps {
@@ -28,4 +29,6 @@ export interface UploadEpisodeProps {
     isPaidContentDisabled?: boolean;
     paidContentDisabledHint?: string;
     onPaidContentDisabledHintPress?: () => void;
+    seasonOptions: SeriesDropdownOption[];
+    onAddSeason: (seasonName: string) => Promise<void>;
 }

@@ -52,6 +52,7 @@ export const useCreateEpisodeScreen = () => {
     price: "",
     fundraisingGoal: "",
     isHidden: false,
+    season: "",
   });
 
   // Video upload state
@@ -108,12 +109,22 @@ export const useCreateEpisodeScreen = () => {
       const goalInCents = Math.round(
         parseFloat(episodeData.fundraisingGoal || "0") * 100,
       );
-      return JSON.stringify({ fundraising_goal: goalInCents });
+      return JSON.stringify({ fundraise_amount: goalInCents });
     }
     return "{}";
   };
 
-  const { seriesOptions } = useSeriesOptions();
+  const { seriesOptions, getSeasonOptions, addSeason } = useSeriesOptions();
+
+  const seasonOptions = useMemo(
+    () => episodeData.selectedSeriesId ? getSeasonOptions(episodeData.selectedSeriesId) : [],
+    [episodeData.selectedSeriesId, getSeasonOptions],
+  );
+
+  const handleAddSeason = useCallback(async (seasonName: string) => {
+    if (!episodeData.selectedSeriesId) return;
+    await addSeason(episodeData.selectedSeriesId, seasonName);
+  }, [episodeData.selectedSeriesId, addSeason]);
 
   const getSeriesLabel = useCallback(
     (seriesId: string): string => {
@@ -295,7 +306,7 @@ export const useCreateEpisodeScreen = () => {
         release_params: buildReleaseParams(),
         price: priceInCents,
         hidden: episodeData.isHidden,
-        // fundraising_goal: Math.round(parseFloat(episodeData.fundraisingGoal || '0') * 100), // TODO: uncomment when backend ready
+        ...(episodeData.season ? { season: episodeData.season } : {}),
       };
 
       try {
@@ -339,5 +350,7 @@ export const useCreateEpisodeScreen = () => {
     getSeriesLabel,
     handleUploadVideo,
     handleUploadThumbnail,
+    seasonOptions,
+    handleAddSeason,
   };
 };
