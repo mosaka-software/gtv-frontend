@@ -16,7 +16,7 @@ export interface CreateEpisodePayload {
     release_params: string;
     price: number;
     hidden: boolean;
-    // fundraising_goal: number; // TODO: uncomment when backend ready
+    season?: string;
 }
 
 export interface Episode {
@@ -29,15 +29,21 @@ export interface Episode {
     release_kwargs: string;
     released: boolean;
     released_ts: number | null;
+    season: string | null;
+    hidden: boolean;
     // Purchase fields
     price: number | null;
     currency: string;
     has_access: boolean;
+    // Fundraise computed fields (only on the active fundraise episode)
+    fundraise_start?: number;
+    fundraise_end?: number;
+    fundraise_progress?: number;
 }
 
 export interface ParsedReleaseKwargs {
     scheduled_release_ts?: number;
-    fundraising_goal?: number;
+    fundraise_amount?: number;
 }
 
 export const parseReleaseKwargs = (kwargs: string): ParsedReleaseKwargs => {
@@ -62,15 +68,31 @@ export interface EpisodeStreamResponse {
     url: string;
 }
 
+export interface UpdateEpisodePayload {
+    title?: string;
+    description?: string;
+    release_type?: ReleaseType;
+    release_kwargs?: string;
+    hidden?: boolean;
+    season?: string;
+    price?: number;
+    rank?: number;
+}
+
 export const episodeService = {
     create: (payload: CreateEpisodePayload) =>
         apiClient.postFormUrlEncoded<Episode>('/episode', payload as unknown as Record<string, unknown>),
 
+    update: (episodeId: number, payload: UpdateEpisodePayload) =>
+        apiClient.put<Episode>(`/episode/${episodeId}`, payload),
+
     getById: (id: number) =>
         apiClient.get<Episode>(`/episode/${id}`),
 
-    getEpisodesBySeriesId: (seriesId: number, userId: string) =>
-        apiClient.get<Episode[]>(`/episodes/${seriesId}?user_id=${userId}`),
+    getEpisodesBySeriesId: (seriesId: number, userId: string, includeHidden = false) => {
+        const params = `user_id=${userId}${includeHidden ? '&include_hidden=true' : ''}`;
+        return apiClient.get<Episode[]>(`/episodes/${seriesId}?${params}`);
+    },
 
     getEpisodePlaybackUri: (episodeId: number) =>
         apiClient.get<EpisodeStreamResponse>(`/episode/stream/${episodeId}`),

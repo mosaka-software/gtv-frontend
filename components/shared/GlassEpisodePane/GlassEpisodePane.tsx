@@ -25,6 +25,7 @@ const GlassEpisodePane: React.FC<GlassEpisodePaneProps> = ({
     onPress,
     onBuyPress,
     released,
+    releaseType,
     releaseKwargs,
     price,
     currency,
@@ -32,17 +33,24 @@ const GlassEpisodePane: React.FC<GlassEpisodePaneProps> = ({
     isFeatured = false,
     isCentered = false,
     index = 0,
+    hidden = false,
+    fundraiseProgress,
+    fundraiseAmount,
 }) => {
     const styles = makeStyles();
     const scale = useSharedValue(1);
 
-    const scheduledReleaseTs = releaseKwargs
-        ? parseReleaseKwargs(releaseKwargs).scheduled_release_ts
-        : undefined;
+    const parsedKwargs = releaseKwargs ? parseReleaseKwargs(releaseKwargs) : {};
+    const scheduledReleaseTs = parsedKwargs.scheduled_release_ts;
 
     const canWatch = released && hasWatchAccess;
     const canBuy = released && !hasWatchAccess && price !== null;
     const isInteractive = canWatch || canBuy;
+
+    const isActiveFundraise = fundraiseProgress !== undefined;
+    const isQueuedFundraise = releaseType === 'fundraise' && !released && !isActiveFundraise;
+
+    const goalAmountCents = fundraiseAmount ?? parsedKwargs.fundraise_amount;
 
     const handlePress = () => {
         if (canWatch && onPress) {
@@ -66,9 +74,29 @@ const GlassEpisodePane: React.FC<GlassEpisodePaneProps> = ({
 
     const enterDelay = isFeatured ? 200 : 400 + index * 100;
 
+    const renderStatusLabel = () => {
+        if (isActiveFundraise) {
+            return <Text style={styles.fundraiseLabel}>FUNDRAISING</Text>;
+        }
+        if (isQueuedFundraise) {
+            return <Text style={styles.unreleasedLabel}>FUNDRAISE</Text>;
+        }
+        if (!released) {
+            return <Text style={styles.unreleasedLabel}>UNRELEASED</Text>;
+        }
+        if (canWatch) {
+            return <Text style={[styles.playLabel, isCentered && styles.playLabelCentered]}>PLAY ▶</Text>;
+        }
+        if (canBuy) {
+            return <Text style={[styles.playLabel, isCentered && styles.playLabelCentered]}>BUY {formatPrice(price!, currency)}</Text>;
+        }
+        return <Text style={[styles.playLabel, isCentered && styles.playLabelCentered]}>PLAY ▶</Text>;
+    };
+
     return (
         <Animated.View
             entering={FadeIn.delay(enterDelay).duration(600).easing(Easing.out(Easing.cubic))}
+            style={hidden ? { opacity: 0.5 } : undefined}
         >
             <View>
             {isCentered && (
@@ -142,18 +170,17 @@ const GlassEpisodePane: React.FC<GlassEpisodePaneProps> = ({
                 />
 
                 <View style={styles.headerRow}>
-                    <Text style={[styles.episodeNumber, isCentered && styles.episodeNumberCentered]}>
-                        EP {String(episodeNumber).padStart(2, '0')}
-                    </Text>
-                    {!released ? (
-                        <Text style={styles.unreleasedLabel}>UNRELEASED</Text>
-                    ) : canWatch ? (
-                        <Text style={[styles.playLabel, isCentered && styles.playLabelCentered]}>PLAY ▶</Text>
-                    ) : canBuy ? (
-                        <Text style={[styles.playLabel, isCentered && styles.playLabelCentered]}>BUY {formatPrice(price!, currency)}</Text>
-                    ) : (
-                        <Text style={[styles.playLabel, isCentered && styles.playLabelCentered]}>PLAY ▶</Text>
-                    )}
+                    <View style={styles.headerLeft}>
+                        <Text style={[styles.episodeNumber, isCentered && styles.episodeNumberCentered]}>
+                            EP {String(episodeNumber).padStart(2, '0')}
+                        </Text>
+                        {hidden && (
+                            <View style={styles.hiddenBadge}>
+                                <Text style={styles.hiddenBadgeText}>HIDDEN</Text>
+                            </View>
+                        )}
+                    </View>
+                    {renderStatusLabel()}
                 </View>
 
                 <Text
@@ -177,6 +204,31 @@ const GlassEpisodePane: React.FC<GlassEpisodePaneProps> = ({
                 >
                     {description}
                 </Text>
+
+                {/* Fundraise progress bar (active fundraise only) */}
+                {isActiveFundraise && (
+                    <View style={styles.progressBarContainer}>
+                        <View style={styles.progressBarTrack}>
+                            <View
+                                style={[
+                                    styles.progressBarFill,
+                                    { width: `${Math.min(fundraiseProgress! * 100, 100)}%` },
+                                ]}
+                            />
+                        </View>
+                        <Text style={styles.progressText}>
+                            {Math.round(fundraiseProgress! * 100)}%
+                            {goalAmountCents ? ` of ${formatPrice(goalAmountCents)}` : ''}
+                        </Text>
+                    </View>
+                )}
+
+                {/* Queued fundraise goal label (no progress bar) */}
+                {isQueuedFundraise && goalAmountCents && (
+                    <Text style={styles.queuedGoalText}>
+                        {formatPrice(goalAmountCents)} milestone
+                    </Text>
+                )}
 
                 <View style={[
                     styles.accentLine,

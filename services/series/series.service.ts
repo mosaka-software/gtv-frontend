@@ -12,7 +12,22 @@ export interface Series {
   title: string;
   description: string;
   created_at: string;
+  seasons: string; // JSON-encoded string array, e.g. '["Season 1", "Season 2"]'
 }
+
+export interface UpdateSeriesPayload {
+  title?: string;
+  description?: string;
+  seasons?: string; // JSON-encoded string array
+}
+
+export const parseSeasons = (seasons: string): string[] => {
+  try {
+    return JSON.parse(seasons);
+  } catch {
+    return [];
+  }
+};
 
 export const seriesService = {
   create: (payload: CreateSeriesPayload) =>
@@ -20,6 +35,9 @@ export const seriesService = {
       "/series",
       payload as unknown as Record<string, unknown>,
     ),
+
+  update: (seriesId: number, payload: UpdateSeriesPayload) =>
+    apiClient.put<Series>(`/series/${seriesId}`, payload),
 
   getAll: () => apiClient.get<Series[]>("/series"),
 

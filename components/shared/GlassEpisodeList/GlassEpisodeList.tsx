@@ -129,12 +129,18 @@ const GlassEpisodeList: React.FC<GlassEpisodeListProps> = ({
                         onPress={onEpisodePress}
                         onBuyPress={() => onBuyPress(episode)}
                         released={episode.released}
+                        releaseType={episode.release_type}
                         releaseKwargs={episode.release_kwargs}
                         price={episode.price}
                         currency={episode.currency}
                         hasWatchAccess={episode.has_access}
                         isCentered={index === centeredIndex}
                         index={index}
+                        hidden={episode.hidden}
+                        fundraiseProgress={episode.fundraise_progress}
+                        fundraiseAmount={episode.fundraise_end !== undefined && episode.fundraise_start !== undefined
+                            ? episode.fundraise_end - episode.fundraise_start
+                            : undefined}
                     />
                 </CoverFlowCard>
             ))}

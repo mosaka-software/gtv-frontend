@@ -17,18 +17,24 @@ export const useSeriesHomeScreen = ({ seriesId, userId }: UseSeriesHomeScreenOpt
     const [error, setError] = useState<string | null>(null);
 
     const fetchData = useCallback(async (showLoading = true) => {
+        if (!userId) return;
         try {
             if (showLoading) setIsLoading(true);
 
-            const [episodesList, allSeries] = await Promise.all([
-                episodeService.getEpisodesBySeriesId(seriesId, userId),
-                seriesService.getAll(),
-            ]);
-            setEpisodes(episodesList);
+            const allSeries = await seriesService.getAll();
             const matchedSeries = allSeries.find(s => s.id === seriesId);
+            const ownerId = matchedSeries?.owner_id ?? '';
             if (matchedSeries) {
-                setCreatorId(matchedSeries.owner_id);
+                setCreatorId(ownerId);
             }
+
+            // Always fetch with include_hidden so creator sees all episodes
+            const episodesList = await episodeService.getEpisodesBySeriesId(
+                seriesId,
+                userId,
+                true,
+            );
+            setEpisodes(episodesList);
         } catch (err) {
             console.error('Failed to fetch series data:', err);
             setError('Failed to load episodes');
@@ -45,9 +51,12 @@ export const useSeriesHomeScreen = ({ seriesId, userId }: UseSeriesHomeScreenOpt
 
     const spotlightEpisode = episodes.length > 0 ? episodes[0] : null;
 
+    const isCreator = Boolean(userId && creatorId && userId === creatorId);
+
     return {
         episodes,
         creatorId,
+        isCreator,
         spotlightEpisode,
         isLoading,
         error,
