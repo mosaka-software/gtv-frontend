@@ -66,6 +66,11 @@ export const makeStyles = () =>
             alignItems: 'center',
             gap: 8,
         },
+        headerRight: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 10,
+        },
         hiddenBadge: {
             backgroundColor: 'rgba(180, 190, 210, 0.15)',
             borderRadius: 4,

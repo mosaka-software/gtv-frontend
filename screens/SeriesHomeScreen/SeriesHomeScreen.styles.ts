@@ -23,6 +23,16 @@ export const makeStyles = () =>
             justifyContent: 'center',
             alignItems: 'center',
         },
+        floatingShareButton: {
+            position: 'absolute',
+            top: 56,
+            right: 12,
+            zIndex: 10,
+        },
+        offscreen: {
+            position: 'absolute',
+            left: -9999,
+        },
         loadingContainer: {
             flex: 1,
             justifyContent: 'center',

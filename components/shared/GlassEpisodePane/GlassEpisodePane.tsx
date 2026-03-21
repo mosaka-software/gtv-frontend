@@ -8,6 +8,7 @@ import Animated, {
     withSpring,
 } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
+import { ShareButton } from '@/components/SocialMedia';
 import { parseReleaseKwargs, formatScheduledDate } from '@/services/episode/episode.service';
 import { formatPrice } from '@/utils/formatPrice';
 import { makeStyles } from './GlassEpisodePane.styles';
@@ -24,6 +25,7 @@ const GlassEpisodePane: React.FC<GlassEpisodePaneProps> = ({
     episodeNumber,
     onPress,
     onBuyPress,
+    onSharePress,
     released,
     releaseType,
     releaseKwargs,
@@ -44,7 +46,7 @@ const GlassEpisodePane: React.FC<GlassEpisodePaneProps> = ({
     const scheduledReleaseTs = parsedKwargs.scheduled_release_ts;
 
     const canWatch = released && hasWatchAccess;
-    const canBuy = released && !hasWatchAccess && price !== null;
+    const canBuy = released && !hasWatchAccess && price !== null && price > 0;
     const isInteractive = canWatch || canBuy;
 
     const isActiveFundraise = fundraiseProgress !== undefined;
@@ -180,7 +182,16 @@ const GlassEpisodePane: React.FC<GlassEpisodePaneProps> = ({
                             </View>
                         )}
                     </View>
-                    {renderStatusLabel()}
+                    <View style={styles.headerRight}>
+                        {renderStatusLabel()}
+                        {onSharePress && (
+                            <ShareButton
+                                onPress={() => onSharePress(id)}
+                                size={24}
+                                accessibilityLabel={`Share episode ${episodeNumber}`}
+                            />
+                        )}
+                    </View>
                 </View>
 
                 <Text
