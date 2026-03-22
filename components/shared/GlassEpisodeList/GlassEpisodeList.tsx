@@ -80,6 +80,7 @@ const GlassEpisodeList: React.FC<GlassEpisodeListProps> = ({
     episodes,
     onEpisodePress,
     onBuyPress,
+    onSharePress,
 }) => {
     const styles = makeStyles();
     const scrollY = useSharedValue(0);
@@ -141,6 +142,7 @@ const GlassEpisodeList: React.FC<GlassEpisodeListProps> = ({
                         fundraiseAmount={episode.fundraise_end !== undefined && episode.fundraise_start !== undefined
                             ? episode.fundraise_end - episode.fundraise_start
                             : undefined}
+                        onSharePress={onSharePress}
                     />
                 </CoverFlowCard>
             ))}

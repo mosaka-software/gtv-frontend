@@ -12,6 +12,7 @@ export interface GlassEpisodePaneProps {
     currency: string;
     hasWatchAccess: boolean;
     isFeatured?: boolean;
+    onSharePress?: (id: number) => void;
     isCentered?: boolean;
     index?: number;
     hidden?: boolean;
