@@ -39,6 +39,10 @@ const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
     videoModalVisible,
     currentVideoUri,
     shareCardRef,
+    episodeShareCardRef,
+    shareCardThumbnail,
+    shareCardTitle,
+    shareCardSubtitle,
     handlePlaySpotlight,
     handleEpisodePress,
     handleBuyPress,
@@ -118,13 +122,20 @@ const SeriesHomeScreen: React.FC<SeriesHomeScreenProps> = ({
         accessibilityLabel="Share series"
       />
 
-      {/* Hidden share card for capture */}
+      {/* Hidden share cards for capture */}
       <View style={styles.offscreen}>
         <ViewShot ref={shareCardRef} options={{ format: "jpg", quality: 0.9 }}>
           <ShareTemplateCard
             thumbnailUri={DUMMY_THUMBNAIL}
             title={seriesTitle}
             subtitle={seriesDescription}
+          />
+        </ViewShot>
+        <ViewShot ref={episodeShareCardRef} options={{ format: "jpg", quality: 0.9 }}>
+          <ShareTemplateCard
+            thumbnailUri={shareCardThumbnail}
+            title={shareCardTitle}
+            subtitle={shareCardSubtitle}
           />
         </ViewShot>
       </View>

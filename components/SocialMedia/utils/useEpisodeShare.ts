@@ -1,7 +1,9 @@
-import { useCallback } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { ActionSheetIOS, Alert, Platform } from 'react-native';
 import { File, Paths } from 'expo-file-system';
+import * as Clipboard from 'expo-clipboard';
 import * as ImagePicker from 'expo-image-picker';
+import ViewShot from 'react-native-view-shot';
 import type { Episode } from '@/services/episode/episode.service';
 import {
     buildEpisodeShareUrl,
@@ -13,6 +15,11 @@ import {
 const MAX_VIDEO_DURATION_SECONDS = 30;
 
 export const useEpisodeShare = (seriesId: number) => {
+    const episodeShareCardRef = useRef<ViewShot>(null);
+    const [shareCardThumbnail, setShareCardThumbnail] = useState<string | null>(null);
+    const [shareCardTitle, setShareCardTitle] = useState('');
+    const [shareCardSubtitle, setShareCardSubtitle] = useState('');
+
     const copyToTmp = async (sourceUri: string, ext: string): Promise<string> => {
         const cacheUri = Paths.cache.uri.replace(/\/+$/, '');
         const destUri = `${cacheUri}/share_${Date.now()}${ext}`;
@@ -37,9 +44,21 @@ export const useEpisodeShare = (seriesId: number) => {
             if (result.canceled) return;
 
             const asset = result.assets[0];
-            const ext = asset.uri.match(/\.\w+$/)?.[0] ?? '.jpg';
-            const tmpUri = await copyToTmp(asset.uri, ext);
-            await shareWithMedia(tmpUri, message);
+
+            // Set the picked image + episode info on the offscreen template card
+            setShareCardThumbnail(asset.uri);
+            setShareCardTitle(episode.title);
+            setShareCardSubtitle(episode.description);
+
+            // Wait for the template card to render with the new image
+            await new Promise<void>(resolve => requestAnimationFrame(() =>
+                requestAnimationFrame(() => resolve()),
+            ));
+
+            if (episodeShareCardRef.current?.capture) {
+                const imageUri = await episodeShareCardRef.current.capture();
+                await shareWithMedia(imageUri, message);
+            }
         } catch (err) {
             console.error('Share thumbnail error:', err);
             Alert.alert('Share Failed', 'Something went wrong while sharing. Please try again.');
@@ -51,26 +70,42 @@ export const useEpisodeShare = (seriesId: number) => {
             const url = buildEpisodeShareUrl(seriesId, episode.id);
             const message = buildShareMessage(episode.title, url);
 
-            const result = await ImagePicker.launchImageLibraryAsync({
-                mediaTypes: ['videos'],
-            });
+            // Copy the link first, then show an alert so the user knows before they share
+            await Clipboard.setStringAsync(url);
 
-            if (result.canceled) return;
-
-            const asset = result.assets[0];
-            const durationSeconds = (asset.duration ?? 0) / 1000;
-
-            if (durationSeconds > MAX_VIDEO_DURATION_SECONDS) {
+            await new Promise<boolean>(resolve => {
                 Alert.alert(
-                    'Video Too Long',
-                    `Please select a video that is ${MAX_VIDEO_DURATION_SECONDS} seconds or less.`,
+                    'Link Copied!',
+                    'Your episode link is in your clipboard. Paste it with your post!',
+                    [
+                        { text: 'Cancel', style: 'cancel', onPress: () => resolve(false) },
+                        { text: 'Continue to Share', onPress: () => resolve(true) },
+                    ],
                 );
-                return;
-            }
+            }).then(async (shouldContinue) => {
+                if (!shouldContinue) return;
 
-            const ext = asset.uri.match(/\.\w+$/)?.[0] ?? '.mov';
-            const tmpUri = await copyToTmp(asset.uri, ext);
-            await shareWithMedia(tmpUri, message);
+                const result = await ImagePicker.launchImageLibraryAsync({
+                    mediaTypes: ['videos'],
+                });
+
+                if (result.canceled) return;
+
+                const asset = result.assets[0];
+                const durationSeconds = (asset.duration ?? 0) / 1000;
+
+                if (durationSeconds > MAX_VIDEO_DURATION_SECONDS) {
+                    Alert.alert(
+                        'Video Too Long',
+                        `Please select a video that is ${MAX_VIDEO_DURATION_SECONDS} seconds or less.`,
+                    );
+                    return;
+                }
+
+                const ext = asset.uri.match(/\.\w+$/)?.[0] ?? '.mov';
+                const tmpUri = await copyToTmp(asset.uri, ext);
+                await shareWithMedia(tmpUri, message);
+            });
         } catch (err) {
             console.error('Share video clip error:', err);
             Alert.alert('Share Failed', 'Something went wrong while sharing. Please try again.');
@@ -105,5 +140,11 @@ export const useEpisodeShare = (seriesId: number) => {
         }
     }, [handleShareThumbnail, handleShareVideoClip, handleCopyLink]);
 
-    return { handleEpisodeShare };
+    return {
+        handleEpisodeShare,
+        episodeShareCardRef,
+        shareCardThumbnail,
+        shareCardTitle,
+        shareCardSubtitle,
+    };
 };

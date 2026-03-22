@@ -30,7 +30,13 @@ export const useSeriesHomeScreen = ({ seriesId, userId }: UseSeriesHomeScreenOpt
     const shareCardRef = useRef<ViewShot>(null);
 
     // Episode share hook
-    const { handleEpisodeShare: handleEpisodeShareFlow } = useEpisodeShare(seriesId);
+    const {
+        handleEpisodeShare: handleEpisodeShareFlow,
+        episodeShareCardRef,
+        shareCardThumbnail,
+        shareCardTitle,
+        shareCardSubtitle,
+    } = useEpisodeShare(seriesId);
 
     // --- Data Fetching ---
 
@@ -166,6 +172,12 @@ export const useSeriesHomeScreen = ({ seriesId, userId }: UseSeriesHomeScreenOpt
         videoModalVisible,
         currentVideoUri,
         shareCardRef,
+
+        // Episode share template state
+        episodeShareCardRef,
+        shareCardThumbnail,
+        shareCardTitle,
+        shareCardSubtitle,
 
         // Handlers
         handlePlaySpotlight,
