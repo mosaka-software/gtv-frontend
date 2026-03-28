@@ -1,30 +1,22 @@
 'use client';
 
-import { useEffect } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 import { AppShell } from '@/components/layout/AppShell';
 import { GlassCard } from '@/components/shared/GlassCard';
 import { Button } from '@/components/shared/Button';
+import { useCheckoutSuccess } from './useCheckoutSuccess';
+import { styles } from './CheckoutSuccess.styles';
 
 function CheckoutSuccessContent() {
-    const router = useRouter();
-    const searchParams = useSearchParams();
-    const sessionId = searchParams.get('session_id');
-
-    useEffect(() => {
-        if (!sessionId) {
-            router.push('/');
-        }
-    }, [sessionId, router]);
+    const { router } = useCheckoutSuccess();
 
     return (
         <AppShell>
-            <div className="min-h-[60vh] flex items-center justify-center px-4">
-                <GlassCard className="max-w-md w-full p-8 text-center">
-                    <div className="text-4xl mb-4">&#10003;</div>
-                    <h1 className="text-2xl font-bold mb-2">Purchase Complete</h1>
-                    <p className="text-guillotine-text-secondary mb-6">
+            <div className={styles.container}>
+                <GlassCard className={styles.card}>
+                    <div className={styles.checkmark}>&#10003;</div>
+                    <h1 className={styles.heading}>Purchase Complete</h1>
+                    <p className={styles.body}>
                         You now have access to the episode. Enjoy watching!
                     </p>
                     <Button onClick={() => router.back()}>

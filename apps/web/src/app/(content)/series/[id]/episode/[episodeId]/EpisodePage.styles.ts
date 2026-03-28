@@ -1,0 +1,17 @@
+export const styles = {
+  heroSection: 'relative h-[30vh] overflow-hidden',
+  gradientBase: 'absolute inset-0',
+  gradientOrb: 'absolute top-5 right-10 w-[400px] h-[400px] rounded-full opacity-15 blur-3xl',
+  gradientFade: 'absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent',
+  contentOverlay: 'max-w-[1000px] mx-auto px-5 md:px-10 -mt-16 relative z-10 pb-16',
+  backLink: 'text-guillotine-text-secondary hover:text-guillotine-text text-sm mb-4 inline-block transition-colors',
+  title: 'text-3xl md:text-4xl font-bold tracking-tight mb-3',
+  description: 'text-guillotine-text-secondary text-lg mb-8',
+  fundraiseWrapper: 'mb-8',
+  purchasePrompt: 'p-6 mb-8 rounded-xl bg-guillotine-bg-secondary/50',
+  purchaseText: 'text-guillotine-text-secondary mb-4',
+  signInPrompt: 'p-6 mb-8 rounded-xl bg-guillotine-bg-secondary/50',
+  signInText: 'text-guillotine-text-secondary mb-3',
+  signInLink: 'text-guillotine-accent hover:text-guillotine-accent-hover font-medium transition-colors',
+  downloadBanner: 'mt-12',
+} as const;
