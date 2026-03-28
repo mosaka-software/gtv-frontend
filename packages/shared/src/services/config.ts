@@ -1,6 +1,6 @@
 import { getSupabase } from '../lib/supabaseClient';
 
-const BASE_URL = 'https://guillotine-api-production.up.railway.app';
+const BASE_URL = 'https://gtv-backend-fastapi-production.up.railway.app';
 
 type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE';
 

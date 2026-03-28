@@ -31,7 +31,7 @@ export const useHomeScreen = () => {
                 try {
                     const seriesList = await seriesService.getAll();
                     const sorted = seriesList.sort(
-                        (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+                        (a, b) => new Date(b.created_ts).getTime() - new Date(a.created_ts).getTime()
                     );
                     setSeries(sorted);
                 } catch (error) {
@@ -51,7 +51,7 @@ export const useHomeScreen = () => {
               imageUri: SPOTLIGHT_THUMBNAIL,
               title: spotlightSeries.title,
               subtitle: `Series ID: ${spotlightSeries.id}`,
-              meta: `Created ${new Date(spotlightSeries.created_at).toLocaleDateString()}`,
+              meta: `Created ${new Date(spotlightSeries.created_ts).toLocaleDateString()}`,
               description: spotlightSeries.description,
           }
         : {

@@ -1,0 +1,15 @@
+export const styles = {
+    container: 'max-w-2xl mx-auto px-5 md:px-10 py-10',
+    header: 'mb-8',
+    title: 'text-2xl md:text-3xl font-bold tracking-tight',
+    subtitle: 'text-guillotine-text-secondary mt-1',
+    form: 'space-y-6',
+    fieldGroup: 'space-y-2',
+    label: 'block text-sm font-medium text-guillotine-text-primary',
+    input: 'w-full rounded-lg border border-guillotine-border bg-guillotine-surface px-4 py-3 text-guillotine-text-primary placeholder:text-guillotine-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-guillotine-accent focus:border-transparent transition-colors',
+    textarea: 'w-full rounded-lg border border-guillotine-border bg-guillotine-surface px-4 py-3 text-guillotine-text-primary placeholder:text-guillotine-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-guillotine-accent focus:border-transparent transition-colors min-h-[120px] resize-y',
+    slugPreview: 'text-sm text-guillotine-text-secondary mt-1',
+    errorText: 'text-sm text-red-400 mt-1',
+    submitButton: 'w-full rounded-lg bg-guillotine-accent px-6 py-3 text-white font-medium hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed',
+    submitButtonLoading: 'w-full rounded-lg bg-guillotine-accent px-6 py-3 text-white font-medium opacity-50 cursor-not-allowed',
+} as const;

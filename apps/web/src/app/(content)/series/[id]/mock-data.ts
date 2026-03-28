@@ -18,7 +18,10 @@ export const MOCK_SERIES: Record<string, Series> = {
         title: 'The Glass Hour',
         description:
             'A slow-burn thriller following a disgraced architect who discovers that the brutalist housing complex she designed is being used as a front for an underground network. Six episodes of tension, concrete, and moral compromise.',
-        created_at: '2025-11-01T00:00:00Z',
+        created_ts: '2025-11-01T00:00:00Z',
+        slug: 'the-glass-hour',
+        status: 'active',
+        fundraise_baseline: null,
         seasons: '["Season 1"]',
     },
     '8': {
@@ -27,7 +30,10 @@ export const MOCK_SERIES: Record<string, Series> = {
         title: 'Phantom Frequency',
         description:
             'An experimental docuseries about pirate radio stations across Latin America. Each episode tunes into a different city, a different signal, a different story hiding in the static.',
-        created_at: '2025-12-15T00:00:00Z',
+        created_ts: '2025-12-15T00:00:00Z',
+        slug: 'phantom-frequency',
+        status: 'active',
+        fundraise_baseline: null,
         seasons: '["Season 1"]',
     },
 };

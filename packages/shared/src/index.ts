@@ -4,7 +4,7 @@ export { initSupabase, getSupabase } from './lib/supabaseClient';
 // Services
 export { apiClient } from './services/config';
 export { seriesService, parseSeasons } from './services/series';
-export type { CreateSeriesPayload, UpdateSeriesPayload, Series } from './services/series';
+export type { CreateSeriesPayload, UpdateSeriesPayload, Series, SeriesDisplay } from './services/series';
 export { episodeService, ReleaseType, parseReleaseKwargs, formatScheduledDate } from './services/episode';
 export type { CreateEpisodePayload, UpdateEpisodePayload, Episode, ParsedReleaseKwargs, EpisodeStreamResponse } from './services/episode';
 export { videoService } from './services/video';

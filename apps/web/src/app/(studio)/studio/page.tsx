@@ -14,8 +14,18 @@ export default function StudioPage() {
     <AppShell>
       <div className={styles.container}>
         <div className={styles.header}>
-          <h1 className={styles.title}>Studio</h1>
-          <p className={styles.subtitle}>Manage your series</p>
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className={styles.title}>Studio</h1>
+              <p className={styles.subtitle}>Manage your series</p>
+            </div>
+            <Link
+              href="/create/episode"
+              className="rounded-lg bg-guillotine-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90 transition-opacity"
+            >
+              Upload Episode
+            </Link>
+          </div>
         </div>
 
         {loading ? (
@@ -26,6 +36,13 @@ export default function StudioPage() {
           </div>
         ) : (
           <div className={styles.grid}>
+            <Link href="/create/series">
+              <div className={styles.newSeriesCard}>
+                <span className={styles.newSeriesIcon}>+</span>
+                <span className={styles.newSeriesLabel}>New Series</span>
+              </div>
+            </Link>
+
             {mySeries.map((series) => (
               <Link key={series.id} href={`/series/${series.id}`}>
                 <SeriesCard series={series} variant="poster" />

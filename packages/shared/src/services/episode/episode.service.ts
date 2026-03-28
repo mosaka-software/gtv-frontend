@@ -13,8 +13,9 @@ export interface CreateEpisodePayload {
     description: string;
     bunny_id?: string;
     release_type: ReleaseType;
-    release_params: string;
+    release_params: Record<string, unknown>;
     price: number;
+    currency: string;
     hidden: boolean;
     season?: string;
 }
@@ -79,10 +80,13 @@ export interface UpdateEpisodePayload {
 
 export const episodeService = {
     create: (payload: CreateEpisodePayload) =>
-        apiClient.postFormUrlEncoded<Episode>('/episode', payload as unknown as Record<string, unknown>),
+        apiClient.post<Episode>('/episode', payload),
 
     update: (episodeId: number, payload: UpdateEpisodePayload) =>
         apiClient.put<Episode>(`/episode/${episodeId}`, payload),
+
+    delete: (episodeId: number) =>
+        apiClient.delete<void>(`/episode/${episodeId}`),
 
     getById: (id: number) =>
         apiClient.get<Episode>(`/episode/${id}`),
