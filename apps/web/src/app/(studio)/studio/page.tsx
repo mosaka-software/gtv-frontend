@@ -44,9 +44,7 @@ export default function StudioPage() {
             </Link>
 
             {mySeries.map((series) => (
-              <Link key={series.id} href={`/series/${series.id}`}>
-                <SeriesCard series={series} variant="poster" />
-              </Link>
+              <SeriesCard key={series.id} series={series} variant="poster" />
             ))}
 
             {mySeries.length === 0 && (
