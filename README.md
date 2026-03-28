@@ -1,228 +1,150 @@
-# Vert Vest
+# Guillotine
 
-A React Native content creation platform built with Expo.
+A platform for independent film & episodic content — mobile app + web app in a Turborepo monorepo.
 
-## Getting Started
+## Tech Stack
 
-### Prerequisites
-- Node.js (v18+)
-- npm or yarn
-- Expo Go app on your device (for testing)
-
-### Installation
-
-```bash
-# Install dependencies
-npm install
-
-# Start the development server
-npx expo start -c
-```
-
-### Running the App
-- **iOS Simulator**: Press `i` in the terminal
-- **Android Emulator**: Press `a` in the terminal
-- **Physical Device**: Scan the QR code with Expo Go
-
----
+| Layer | Technology |
+|-------|-----------|
+| Monorepo | Turborepo (npm workspaces) |
+| Mobile | React Native / Expo 54 (Expo Router) |
+| Web | Next.js 15 (App Router) |
+| Styling (web) | Tailwind CSS v4 |
+| State (web) | TanStack Query v5 + React Context |
+| Video (web) | hls.js + native `<video>` |
+| Auth | Supabase (email/password) |
+| Payments | Stripe Connect + Stripe Checkout |
+| Video hosting | Bunny CDN (TUS uploads) |
+| API | Guillotine API (Railway) |
 
 ## Project Structure
 
 ```
 vert-vest/
-├── app/                      # Expo Router (file-based routing)
-│   ├── (tabs)/               # Tab navigation screens
-│   ├── create/               # Create flow routes
-│   ├── _layout.tsx           # Root layout
-│   └── preview.tsx           # Component preview sandbox
-├── components/
-│   ├── shared/               # Reusable components (any feature)
-│   │   ├── FreeTextInput/
-│   │   ├── ContentTagsInput/
-│   │   └── AddTeamMember/
-│   ├── cms/                  # CMS-specific components
-│   │   └── TeamMemberCard/
-│   ├── create/               # Create flow components
-│   └── createSeries/         # Create Series components
-├── screens/                  # Screen components
-│   ├── HomeScreen/
-│   ├── CreateScreen/
-│   └── CreateSeriesScreen/
-├── context/                  # React Context providers
-│   └── SeriesForm/
-├── data/                     # Static data and constants
-│   └── CmsStrings.ts         # Centralized CMS strings
-├── styles/                   # Shared styles
-│   └── colors.ts             # NOTION color palette
-├── hooks/                    # Custom hooks
-└── docs/                     # Documentation
-    └── featureImplementationPlans/
+├── turbo.json
+├── package.json                    # workspace root
+├── packages/
+│   └── shared/                     # @guillotine/shared
+│       └── src/
+│           ├── lib/                # Supabase client (factory pattern)
+│           ├── services/           # API services (series, episode, video, profile, payment)
+│           ├── hooks/              # useAuth, useStripeStatus
+│           ├── utils/              # formatPrice, auth helpers
+│           ├── data/               # CmsStrings
+│           └── styles/             # NOTION palette, glass colors
+├── apps/
+│   ├── mobile/                     # Expo app
+│   │   ├── app/                    # Expo Router (file-based routing)
+│   │   ├── components/
+│   │   ├── screens/
+│   │   ├── services/               # Re-exports from @guillotine/shared + mobile-only (useVideoUpload)
+│   │   └── ...
+│   └── web/                        # Next.js app
+│       └── src/
+│           ├── app/                # App Router pages
+│           │   ├── series/[id]/    # Series landing (SSR + OG tags)
+│           │   ├── (auth)/         # Sign-in / sign-up
+│           │   ├── checkout/       # Post-purchase
+│           │   └── api/og/         # Dynamic OG image generation
+│           ├── components/         # layout, series, video, auth, payment, shared
+│           ├── providers/          # QueryProvider, AuthProvider
+│           ├── queries/            # TanStack Query hooks
+│           └── hooks/              # useVideoPlayer (hls.js), useMediaQuery
 ```
 
-### Architecture Patterns
+## Prerequisites
 
-**Folder-per-component:**
-```
-ComponentName/
-├── index.ts                  # Barrel export
-├── ComponentName.tsx         # Component
-├── ComponentName.styles.ts   # Styles
-├── ComponentName.types.ts    # TypeScript types
-└── hooks/                    # Component-specific hooks (optional)
-    └── useComponentName.ts
-```
+- Node.js v18+
+- npm
+- Expo Go app on your device (for mobile testing)
 
-**Screen pattern:**
-```
-ScreenName/
-├── index.ts
-├── ScreenName.tsx            # Presentational component
-├── ScreenName.styles.ts
-└── useScreenName.ts          # Screen logic (handlers, state)
-```
+## Setup
 
----
+### 1. Install dependencies
 
-## Development
+From the repo root:
 
-### Environment Variables
-
-Copy the example env file:
 ```bash
-cp .env.example .env.local
+npm install
 ```
 
-Available variables:
-| Variable | Description |
-|----------|-------------|
-| `EXPO_PUBLIC_SHOW_PREVIEW` | Show "Preview Components" button (`true`/`false`) |
+This installs dependencies for all workspaces (root, shared, mobile, web).
 
-### Component Preview Mode
+### 2. Environment variables
 
-A sandbox screen for testing components during development.
+**Mobile** — create `apps/mobile/.env`:
 
-**To enable:**
+```
+EXPO_PUBLIC_SUPABASE_URL=<your-supabase-url>
+EXPO_PUBLIC_SUPABASE_KEY=<your-supabase-anon-key>
+```
 
-Option A - Inline:
+**Web** — create `apps/web/.env`:
+
+```
+NEXT_PUBLIC_SUPABASE_URL=<your-supabase-url>
+NEXT_PUBLIC_SUPABASE_KEY=<your-supabase-anon-key>
+NEXT_PUBLIC_USE_MOCK=true
+```
+
+Set `NEXT_PUBLIC_USE_MOCK=true` to use mock data while the public API endpoints are being built. Set to `false` once they're ready.
+
+## Running Locally
+
+### Web app
+
 ```bash
-EXPO_PUBLIC_SHOW_PREVIEW=true npx expo start -c
+npm run dev:web
 ```
 
-Option B - Via `.env.local`:
+Opens at `http://localhost:3000`. Test share links at `/series/7` (mock data).
+
+### Mobile app
+
 ```bash
-# In .env.local
-EXPO_PUBLIC_SHOW_PREVIEW=true
+npm run dev:mobile
 ```
 
-**To access:**
-1. Go to the Create tab
-2. Tap "Preview Components" button (only visible when enabled)
+Then press `i` for iOS simulator, `a` for Android emulator, or scan the QR code with Expo Go.
 
-**To add components to preview:**
-Edit `app/preview.tsx` and render your components with mock data.
+### Build web for production
 
----
+```bash
+npm run build:web
+```
 
-## Styling
+## Key URLs (web)
 
-We use a Notion-inspired color palette defined in `styles/colors.ts`:
+| Route | Description |
+|-------|-------------|
+| `/` | Home — series discovery grid |
+| `/series/[id]` | Series landing page (SSR, OG tags) |
+| `/series/[id]/episode/[episodeId]` | Episode page (SSR, OG tags, video player) |
+| `/sign-in` | Authentication |
+| `/sign-up` | Account creation |
+| `/checkout/success` | Post-purchase confirmation |
+| `/api/og/series/[id]` | Dynamic OG image for series |
+| `/api/og/series/[id]/episode/[episodeId]` | Dynamic OG image for episode |
+
+## Shared Package (`@guillotine/shared`)
+
+Pure TypeScript code shared between mobile and web. No React Native dependencies.
+
+The shared Supabase client uses a factory pattern — each app initializes it at startup:
 
 ```typescript
-import { NOTION } from '@/styles';
-
-// Available colors:
-NOTION.background        // #FFFFFF
-NOTION.backgroundSecondary  // #F7F6F3
-NOTION.text              // #37352F
-NOTION.textSecondary     // #787774
-NOTION.border            // #E9E9E7
-NOTION.accent            // #2383E2
-NOTION.accentHover       // #1A6BC4
-NOTION.white             // #FFFFFF
+import { initSupabase } from '@guillotine/shared';
+initSupabase(url, key);
 ```
 
----
+Services, hooks, utils, and styles are then available via:
 
-## Shared Components
-
-Reusable components for CMS flows. Import strings from `@/data/CmsStrings`.
-
-### FreeTextInput
-Text input with label and character count.
 ```typescript
-import FreeTextInput, { InputType } from '@/components/shared/FreeTextInput';
-
-<FreeTextInput
-  title="Series Title"
-  placeholder="Enter title..."
-  value={value}
-  onChangeText={setValue}
-  maxLength={100}
-  inputType={InputType.TITLE}  // or InputType.DESCRIPTION
-  error={errorMessage}  // optional
-/>
+import { seriesService, episodeService, useAuth, formatPrice, NOTION } from '@guillotine/shared';
 ```
 
-### ContentTagsInput
-Tag input with pills and validation.
+For server components (Next.js), import from subpaths to avoid pulling in React hooks:
+
 ```typescript
-import ContentTagsInput, { TagValidationError } from '@/components/shared/ContentTagsInput';
-
-<ContentTagsInput
-  title="Tags"
-  subtitle="Help viewers discover your content"
-  placeholder="Type a tag and press Enter"
-  tags={tags}
-  onAddTag={(tag) => setTags([...tags, tag])}
-  onRemoveTag={(index) => setTags(tags.filter((_, i) => i !== index))}
-  onValidationError={(error) => Alert.alert('Error', error)}
-  maxTags={10}
-  maxTagLength={50}
-/>
+import type { Series } from '@guillotine/shared/services/series';
 ```
-
-### AddTeamMember
-Input for adding team members.
-```typescript
-import AddTeamMember from '@/components/shared/AddTeamMember';
-
-<AddTeamMember
-  title="Add Team Member"
-  subtitle="Use @mention for existing members"
-  placeholder="@username or Full Name"
-  onAdd={(name) => addMember(name)}
-/>
-```
-
-### TeamMemberCard
-Card for managing team member role/access.
-```typescript
-import TeamMemberCard from '@/components/cms/TeamMemberCard';
-
-<TeamMemberCard
-  name="John Smith"
-  role={selectedRole}
-  access={selectedAccess}
-  roleOptions={[{ label: 'Director', value: 'director' }]}
-  accessOptions={[{ label: 'Editor', value: 'editor' }]}
-  onRoleChange={setSelectedRole}
-  onAccessChange={setSelectedAccess}
-  onRemove={() => removeMember(id)}
-/>
-```
-
----
-
-## Documentation
-
-Feature implementation plans are in `docs/featureImplementationPlans/`:
-- `createSeriesCMS.md` - Create Series flow architecture
-- `sharedCmsComponents.md` - Shared CMS components spec
-
----
-
-## Learn More
-
-- [Expo Documentation](https://docs.expo.dev/)
-- [Expo Router](https://docs.expo.dev/router/introduction/)
-- [React Native](https://reactnative.dev/)

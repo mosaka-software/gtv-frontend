@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+@theme {
+    --color-guillotine-bg: #000000;
+    --color-guillotine-bg-secondary: #111111;
+    --color-guillotine-text: #F0ECE5;
+    --color-guillotine-text-secondary: #8A8578;
+    --color-guillotine-border: #1C1C1C;
+    --color-guillotine-accent: #9BA690;
+    --color-guillotine-accent-hover: #8A9580;
+    --color-guillotine-bg-elevated: #1A1A1A;
+
+    --color-glass-base: rgba(45, 45, 50, 0.85);
+    --color-glass-base-bright: rgba(55, 55, 60, 0.90);
+    --color-glass-border: rgba(60, 60, 65, 0.40);
+    --color-glass-border-top: rgba(100, 100, 108, 0.50);
+
+    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+    color-scheme: dark;
+}
+
+body {
+    background-color: var(--color-guillotine-bg);
+    color: var(--color-guillotine-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+}
+
+.scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+    display: none;
+}
