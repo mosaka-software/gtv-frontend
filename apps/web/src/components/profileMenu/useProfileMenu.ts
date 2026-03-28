@@ -1,12 +1,15 @@
 import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthContext } from '@/providers/AuthProvider';
+import { useSeriesByOwner } from '@/queries/useSeriesByOwner';
 
 export function useProfileMenu() {
   const { userId, signOut } = useAuthContext();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const { data: mySeries } = useSeriesByOwner(userId);
+  const hasSeries = (mySeries?.length ?? 0) > 0;
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -34,6 +37,7 @@ export function useProfileMenu() {
     userId,
     menuOpen,
     menuRef,
+    hasSeries,
     toggleMenu: () => setMenuOpen(!menuOpen),
     navigate,
     handleSignOut,

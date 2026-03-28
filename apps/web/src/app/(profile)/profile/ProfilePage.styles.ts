@@ -1,0 +1,17 @@
+export const styles = {
+  container: 'max-w-[900px] mx-auto px-5 md:px-10 py-10',
+  title: 'text-2xl md:text-3xl font-bold tracking-tight mb-8',
+  section: 'mb-10',
+  sectionTitle: 'text-lg font-semibold mb-4 text-guillotine-text',
+  card: 'rounded-xl bg-guillotine-bg-secondary border border-guillotine-border p-5',
+  row: 'flex items-center justify-between py-3 border-b border-guillotine-border last:border-b-0',
+  label: 'text-sm text-guillotine-text-secondary',
+  value: 'text-sm text-guillotine-text font-medium',
+  seriesGrid: 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4',
+  badge: 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium',
+  badgeGreen: 'bg-green-500/15 text-green-400',
+  badgeYellow: 'bg-yellow-500/15 text-yellow-400',
+  badgeGray: 'bg-gray-500/15 text-gray-400',
+  emptyText: 'text-guillotine-text-secondary text-sm',
+  link: 'text-guillotine-accent hover:text-guillotine-accent-hover text-sm font-medium transition-colors',
+} as const;

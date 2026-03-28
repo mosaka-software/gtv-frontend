@@ -5,7 +5,7 @@ import { useProfileMenu } from './useProfileMenu';
 import { styles } from './ProfileMenu.styles';
 
 export function ProfileMenu() {
-  const { userId, menuOpen, menuRef, toggleMenu, navigate, handleSignOut } = useProfileMenu();
+  const { userId, menuOpen, menuRef, hasSeries, toggleMenu, navigate, handleSignOut } = useProfileMenu();
 
   if (!userId) {
     return (
@@ -25,6 +25,11 @@ export function ProfileMenu() {
           <button className={styles.dropdownItem} onClick={() => navigate('/profile')}>
             Profile
           </button>
+          {hasSeries && (
+            <button className={styles.dropdownItem} onClick={() => navigate('/studio')}>
+              Studio
+            </button>
+          )}
           <button className={styles.dropdownItem} onClick={handleSignOut}>
             Sign out
           </button>

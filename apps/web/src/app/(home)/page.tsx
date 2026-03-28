@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { AuthOverlay } from "@/components/home/AuthOverlay";
 import { ContentShelf } from "@/components/home/ContentShelf";
 import { HomeHero } from "@/components/home/HomeHero";
@@ -11,7 +12,17 @@ import { useHomePage } from "./useHomePage";
 import { styles } from "./HomePage.styles";
 
 export default function HomePage() {
-  const { isAuthed, allSeries, featured, loading, thumbnails } = useHomePage();
+  return (
+    <Suspense>
+      <HomePageContent />
+    </Suspense>
+  );
+}
+
+function HomePageContent() {
+  const { isAuthed, allSeries, featured, loading, thumbnails, searchQuery, filteredSeries } = useHomePage();
+
+  const isSearching = !!searchQuery;
 
   return (
     <AppShell heroMode>
@@ -27,6 +38,23 @@ export default function HomePage() {
             </div>
           </div>
         </>
+      ) : isSearching ? (
+        <div className={styles.searchResults}>
+          <ContentShelf title={`Results for "${searchQuery}"`}>
+            {filteredSeries && filteredSeries.length > 0 ? (
+              filteredSeries.map((series) => (
+                <SeriesCard
+                  key={series.id}
+                  series={series}
+                  variant="poster"
+                  thumbnailUrl={thumbnails[String(series.id)]}
+                />
+              ))
+            ) : (
+              <p className={styles.emptyText}>No results found.</p>
+            )}
+          </ContentShelf>
+        </div>
       ) : (
         <>
           {!isAuthed && <AuthOverlay />}

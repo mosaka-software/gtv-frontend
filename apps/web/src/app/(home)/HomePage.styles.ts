@@ -5,4 +5,5 @@ export const styles = {
   blurredContent: 'blur-sm pointer-events-none select-none',
   downloadSection: 'max-w-2xl mx-auto px-4 pb-16',
   emptyText: 'text-guillotine-text-secondary text-center py-16',
+  searchResults: 'pt-20 md:pt-24 px-5 md:px-10',
 } as const;
