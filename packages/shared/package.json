@@ -1,0 +1,28 @@
+{
+  "name": "@guillotine/shared",
+  "version": "0.0.0",
+  "private": true,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./services": "./src/services/index.ts",
+    "./services/*": "./src/services/*/index.ts",
+    "./services/config": "./src/services/config.ts",
+    "./services/episode/episode.service": "./src/services/episode/episode.service.ts",
+    "./hooks/useAuth": "./src/hooks/useAuth.ts",
+    "./hooks/useStripeStatus": "./src/hooks/useStripeStatus.ts",
+    "./utils/formatPrice": "./src/utils/formatPrice.ts",
+    "./utils/auth": "./src/utils/auth.ts",
+    "./data/CmsStrings": "./src/data/CmsStrings.ts",
+    "./styles/colors": "./src/styles/colors.ts",
+    "./styles/glassColors": "./src/styles/glassColors.ts",
+    "./lib/supabaseClient": "./src/lib/supabaseClient.ts"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.81.1"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  }
+}
