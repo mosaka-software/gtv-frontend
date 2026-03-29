@@ -11,6 +11,8 @@ export interface CreateCheckoutSessionPayload {
     title: string;
     price: number;
     currency: string;
+    success_url?: string;
+    cancel_url?: string;
 }
 
 export interface CheckoutSessionResponse {

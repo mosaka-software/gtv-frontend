@@ -3,6 +3,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { AppShell } from '@/components/layout/AppShell';
 import { ReleaseType } from '@guillotine/shared';
+import { FilmIcon } from '@/icons';
 import { useCreateEpisodePage, type Step } from './useCreateEpisodePage';
 import type { UploadState } from '@/hooks/useVideoUpload';
 import type { DropdownOption } from '@/hooks/useSeriesOptions';
@@ -110,7 +111,7 @@ function DropZone({
             onDrop={handleDrop}
             onClick={() => inputRef.current?.click()}
         >
-            <div className={styles.dropzoneIcon}>🎬</div>
+            <div className={styles.dropzoneIcon}><FilmIcon size={40} /></div>
             <p className={styles.dropzoneText}>
                 Drag and drop a video file, or click to browse
             </p>

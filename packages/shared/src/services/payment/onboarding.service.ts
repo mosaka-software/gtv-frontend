@@ -12,12 +12,23 @@ export interface ConnectStatusResponse {
     stripe_account_id?: string;
 }
 
-export const onboardingService = {
-    createConnectedAccount: (userId: string) =>
-        apiClient.postWithParams<ConnectAccountResponse>('/stripe/connect', { user_id: userId }),
+export interface ConnectRedirectOptions {
+    return_url?: string;
+    refresh_url?: string;
+}
 
-    refreshOnboardingLink: (userId: string) =>
-        apiClient.postWithParams<ConnectAccountResponse>('/stripe/connect/refresh', { user_id: userId }),
+export const onboardingService = {
+    createConnectedAccount: (userId: string, options?: ConnectRedirectOptions) =>
+        apiClient.postWithParams<ConnectAccountResponse>('/stripe/connect', {
+            user_id: userId,
+            ...options,
+        }),
+
+    refreshOnboardingLink: (userId: string, options?: ConnectRedirectOptions) =>
+        apiClient.postWithParams<ConnectAccountResponse>('/stripe/connect/refresh', {
+            user_id: userId,
+            ...options,
+        }),
 
     getConnectStatus: (userId: string) =>
         apiClient.get<ConnectStatusResponse>(`/stripe/connect/status?user_id=${userId}`),

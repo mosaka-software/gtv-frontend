@@ -43,7 +43,12 @@ async function request<T>(
         throw new Error(`${response.status} ${response.statusText}: ${errorBody}`);
     }
 
-    return response.json();
+    const text = await response.text();
+    if (!text) {
+        console.warn(`[apiClient] Empty response body from ${method} ${endpoint} (status ${response.status})`);
+        return {} as T;
+    }
+    return JSON.parse(text);
 }
 
 function toQueryString(params: Record<string, unknown>): string {

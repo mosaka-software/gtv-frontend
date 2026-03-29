@@ -3,13 +3,13 @@ import type { Series } from '@guillotine/shared/services/series';
 import { SeriesPageClient } from './SeriesPageClient';
 import { MOCK_SERIES } from './mock-data';
 
-const API_BASE = 'https://guillotine-api-production.up.railway.app';
+const API_BASE = 'https://gtv-backend-fastapi-production.up.railway.app';
 const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === 'true';
 
 async function fetchSeries(id: string): Promise<Series | null> {
     if (USE_MOCK) return MOCK_SERIES[id] ?? null;
     try {
-        const res = await fetch(`${API_BASE}/series/${id}`, { next: { revalidate: 60 } });
+        const res = await fetch(`${API_BASE}/series/by-id/${id}`, { next: { revalidate: 60 } });
         if (!res.ok) return MOCK_SERIES[id] ?? null;
         return res.json();
     } catch {

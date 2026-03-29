@@ -1,0 +1,95 @@
+'use client';
+
+import { useState, useCallback } from 'react';
+import { onboardingService } from '@guillotine/shared';
+import { PaymentCardsIcon } from '@/icons';
+
+const styles = {
+  card: 'rounded-xl bg-guillotine-bg-secondary border border-guillotine-border p-6 flex items-center justify-between gap-6',
+  content: 'flex-1 space-y-3',
+  label: 'text-sm font-semibold text-guillotine-accent tracking-wide',
+  title: 'text-2xl md:text-3xl font-bold text-guillotine-text leading-tight',
+  progress: 'flex items-center gap-3 mt-3',
+  bar: 'h-2 w-32 rounded-full bg-guillotine-border overflow-hidden',
+  barFill: 'h-full rounded-full bg-guillotine-accent transition-all duration-500',
+  steps: 'text-sm text-guillotine-text-secondary font-medium',
+  icon: 'shrink-0 w-20 h-20 md:w-24 md:h-24',
+  button: 'mt-4 inline-flex items-center rounded-lg bg-guillotine-accent px-5 py-2.5 text-sm font-medium text-guillotine-bg hover:bg-guillotine-accent-hover transition-colors',
+} as const;
+
+interface StripeSetupCardProps {
+  connected: boolean;
+  onboardingComplete: boolean;
+  chargesEnabled: boolean;
+  userId: string | null;
+}
+
+export function StripeSetupCard({
+  connected,
+  onboardingComplete,
+  chargesEnabled,
+  userId,
+}: StripeSetupCardProps) {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const stepsCompleted =
+    (connected ? 1 : 0) + (onboardingComplete ? 1 : 0) + (chargesEnabled ? 1 : 0);
+  const totalSteps = 3;
+  const progressPercent = (stepsCompleted / totalSteps) * 100;
+
+  const handleContinue = useCallback(async () => {
+    if (!userId) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const origin = window.location.origin;
+      const redirectOptions = {
+        return_url: `${origin}/profile`,
+        refresh_url: `${origin}/profile`,
+      };
+      let result;
+      if (connected) {
+        result = await onboardingService.refreshOnboardingLink(userId, redirectOptions);
+      } else {
+        result = await onboardingService.createConnectedAccount(userId, redirectOptions);
+      }
+      window.location.href = result.onboarding_url;
+    } catch (err) {
+      console.error('Failed to start Stripe onboarding:', err);
+      setError('Stripe onboarding is temporarily unavailable. Please try again later.');
+      setLoading(false);
+    }
+  }, [userId, connected]);
+
+  return (
+    <div className={styles.card}>
+      <div className={styles.content}>
+        <p className={styles.label}>Unlock monetization</p>
+        <h3 className={styles.title}>Enable Stripe Payouts</h3>
+        <div className={styles.progress}>
+          <div className={styles.bar}>
+            <div
+              className={styles.barFill}
+              style={{ width: `${progressPercent}%` }}
+            />
+          </div>
+          <span className={styles.steps}>
+            {stepsCompleted}/{totalSteps}
+          </span>
+        </div>
+        {error && (
+          <p className="text-sm text-red-400">{error}</p>
+        )}
+        <button
+          className={styles.button}
+          onClick={handleContinue}
+          disabled={loading}
+        >
+          {loading ? 'Loading...' : connected ? 'Continue Setup' : 'Get Started'}
+        </button>
+      </div>
+      <PaymentCardsIcon className={styles.icon} />
+    </div>
+  );
+}

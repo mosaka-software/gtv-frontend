@@ -31,6 +31,7 @@ export function CheckoutButton({ episode, creatorId }: CheckoutButtonProps) {
 
         setIsLoading(true);
         try {
+            const origin = window.location.origin;
             const payload: CreateCheckoutSessionPayload = {
                 customer_id: userId,
                 creator_id: creatorId,
@@ -40,6 +41,8 @@ export function CheckoutButton({ episode, creatorId }: CheckoutButtonProps) {
                 title: episode.title,
                 price: episode.price!,
                 currency: episode.currency,
+                success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+                cancel_url: `${origin}/series/${episode.series_id}`,
             };
             const { checkout_url } = await paymentService.createCheckoutSession(payload);
             window.location.href = checkout_url;

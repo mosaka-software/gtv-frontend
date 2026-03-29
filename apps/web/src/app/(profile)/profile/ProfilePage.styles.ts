@@ -14,15 +14,4 @@ export const styles = {
   badgeGray: 'bg-gray-500/15 text-gray-400',
   emptyText: 'text-guillotine-text-secondary text-sm',
   link: 'text-guillotine-accent hover:text-guillotine-accent-hover text-sm font-medium transition-colors',
-  // Stripe setup progress card
-  setupCard: 'rounded-xl bg-guillotine-bg-secondary border border-guillotine-border p-6 flex items-center justify-between gap-6',
-  setupCardContent: 'flex-1 space-y-3',
-  setupCardLabel: 'text-sm font-semibold text-guillotine-accent tracking-wide',
-  setupCardTitle: 'text-2xl md:text-3xl font-bold text-guillotine-text leading-tight',
-  setupCardProgress: 'flex items-center gap-3 mt-3',
-  setupCardBar: 'h-2 w-32 rounded-full bg-guillotine-border overflow-hidden',
-  setupCardBarFill: 'h-full rounded-full bg-guillotine-accent transition-all duration-500',
-  setupCardSteps: 'text-sm text-guillotine-text-secondary font-medium',
-  setupCardIcon: 'shrink-0 w-20 h-20 md:w-24 md:h-24',
-  setupCardButton: 'mt-4 inline-flex items-center rounded-lg bg-guillotine-accent px-5 py-2.5 text-sm font-medium text-guillotine-bg hover:bg-guillotine-accent-hover transition-colors',
 } as const;

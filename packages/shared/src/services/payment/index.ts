@@ -5,4 +5,4 @@ export type {
     CheckoutSessionResponse,
 } from './payment.service';
 export { onboardingService } from './onboarding.service';
-export type { ConnectAccountResponse, ConnectStatusResponse } from './onboarding.service';
+export type { ConnectAccountResponse, ConnectStatusResponse, ConnectRedirectOptions } from './onboarding.service';

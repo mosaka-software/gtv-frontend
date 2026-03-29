@@ -4,7 +4,7 @@ import type { Episode } from '@guillotine/shared/services/episode';
 import { EpisodePageClient } from './EpisodePageClient';
 import { MOCK_SERIES, MOCK_EPISODES_BY_ID } from '../../mock-data';
 
-const API_BASE = 'https://guillotine-api-production.up.railway.app';
+const API_BASE = 'https://gtv-backend-fastapi-production.up.railway.app';
 const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === 'true';
 
 async function fetchEpisode(episodeId: string): Promise<Episode | null> {
@@ -21,7 +21,7 @@ async function fetchEpisode(episodeId: string): Promise<Episode | null> {
 async function fetchSeries(id: string): Promise<Series | null> {
     if (USE_MOCK) return MOCK_SERIES[id] ?? null;
     try {
-        const res = await fetch(`${API_BASE}/series/${id}`, { next: { revalidate: 60 } });
+        const res = await fetch(`${API_BASE}/series/by-id/${id}`, { next: { revalidate: 60 } });
         if (!res.ok) return MOCK_SERIES[id] ?? null;
         return res.json();
     } catch {

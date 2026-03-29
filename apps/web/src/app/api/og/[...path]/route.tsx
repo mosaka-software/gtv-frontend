@@ -1,7 +1,7 @@
 import { ImageResponse } from '@vercel/og';
 import type { NextRequest } from 'next/server';
 
-const API_BASE = 'https://guillotine-api-production.up.railway.app';
+const API_BASE = 'https://gtv-backend-fastapi-production.up.railway.app';
 
 export const runtime = 'edge';
 
@@ -16,7 +16,7 @@ export async function GET(
 
     try {
         if (path[0] === 'series' && path[1]) {
-            const seriesRes = await fetch(`${API_BASE}/series/${path[1]}`);
+            const seriesRes = await fetch(`${API_BASE}/series/by-id/${path[1]}`);
             if (seriesRes.ok) {
                 const series = await seriesRes.json();
                 title = series.title;
