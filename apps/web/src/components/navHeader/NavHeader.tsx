@@ -38,7 +38,10 @@ export function NavHeader() {
         )}
         {!isStudio && (
           <Link href="/studio" className={styles.createLink}>
-            Create
+            <span className="flex items-center gap-1.5">
+              <span className="text-base leading-none">+</span>
+              Create
+            </span>
           </Link>
         )}
         <button

@@ -1,15 +1,16 @@
 export const styles = {
   container: 'max-w-[1400px] mx-auto px-5 md:px-10 py-10',
-  title: 'text-3xl md:text-4xl font-bold tracking-tight text-center mb-10',
+  title: 'text-diamond font-[family-name:var(--font-display)] text-[18vw] md:text-[12vw] leading-none tracking-tight uppercase text-center mb-6 select-none',
 
   sectionLabel: 'text-xs uppercase tracking-widest text-guillotine-text-secondary mb-4',
 
   // Create New section
   createSection: 'mb-12',
   createGrid: 'grid grid-cols-2 gap-4 md:gap-6',
-  createCard: 'flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-guillotine-border h-[42vh] text-guillotine-text-secondary hover:border-guillotine-accent hover:text-guillotine-accent transition-colors cursor-pointer',
-  createIcon: 'text-4xl leading-none',
-  createLabel: 'text-sm font-medium tracking-wide',
+  createCard: 'hover-glow flex flex-col items-center justify-center gap-4 rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm h-48 md:h-56 text-guillotine-text-secondary cursor-pointer group',
+  createIconWrap: 'w-12 h-12 rounded-full border border-guillotine-border flex items-center justify-center transition-colors duration-250 group-hover:border-guillotine-accent',
+  createIcon: 'text-xl leading-none transition-colors duration-250 group-hover:text-guillotine-accent',
+  createLabel: 'text-sm font-medium tracking-wide transition-colors duration-250 group-hover:text-guillotine-text',
 
   // Manage section
   manageSection: 'mb-12',

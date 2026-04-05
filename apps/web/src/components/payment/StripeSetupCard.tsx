@@ -5,12 +5,12 @@ import { onboardingService } from '@guillotine/shared';
 import { PaymentCardsIcon } from '@/icons';
 
 const styles = {
-  card: 'rounded-xl bg-guillotine-bg-secondary border border-guillotine-border p-6 flex items-center justify-between gap-6',
+  card: 'rounded-xl bg-white/5 backdrop-blur-sm border border-white/10 p-6 flex items-center justify-between gap-6',
   content: 'flex-1 space-y-3',
   label: 'text-sm font-semibold text-guillotine-accent tracking-wide',
   title: 'text-2xl md:text-3xl font-bold text-guillotine-text leading-tight',
   progress: 'flex items-center gap-3 mt-3',
-  bar: 'h-2 w-32 rounded-full bg-guillotine-border overflow-hidden',
+  bar: 'h-2 w-32 rounded-full bg-white/10 overflow-hidden',
   barFill: 'h-full rounded-full bg-guillotine-accent transition-all duration-500',
   steps: 'text-sm text-guillotine-text-secondary font-medium',
   icon: 'shrink-0 w-20 h-20 md:w-24 md:h-24',

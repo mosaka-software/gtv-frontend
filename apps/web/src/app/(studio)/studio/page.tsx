@@ -12,6 +12,7 @@ export default function StudioPage() {
 
   return (
     <AppShell>
+      <div className="aperture-bg">
       <div className={styles.container}>
         <h1 className={styles.title}>Studio</h1>
 
@@ -21,13 +22,17 @@ export default function StudioPage() {
           <div className={styles.createGrid}>
             <Link href="/create/series">
               <div className={styles.createCard}>
-                <span className={styles.createIcon}>+</span>
+                <div className={styles.createIconWrap}>
+                  <span className={styles.createIcon}>+</span>
+                </div>
                 <span className={styles.createLabel}>New Series</span>
               </div>
             </Link>
             <Link href="/create/film">
               <div className={styles.createCard}>
-                <span className={styles.createIcon}>+</span>
+                <div className={styles.createIconWrap}>
+                  <span className={styles.createIcon}>+</span>
+                </div>
                 <span className={styles.createLabel}>New Film</span>
               </div>
             </Link>
@@ -53,6 +58,7 @@ export default function StudioPage() {
             </div>
           )}
         </div>
+      </div>
       </div>
     </AppShell>
   );
