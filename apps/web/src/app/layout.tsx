@@ -1,7 +1,14 @@
 import type { Metadata } from 'next';
+import { Anton } from 'next/font/google';
 import { QueryProvider } from '@/providers/QueryProvider';
 import { AuthProvider } from '@/providers/AuthProvider';
 import '@/styles/globals.css';
+
+const anton = Anton({
+    weight: '400',
+    subsets: ['latin'],
+    variable: '--font-anton',
+});
 
 export const metadata: Metadata = {
     title: 'Guillotine',
@@ -14,7 +21,7 @@ export default function RootLayout({
     children: React.ReactNode;
 }) {
     return (
-        <html lang="en" className="dark">
+        <html lang="en" className={`dark ${anton.variable}`}>
             <body>
                 <QueryProvider>
                     <AuthProvider>

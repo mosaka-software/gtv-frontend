@@ -1,6 +1,6 @@
 export const styles = {
   container: 'max-w-[1400px] mx-auto px-5 md:px-10 py-10',
-  title: 'text-3xl md:text-4xl font-bold tracking-tight text-center mb-10',
+  title: 'text-diamond font-[family-name:var(--font-display)] text-[18vw] md:text-[12vw] leading-none tracking-tight uppercase text-center mb-6 select-none',
 
   sectionLabel: 'text-xs uppercase tracking-widest text-guillotine-text-secondary mb-4',
 
