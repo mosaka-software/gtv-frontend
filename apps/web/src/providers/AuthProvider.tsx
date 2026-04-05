@@ -1,7 +1,18 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { initSupabase, getSupabase } from '@guillotine/shared';
+import { createClient } from '@supabase/supabase-js';
+import { initSupabase } from '@guillotine/shared';
+
+const supabase = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_KEY!
+);
+
+initSupabase(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_KEY!
+);
 
 interface AuthContextType {
     userId: string | null;
@@ -28,18 +39,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
-        const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-        const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_KEY;
-
-        if (!supabaseUrl || !supabaseKey) {
-            console.warn('Supabase env vars not set');
-            setIsLoading(false);
-            return;
-        }
-
-        initSupabase(supabaseUrl, supabaseKey);
-        const supabase = getSupabase();
-
         supabase.auth.getSession().then(({ data }) => {
             setUserId(data.session?.user?.id ?? null);
             setIsLoading(false);
@@ -55,19 +54,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }, []);
 
     const signIn = async (email: string, password: string) => {
-        const supabase = getSupabase();
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         return error ? { error: error.message } : {};
     };
 
     const signUp = async (email: string, password: string) => {
-        const supabase = getSupabase();
         const { error } = await supabase.auth.signUp({ email, password });
         return error ? { error: error.message } : {};
     };
 
     const signOut = async () => {
-        const supabase = getSupabase();
         await supabase.auth.signOut();
     };
 
