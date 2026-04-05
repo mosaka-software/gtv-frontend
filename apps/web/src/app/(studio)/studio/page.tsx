@@ -13,47 +13,46 @@ export default function StudioPage() {
   return (
     <AppShell>
       <div className={styles.container}>
-        <div className={styles.header}>
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className={styles.title}>Studio</h1>
-              <p className={styles.subtitle}>Manage your series</p>
-            </div>
-            <Link
-              href="/create/episode"
-              className="rounded-lg bg-guillotine-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90 transition-opacity"
-            >
-              Upload Episode
+        <h1 className={styles.title}>Studio</h1>
+
+        {/* Create New */}
+        <div className={styles.createSection}>
+          <p className={styles.sectionLabel}>Create New</p>
+          <div className={styles.createGrid}>
+            <Link href="/create/series">
+              <div className={styles.createCard}>
+                <span className={styles.createIcon}>+</span>
+                <span className={styles.createLabel}>New Series</span>
+              </div>
+            </Link>
+            <Link href="/create/film">
+              <div className={styles.createCard}>
+                <span className={styles.createIcon}>+</span>
+                <span className={styles.createLabel}>New Film</span>
+              </div>
             </Link>
           </div>
         </div>
 
-        {loading ? (
-          <div className={styles.grid}>
-            {[1, 2, 3].map((i) => (
-              <Skeleton key={i} className="aspect-[2/3] rounded-xl" />
-            ))}
-          </div>
-        ) : (
-          <div className={styles.grid}>
-            <Link href="/create/series">
-              <div className={styles.newSeriesCard}>
-                <span className={styles.newSeriesIcon}>+</span>
-                <span className={styles.newSeriesLabel}>New Series</span>
-              </div>
-            </Link>
-
-            {mySeries.map((series) => (
-              <SeriesCard key={series.id} series={series} variant="poster" />
-            ))}
-
-            {mySeries.length === 0 && (
-              <p className={styles.emptyText}>
-                You haven&apos;t created any series yet.
-              </p>
-            )}
-          </div>
-        )}
+        {/* Manage */}
+        <div className={styles.manageSection}>
+          <p className={styles.sectionLabel}>Manage</p>
+          {loading ? (
+            <div className={styles.skeletonRow}>
+              {[1, 2, 3, 4].map((i) => (
+                <Skeleton key={i} className="w-[160px] md:w-[200px] aspect-[2/3] rounded-xl shrink-0" />
+              ))}
+            </div>
+          ) : mySeries.length === 0 ? (
+            <p className={styles.emptyText}>No projects yet.</p>
+          ) : (
+            <div className={styles.manageGrid}>
+              {mySeries.map((series) => (
+                <SeriesCard key={series.id} series={series} variant="poster" />
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </AppShell>
   );
