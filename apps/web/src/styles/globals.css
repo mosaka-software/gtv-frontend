@@ -37,3 +37,102 @@ body {
 .scrollbar-none::-webkit-scrollbar {
     display: none;
 }
+
+/* Reusable aperture / vortex background */
+.aperture-bg {
+    position: relative;
+    isolation: isolate;
+    /* tighter ellipse keeps the mid-ring light concentrated,
+       so top/bottom edges fall naturally dark — no hard cutoff needed */
+    background: radial-gradient(ellipse 68% 52% at 50% 50%,
+        #000000 0%,
+        #040508 12%,
+        #0d0f1e 30%,
+        #07080f 52%,
+        #020305 76%,
+        #000000 100%
+    );
+    min-height: 100vh;
+}
+
+/* Slowly rotating conic gradient — soft spiral arms */
+.aperture-bg::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: conic-gradient(from 0deg at 50% 50%,
+        transparent 0deg,
+        rgba(200, 215, 255, 0.02) 10deg,
+        rgba(200, 215, 255, 0.06) 22deg,
+        rgba(200, 215, 255, 0.02) 34deg,
+        transparent 48deg,
+        transparent 68deg,
+        rgba(180, 200, 255, 0.015) 78deg,
+        rgba(180, 200, 255, 0.05) 90deg,
+        rgba(180, 200, 255, 0.015) 102deg,
+        transparent 116deg,
+        transparent 136deg,
+        rgba(200, 215, 255, 0.02) 146deg,
+        rgba(200, 215, 255, 0.055) 158deg,
+        rgba(200, 215, 255, 0.02) 170deg,
+        transparent 184deg,
+        transparent 204deg,
+        rgba(180, 200, 255, 0.015) 214deg,
+        rgba(180, 200, 255, 0.045) 226deg,
+        rgba(180, 200, 255, 0.015) 238deg,
+        transparent 252deg,
+        transparent 272deg,
+        rgba(200, 215, 255, 0.02) 282deg,
+        rgba(200, 215, 255, 0.06) 294deg,
+        rgba(200, 215, 255, 0.02) 306deg,
+        transparent 320deg,
+        transparent 360deg
+    );
+    animation: vortex-spin 30s linear infinite;
+    pointer-events: none;
+}
+
+/* Pulsing accretion ring */
+.aperture-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(ellipse 55% 50% at 50% 50%,
+        transparent 0%,
+        transparent 18%,
+        rgba(130, 148, 230, 0.13) 32%,
+        rgba(110, 128, 210, 0.06) 48%,
+        transparent 62%
+    );
+    animation: corona-pulse 6s ease-in-out infinite;
+    pointer-events: none;
+}
+
+@keyframes vortex-spin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}
+
+@keyframes corona-pulse {
+    0%, 100% { opacity: 0.5;  transform: scale(0.96); }
+    50%       { opacity: 1;    transform: scale(1.04); }
+}
+
+/* Reusable glow-on-hover border effect */
+.hover-glow {
+    transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.hover-glow:hover {
+    border-color: var(--color-guillotine-accent) !important;
+    box-shadow: 0 0 0 1px var(--color-guillotine-accent), 0 0 24px rgba(155, 166, 144, 0.2);
+}
+
+/* Glow-only variant — no border ring */
+.hover-glow-soft {
+    transition: box-shadow 0.25s ease;
+}
+.hover-glow-soft:hover {
+    box-shadow: 0 0 16px rgba(155, 166, 144, 0.4);
+}

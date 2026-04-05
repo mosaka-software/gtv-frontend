@@ -39,7 +39,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
-        supabase.auth.getSession().then(({ data }) => {
+        supabase.auth.getSession().then(({ data, error }) => {
+            if (error) supabase.auth.signOut();
             setUserId(data.session?.user?.id ?? null);
             setIsLoading(false);
         });

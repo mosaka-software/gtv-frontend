@@ -7,9 +7,10 @@ export const styles = {
   // Create New section
   createSection: 'mb-12',
   createGrid: 'grid grid-cols-2 gap-4 md:gap-6',
-  createCard: 'flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-guillotine-border h-[42vh] text-guillotine-text-secondary hover:border-guillotine-accent hover:text-guillotine-accent transition-colors cursor-pointer',
-  createIcon: 'text-4xl leading-none',
-  createLabel: 'text-sm font-medium tracking-wide',
+  createCard: 'hover-glow flex flex-col items-center justify-center gap-4 rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm h-48 md:h-56 text-guillotine-text-secondary cursor-pointer group',
+  createIconWrap: 'w-12 h-12 rounded-full border border-guillotine-border flex items-center justify-center transition-colors duration-250 group-hover:border-guillotine-accent',
+  createIcon: 'text-xl leading-none transition-colors duration-250 group-hover:text-guillotine-accent',
+  createLabel: 'text-sm font-medium tracking-wide transition-colors duration-250 group-hover:text-guillotine-text',
 
   // Manage section
   manageSection: 'mb-12',
