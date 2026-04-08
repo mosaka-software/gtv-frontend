@@ -10,6 +10,9 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
     "@guillotine/shared": "*",
     "@supabase/supabase-js": "^2.81.1",
     "@tanstack/react-query": "^5.62.0",
@@ -18,14 +21,15 @@
     "hls.js": "^1.5.18",
     "next": "^15.5.14",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "react-grid-layout": "^2.2.3"
   },
   "devDependencies": {
-    "dotenv-cli": "^8.0.0",
     "@tailwindcss/postcss": "^4.0.0",
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "dotenv-cli": "^8.0.0",
     "tailwindcss": "^4.0.0",
     "typescript": "^5.7.0"
   }

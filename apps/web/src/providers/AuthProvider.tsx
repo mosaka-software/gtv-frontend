@@ -1,18 +1,15 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { createClient } from '@supabase/supabase-js';
-import { initSupabase } from '@guillotine/shared';
+import { initSupabase, getSupabase } from '@guillotine/shared';
 
-const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_KEY!
-);
-
+// Initialize once — shared across AuthProvider and apiClient (no duplicate instances)
 initSupabase(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_KEY!
 );
+
+const supabase = getSupabase();
 
 interface AuthContextType {
     userId: string | null;

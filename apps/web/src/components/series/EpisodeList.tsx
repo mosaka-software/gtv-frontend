@@ -6,7 +6,7 @@ import { EpisodeCard } from './EpisodeCard';
 
 interface EpisodeListProps {
     episodes: Episode[];
-    seriesId: number;
+    seriesSlug: string;
 }
 
 const container = {
@@ -23,7 +23,7 @@ const item = {
     show: { opacity: 1, y: 0 },
 };
 
-export function EpisodeList({ episodes, seriesId }: EpisodeListProps) {
+export function EpisodeList({ episodes, seriesSlug }: EpisodeListProps) {
     if (episodes.length === 0) {
         return (
             <p className="text-guillotine-text-secondary text-center py-8">
@@ -41,7 +41,7 @@ export function EpisodeList({ episodes, seriesId }: EpisodeListProps) {
         >
             {episodes.map((episode) => (
                 <motion.div key={episode.id} variants={item}>
-                    <EpisodeCard episode={episode} seriesId={seriesId} />
+                    <EpisodeCard episode={episode} seriesSlug={seriesSlug} />
                 </motion.div>
             ))}
         </motion.div>

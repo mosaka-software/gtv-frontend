@@ -15,10 +15,10 @@ import { styles } from './EpisodePage.styles';
 interface EpisodePageClientProps {
     episode: Episode;
     series: Series | null;
-    seriesId: string;
+    seriesSlug: string;
 }
 
-export function EpisodePageClient({ episode, series, seriesId }: EpisodePageClientProps) {
+export function EpisodePageClient({ episode, series, seriesSlug }: EpisodePageClientProps) {
     const { userId, playbackUrl, gradient, canPlay } = useEpisodePage(episode, series);
 
     return (
@@ -46,7 +46,7 @@ export function EpisodePageClient({ episode, series, seriesId }: EpisodePageClie
                 transition={{ duration: 0.6, ease: 'easeOut' }}
             >
                 {series && (
-                    <Link href={`/series/${seriesId}`} className={styles.backLink}>
+                    <Link href={`/series/${seriesSlug}`} className={styles.backLink}>
                         &larr; {series.title}
                     </Link>
                 )}
@@ -71,6 +71,7 @@ export function EpisodePageClient({ episode, series, seriesId }: EpisodePageClie
                         <CheckoutButton
                             episode={episode}
                             creatorId={series.owner_id}
+                            seriesSlug={seriesSlug}
                         />
                     </div>
                 )}

@@ -59,7 +59,7 @@ export function useCreateSeriesPage() {
                 description: description.trim(),
                 slug,
             });
-            router.push(`/series/${series.id}`);
+            router.push(`/series/${series.slug}`);
         } catch (err) {
             console.error('Failed to create series:', err);
             setError(err instanceof Error ? err.message : 'Failed to create series');

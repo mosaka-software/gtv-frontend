@@ -13,7 +13,7 @@ export function useCreateEpisodePage() {
     const router = useRouter();
     const { userId, isLoading: authLoading } = useAuthContext();
     const { uploadState, startUpload, resetUpload } = useVideoUpload();
-    const { seriesOptions, getSeasonOptions, addSeason, isLoading: seriesLoading } = useSeriesOptions();
+    const { seriesOptions, getSeasonOptions, getSeriesSlug, addSeason, isLoading: seriesLoading } = useSeriesOptions();
 
     const [step, setStep] = useState<Step>('details');
 
@@ -116,7 +116,8 @@ export function useCreateEpisodePage() {
                 hidden,
                 season: season || undefined,
             });
-            router.push(`/series/${seriesId}`);
+            const slug = getSeriesSlug(seriesId);
+            router.push(slug ? `/series/${slug}` : '/studio');
         } catch (err) {
             console.error('Failed to create episode:', err);
             setError(err instanceof Error ? err.message : 'Failed to create episode');
@@ -136,6 +137,7 @@ export function useCreateEpisodePage() {
         hidden,
         season,
         router,
+        getSeriesSlug,
     ]);
 
     return {
