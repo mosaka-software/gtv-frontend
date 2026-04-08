@@ -1,7 +1,7 @@
 import { ImageResponse } from '@vercel/og';
 import type { NextRequest } from 'next/server';
 
-const API_BASE = 'https://gtv-backend-fastapi-production.up.railway.app';
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://gtv-backend-production.up.railway.app';
 
 export const runtime = 'edge';
 

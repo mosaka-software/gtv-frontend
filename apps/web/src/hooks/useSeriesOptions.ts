@@ -44,9 +44,17 @@ export function useSeriesOptions() {
         [seriesList, userId, queryClient],
     );
 
+    const getSeriesSlug = useCallback(
+        (seriesId: string): string | undefined => {
+            return (seriesList ?? []).find((s) => String(s.id) === seriesId)?.slug;
+        },
+        [seriesList],
+    );
+
     return {
         seriesOptions,
         getSeasonOptions,
+        getSeriesSlug,
         addSeason,
         isLoading,
         error: error ? 'Failed to load series' : null,

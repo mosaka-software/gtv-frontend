@@ -27,14 +27,15 @@ export interface UpdateSeriesPayload {
 
 export interface SeriesDisplay {
   series_id: number;
-  poster_url: string | null;
-  banner_url: string | null;
-  theme_color: string | null;
+  cover_url: string | null;
+  template: string | null;
+  page_config: Record<string, unknown> | null;
 }
 
 export const parseSeasons = (seasons: string): string[] => {
   try {
-    return JSON.parse(seasons);
+    const parsed = JSON.parse(seasons);
+    return Array.isArray(parsed) ? parsed : [];
   } catch {
     return [];
   }

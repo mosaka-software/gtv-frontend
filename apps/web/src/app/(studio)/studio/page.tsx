@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { AppShell } from '@/components/layout/AppShell';
+
 import { SeriesCard } from '@/components/home/SeriesCard';
 import { Skeleton } from '@/components/shared/Skeleton';
 import { useStudioPage } from './useStudioPage';
@@ -42,21 +43,34 @@ export default function StudioPage() {
         {/* Manage */}
         <div className={styles.manageSection}>
           <p className={styles.sectionLabel}>Manage</p>
-          {loading ? (
-            <div className={styles.skeletonRow}>
-              {[1, 2, 3, 4].map((i) => (
-                <Skeleton key={i} className="w-[160px] md:w-[200px] aspect-[2/3] rounded-xl shrink-0" />
-              ))}
-            </div>
-          ) : mySeries.length === 0 ? (
-            <p className={styles.emptyText}>No projects yet.</p>
-          ) : (
-            <div className={styles.manageGrid}>
-              {mySeries.map((series) => (
-                <SeriesCard key={series.id} series={series} variant="poster" />
-              ))}
-            </div>
-          )}
+          <div className={styles.manageCard}>
+            {loading ? (
+              <div className={styles.skeletonRow}>
+                {[1, 2, 3, 4].map((i) => (
+                  <Skeleton key={i} className="w-[160px] md:w-[200px] aspect-[2/3] rounded-xl shrink-0" />
+                ))}
+              </div>
+            ) : mySeries.length === 0 ? (
+              <p className={styles.emptyText}>No projects yet.</p>
+            ) : (
+              <div className={styles.manageGrid}>
+                {mySeries.map((series) => (
+                  <div key={series.id} className="relative group/card shrink-0">
+                    <SeriesCard series={series} variant="poster" />
+                    <Link
+                      href={`/studio/${series.id}`}
+                      className="absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-black/60 backdrop-blur-sm border border-white/20 flex items-center justify-center text-white opacity-0 group-hover/card:opacity-100 transition-opacity duration-200 hover:bg-black/80"
+                      title="Manage series"
+                    >
+                      <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M9.5 1.5l2 2L4 11H2v-2L9.5 1.5z" />
+                      </svg>
+                    </Link>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
       </div>

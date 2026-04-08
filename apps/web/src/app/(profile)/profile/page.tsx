@@ -1,11 +1,11 @@
 'use client';
 
-import { AppShell } from '@/components/layout/AppShell';
 import { SeriesCard } from '@/components/home/SeriesCard';
-import { Skeleton } from '@/components/shared/Skeleton';
+import { AppShell } from '@/components/layout/AppShell';
 import { StripeSetupCard } from '@/components/payment/StripeSetupCard';
-import { useProfilePage } from './useProfilePage';
+import { Skeleton } from '@/components/shared/Skeleton';
 import { styles } from './ProfilePage.styles';
+import { useProfilePage } from './useProfilePage';
 
 export default function ProfilePage() {
   const { userId, profile, mySeries, stripeStatus, loading } = useProfilePage();
@@ -33,7 +33,7 @@ export default function ProfilePage() {
 
           {/* My Content */}
           <div className={styles.section}>
-            <h2 className={styles.sectionTitle}>My Content</h2>
+            <h2 className={styles.sectionTitle}>My Work</h2>
             {mySeries.length > 0 ? (
               <div className={styles.seriesGrid}>
                 {mySeries.map((series) => (

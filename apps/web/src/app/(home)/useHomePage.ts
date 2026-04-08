@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { useAuthContext } from "@/providers/AuthProvider";
 import { useAllSeries } from "@/queries/useSeries";
-import { MOCK_SERIES, MOCK_THUMBNAILS } from "../(content)/series/[id]/mock-data";
+import { MOCK_SERIES, MOCK_THUMBNAILS } from "../(content)/series/[slug]/mock-data";
 
 const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === "true";
 

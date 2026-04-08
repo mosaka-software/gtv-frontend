@@ -54,12 +54,12 @@ export function HomeHero({ series, thumbnailUrl }: HomeHeroProps) {
                     {series.description}
                 </p>
                 <div className="flex gap-3">
-                    <Link href={`/series/${series.id}`}>
+                    <Link href={`/series/${series.slug}`}>
                         <Button variant="primary" className="text-sm md:text-base">
                             Watch Now
                         </Button>
                     </Link>
-                    <Link href={`/series/${series.id}`}>
+                    <Link href={`/series/${series.slug}`}>
                         <Button variant="secondary" className="text-sm md:text-base">
                             More Info
                         </Button>

@@ -2,7 +2,7 @@ export const styles = {
   container: 'max-w-[1400px] mx-auto px-5 md:px-10 py-10',
   title: 'text-diamond font-[family-name:var(--font-display)] text-[18vw] md:text-[12vw] leading-none tracking-tight uppercase text-center mb-6 select-none',
 
-  sectionLabel: 'text-xs uppercase tracking-widest text-guillotine-text-secondary mb-4',
+  sectionLabel: 'text-sm uppercase tracking-[0.2em] text-guillotine-text font-semibold mb-4',
 
   // Create New section
   createSection: 'mb-12',
@@ -14,8 +14,9 @@ export const styles = {
 
   // Manage section
   manageSection: 'mb-12',
+  manageCard: 'rounded-xl border border-white/10 bg-white/5 backdrop-blur-sm p-5',
   manageGrid: 'flex flex-row gap-4 md:gap-6 overflow-x-auto pb-2',
-  emptyText: 'text-guillotine-text-secondary text-sm py-6',
+  emptyText: 'text-guillotine-text-secondary text-sm py-4',
 
   skeletonRow: 'flex flex-row gap-4 md:gap-6 pb-2',
 } as const;

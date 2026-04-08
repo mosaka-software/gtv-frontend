@@ -1,6 +1,9 @@
 import { getSupabase } from '../lib/supabaseClient';
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'https://gtv-backend-production.up.railway.app';
+const BASE_URL =
+    process.env.NEXT_PUBLIC_API_URL ??
+    process.env.EXPO_PUBLIC_API_URL ??
+    'https://gtv-backend-production.up.railway.app';
 
 type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE';
 

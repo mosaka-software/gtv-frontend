@@ -11,11 +11,10 @@ import { styles } from './SeriesPage.styles';
 
 interface SeriesPageClientProps {
     series: Series;
-    seriesId: string;
 }
 
-export function SeriesPageClient({ series, seriesId }: SeriesPageClientProps) {
-    const { displayEpisodes, showSkeleton, thumbnailUrl } = useSeriesPage(seriesId);
+export function SeriesPageClient({ series }: SeriesPageClientProps) {
+    const { displayEpisodes, showSkeleton, thumbnailUrl } = useSeriesPage(series.id);
 
     return (
         <AppShell heroMode>
@@ -33,7 +32,7 @@ export function SeriesPageClient({ series, seriesId }: SeriesPageClientProps) {
                 ) : (
                     <EpisodeList
                         episodes={displayEpisodes}
-                        seriesId={Number(seriesId)}
+                        seriesSlug={series.slug}
                     />
                 )}
 

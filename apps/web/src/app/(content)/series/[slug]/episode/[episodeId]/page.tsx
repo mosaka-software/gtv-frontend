@@ -2,42 +2,38 @@ import type { Metadata } from 'next';
 import type { Series } from '@guillotine/shared/services/series';
 import type { Episode } from '@guillotine/shared/services/episode';
 import { EpisodePageClient } from './EpisodePageClient';
-import { MOCK_SERIES, MOCK_EPISODES_BY_ID } from '../../mock-data';
 
-const API_BASE = 'https://gtv-backend-fastapi-production.up.railway.app';
-const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === 'true';
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://gtv-backend-production.up.railway.app';
 
 async function fetchEpisode(episodeId: string): Promise<Episode | null> {
-    if (USE_MOCK) return MOCK_EPISODES_BY_ID[episodeId] ?? null;
     try {
         const res = await fetch(`${API_BASE}/episode/${episodeId}`, { next: { revalidate: 60 } });
-        if (!res.ok) return MOCK_EPISODES_BY_ID[episodeId] ?? null;
+        if (!res.ok) return null;
         return res.json();
     } catch {
-        return MOCK_EPISODES_BY_ID[episodeId] ?? null;
+        return null;
     }
 }
 
-async function fetchSeries(id: string): Promise<Series | null> {
-    if (USE_MOCK) return MOCK_SERIES[id] ?? null;
+async function fetchSeriesBySlug(slug: string): Promise<Series | null> {
     try {
-        const res = await fetch(`${API_BASE}/series/by-id/${id}`, { next: { revalidate: 60 } });
-        if (!res.ok) return MOCK_SERIES[id] ?? null;
+        const res = await fetch(`${API_BASE}/series/by-slug/${slug}`, { next: { revalidate: 60 } });
+        if (!res.ok) return null;
         return res.json();
     } catch {
-        return MOCK_SERIES[id] ?? null;
+        return null;
     }
 }
 
 export async function generateMetadata({
     params,
 }: {
-    params: Promise<{ id: string; episodeId: string }>;
+    params: Promise<{ slug: string; episodeId: string }>;
 }): Promise<Metadata> {
-    const { id, episodeId } = await params;
+    const { slug, episodeId } = await params;
     const [episode, series] = await Promise.all([
         fetchEpisode(episodeId),
-        fetchSeries(id),
+        fetchSeriesBySlug(slug),
     ]);
 
     if (!episode) {
@@ -54,14 +50,14 @@ export async function generateMetadata({
         openGraph: {
             title,
             description: episode.description,
-            images: [{ url: `/api/og/series/${id}/episode/${episodeId}` }],
+            images: [{ url: series ? `/api/og/series/${series.id}/episode/${episodeId}` : `/api/og/episode/${episodeId}` }],
             type: 'video.episode',
         },
         twitter: {
             card: 'summary_large_image',
             title,
             description: episode.description,
-            images: [`/api/og/series/${id}/episode/${episodeId}`],
+            images: [series ? `/api/og/series/${series.id}/episode/${episodeId}` : `/api/og/episode/${episodeId}`],
         },
     };
 }
@@ -69,12 +65,12 @@ export async function generateMetadata({
 export default async function EpisodePage({
     params,
 }: {
-    params: Promise<{ id: string; episodeId: string }>;
+    params: Promise<{ slug: string; episodeId: string }>;
 }) {
-    const { id, episodeId } = await params;
+    const { slug, episodeId } = await params;
     const [episode, series] = await Promise.all([
         fetchEpisode(episodeId),
-        fetchSeries(id),
+        fetchSeriesBySlug(slug),
     ]);
 
     if (!episode) {
@@ -89,7 +85,7 @@ export default async function EpisodePage({
         <EpisodePageClient
             episode={episode}
             series={series}
-            seriesId={id}
+            seriesSlug={slug}
         />
     );
 }

@@ -15,9 +15,10 @@ interface CheckoutButtonProps {
         currency: string;
     };
     creatorId: string;
+    seriesSlug: string;
 }
 
-export function CheckoutButton({ episode, creatorId }: CheckoutButtonProps) {
+export function CheckoutButton({ episode, creatorId, seriesSlug }: CheckoutButtonProps) {
     const { userId } = useAuthContext();
     const [isLoading, setIsLoading] = useState(false);
 
@@ -42,7 +43,7 @@ export function CheckoutButton({ episode, creatorId }: CheckoutButtonProps) {
                 price: episode.price!,
                 currency: episode.currency,
                 success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-                cancel_url: `${origin}/series/${episode.series_id}`,
+                cancel_url: `${origin}/series/${seriesSlug}`,
             };
             const { checkout_url } = await paymentService.createCheckoutSession(payload);
             window.location.href = checkout_url;
