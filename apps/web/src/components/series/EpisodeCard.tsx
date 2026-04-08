@@ -7,10 +7,10 @@ import { ReleaseType, formatPrice, parseReleaseKwargs, formatScheduledDate } fro
 
 interface EpisodeCardProps {
     episode: Episode;
-    seriesId: number;
+    seriesSlug: string;
 }
 
-export function EpisodeCard({ episode, seriesId }: EpisodeCardProps) {
+export function EpisodeCard({ episode, seriesSlug }: EpisodeCardProps) {
     const releaseKwargs = parseReleaseKwargs(episode.release_kwargs);
 
     const renderReleaseBadge = () => {
@@ -36,7 +36,7 @@ export function EpisodeCard({ episode, seriesId }: EpisodeCardProps) {
     };
 
     return (
-        <Link href={`/series/${seriesId}/episode/${episode.id}`}>
+        <Link href={`/series/${seriesSlug}/episode/${episode.id}`}>
             <motion.div
                 className="p-5 rounded-xl bg-guillotine-bg-secondary/50 hover:bg-guillotine-bg-secondary transition-colors duration-200 cursor-pointer"
                 whileHover={{ scale: 1.01, y: -2 }}

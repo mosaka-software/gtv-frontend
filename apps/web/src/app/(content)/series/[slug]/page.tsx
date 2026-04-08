@@ -1,29 +1,26 @@
 import type { Metadata } from 'next';
 import type { Series } from '@guillotine/shared/services/series';
 import { SeriesPageClient } from './SeriesPageClient';
-import { MOCK_SERIES } from './mock-data';
 
-const API_BASE = 'https://gtv-backend-fastapi-production.up.railway.app';
-const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === 'true';
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://gtv-backend-production.up.railway.app';
 
-async function fetchSeries(id: string): Promise<Series | null> {
-    if (USE_MOCK) return MOCK_SERIES[id] ?? null;
+async function fetchSeriesBySlug(slug: string): Promise<Series | null> {
     try {
-        const res = await fetch(`${API_BASE}/series/by-id/${id}`, { next: { revalidate: 60 } });
-        if (!res.ok) return MOCK_SERIES[id] ?? null;
+        const res = await fetch(`${API_BASE}/series/by-slug/${slug}`, { next: { revalidate: 60 } });
+        if (!res.ok) return null;
         return res.json();
     } catch {
-        return MOCK_SERIES[id] ?? null;
+        return null;
     }
 }
 
 export async function generateMetadata({
     params,
 }: {
-    params: Promise<{ id: string }>;
+    params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-    const { id } = await params;
-    const series = await fetchSeries(id);
+    const { slug } = await params;
+    const series = await fetchSeriesBySlug(slug);
 
     if (!series) {
         return { title: 'Series Not Found | Guillotine' };
@@ -35,14 +32,14 @@ export async function generateMetadata({
         openGraph: {
             title: series.title,
             description: series.description,
-            images: [{ url: `/api/og/series/${id}` }],
+            images: [{ url: `/api/og/series/${series.id}` }],
             type: 'website',
         },
         twitter: {
             card: 'summary_large_image',
             title: series.title,
             description: series.description,
-            images: [`/api/og/series/${id}`],
+            images: [`/api/og/series/${series.id}`],
         },
     };
 }
@@ -50,10 +47,10 @@ export async function generateMetadata({
 export default async function SeriesPage({
     params,
 }: {
-    params: Promise<{ id: string }>;
+    params: Promise<{ slug: string }>;
 }) {
-    const { id } = await params;
-    const series = await fetchSeries(id);
+    const { slug } = await params;
+    const series = await fetchSeriesBySlug(slug);
 
     if (!series) {
         return (
@@ -63,5 +60,5 @@ export default async function SeriesPage({
         );
     }
 
-    return <SeriesPageClient series={series} seriesId={id} />;
+    return <SeriesPageClient series={series} />;
 }

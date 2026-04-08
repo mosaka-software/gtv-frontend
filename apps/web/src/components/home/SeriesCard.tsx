@@ -20,7 +20,7 @@ export function SeriesCard({ series, variant = 'poster', thumbnailUrl }: SeriesC
         : 'w-[280px] md:w-[400px] aspect-video';
 
     return (
-        <Link href={`/series/${series.id}`} className={`snap-start shrink-0 ${sizeClasses}`}>
+        <Link href={`/series/${series.slug}`} className={`block snap-start shrink-0 ${sizeClasses}`}>
             <motion.div
                 className="relative w-full h-full rounded-xl overflow-hidden cursor-pointer group"
                 whileHover={{ scale: 1.05 }}
