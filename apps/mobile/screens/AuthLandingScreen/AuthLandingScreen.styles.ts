@@ -22,10 +22,20 @@ export const makeStyles = () =>
             paddingTop: 0,
             paddingBottom: '45%',
         },
-        letterRow: {
-            flexDirection: 'row',
-            justifyContent: 'center',
-            alignItems: 'center',
+        // Base title style (no font family — applied before font loads)
+        title: {
+            fontSize: 88,
+            color: '#D8E4EC',
+            textShadowColor: 'rgba(220, 236, 248, 0.65)',
+            textShadowOffset: { width: 0, height: 0 },
+            textShadowRadius: 36,
+            textAlign: 'center',
+            fontWeight: '900',
+        },
+        // Applied once Anton font is loaded
+        titleFont: {
+            fontFamily: 'Anton_400Regular',
+            fontWeight: undefined,
         },
         bottomSection: {
             paddingHorizontal: 32,

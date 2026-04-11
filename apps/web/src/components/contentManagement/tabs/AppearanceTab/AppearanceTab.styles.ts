@@ -46,12 +46,15 @@ export const styles = {
   // Widget toggles
   toggleList: 'flex flex-col gap-1',
   toggleRow: 'flex items-center gap-3 py-2.5 cursor-pointer',
+  toggleRowLocked: 'flex items-center gap-3 py-2.5 cursor-not-allowed opacity-40',
   toggleInfo: 'flex-1 min-w-0',
-  toggleLabel: 'block text-sm font-medium text-guillotine-text',
+  toggleLabelRow: 'flex items-center gap-2',
+  toggleLabel: 'text-sm font-medium text-guillotine-text',
   toggleDesc: 'block text-xs text-guillotine-text-secondary mt-0.5 truncate',
   toggleInput: 'hidden',
   toggleSwitch: 'appearance-toggle relative shrink-0 w-9 h-5 rounded-full bg-white/15 transition-colors duration-200',
   toggleSwitchOn: 'appearance-toggle-on bg-guillotine-accent/70',
+  comingSoonBadge: 'text-[9px] font-semibold uppercase tracking-wider text-guillotine-text-secondary border border-white/15 rounded px-1.5 py-0.5 leading-none',
 
   // Sticky save bar — visibility controlled via inline styles to avoid Tailwind class conflicts
   saveBar: [

@@ -3,7 +3,7 @@
 import 'react-grid-layout/css/styles.css';
 import { GridLayout, useContainerWidth } from 'react-grid-layout';
 import { useAppearanceTab } from './useAppearanceTab';
-import { WIDGET_REGISTRY, TOGGLEABLE_WIDGETS } from '../../types';
+import { WIDGET_REGISTRY, TOGGLEABLE_WIDGETS, COMING_SOON_WIDGETS } from '../../types';
 import type { WidgetType } from '../../types';
 import { styles } from './AppearanceTab.styles';
 
@@ -125,10 +125,19 @@ export function AppearanceTab() {
               {TOGGLEABLE_WIDGETS.map((type: WidgetType) => {
                 const meta = WIDGET_REGISTRY[type];
                 const isEnabled = enabledTypes.has(type);
+                const isLocked = COMING_SOON_WIDGETS.has(type);
                 return (
-                  <label key={type} className={styles.toggleRow}>
+                  <label
+                    key={type}
+                    className={isLocked ? styles.toggleRowLocked : styles.toggleRow}
+                  >
                     <div className={styles.toggleInfo}>
-                      <span className={styles.toggleLabel}>{meta.label}</span>
+                      <div className={styles.toggleLabelRow}>
+                        <span className={styles.toggleLabel}>{meta.label}</span>
+                        {isLocked && (
+                          <span className={styles.comingSoonBadge}>Coming Soon</span>
+                        )}
+                      </div>
                       <span className={styles.toggleDesc}>{meta.description}</span>
                     </div>
                     <input
@@ -136,6 +145,7 @@ export function AppearanceTab() {
                       checked={isEnabled}
                       onChange={(e) => handleToggleWidget(type, e.target.checked)}
                       className={styles.toggleInput}
+                      disabled={isLocked}
                     />
                     <span className={`${styles.toggleSwitch} ${isEnabled ? styles.toggleSwitchOn : ''}`} />
                   </label>
