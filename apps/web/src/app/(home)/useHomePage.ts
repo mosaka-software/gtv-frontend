@@ -1,5 +1,7 @@
 import { useMemo } from "react";
 import { useSearchParams } from "next/navigation";
+import { useQueries } from "@tanstack/react-query";
+import { seriesService } from "@guillotine/shared";
 import { useAuthContext } from "@/providers/AuthProvider";
 import { useAllSeries } from "@/queries/useSeries";
 import { MOCK_SERIES, MOCK_THUMBNAILS } from "../(content)/series/[slug]/mock-data";
@@ -19,6 +21,27 @@ export function useHomePage() {
   const allSeries =
     !isAuthed || USE_MOCK ? Object.values(MOCK_SERIES) : apiSeries;
 
+  // Fetch display record for each series in parallel to get cover_url thumbnails
+  const displayQueries = useQueries({
+    queries: (isAuthed && !USE_MOCK && allSeries ? allSeries : []).map((s) => ({
+      queryKey: ["series-display", s.id],
+      queryFn: () => seriesService.getDisplay(s.id).catch(() => null),
+      staleTime: 60_000,
+    })),
+  });
+
+  const thumbnails = useMemo<Record<string, string>>(() => {
+    if (!isAuthed || USE_MOCK) return MOCK_THUMBNAILS;
+    const map: Record<string, string> = {};
+    displayQueries.forEach((q, i) => {
+      const series = allSeries?.[i];
+      if (series && q.data?.cover_url) {
+        map[String(series.id)] = q.data.cover_url;
+      }
+    });
+    return map;
+  }, [displayQueries, allSeries, isAuthed]);
+
   const filteredSeries = useMemo(() => {
     if (!searchQuery || !allSeries) return null;
     const q = searchQuery.toLowerCase();
@@ -37,7 +60,7 @@ export function useHomePage() {
     allSeries,
     featured,
     loading,
-    thumbnails: MOCK_THUMBNAILS,
+    thumbnails,
     searchQuery,
     filteredSeries,
   };
