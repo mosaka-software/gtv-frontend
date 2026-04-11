@@ -28,6 +28,8 @@ export const TOGGLEABLE_WIDGETS: WidgetType[] = [
   'contribute', 'episodes', 'events', 'merch', 'similar',
 ];
 
+export const COMING_SOON_WIDGETS = new Set<WidgetType>(['events', 'merch', 'similar']);
+
 // --- Page config (persisted to backend series_display.page_config) ---
 
 /** A widget placed on the layout grid */

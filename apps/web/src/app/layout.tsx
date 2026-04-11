@@ -22,7 +22,7 @@ export default function RootLayout({
 }) {
     return (
         <html lang="en" className={`dark ${anton.variable}`}>
-            <body>
+            <body suppressHydrationWarning>
                 <QueryProvider>
                     <AuthProvider>
                         <div className="min-h-screen flex flex-col">

@@ -3,43 +3,78 @@
 import type { Series } from '@guillotine/shared';
 import { AppShell } from '@/components/layout/AppShell';
 import { SeriesHero } from '@/components/series/SeriesHero';
-import { EpisodeList } from '@/components/series/EpisodeList';
 import { AppDownloadBanner } from '@/components/shared/AppDownloadBanner';
 import { Skeleton } from '@/components/shared/Skeleton';
+import { SeriesPageProvider } from '@/components/series/SeriesPageContext';
+import { WIDGET_COMPONENTS } from '@/components/series/widgets';
 import { useSeriesPage } from './useSeriesPage';
-import { styles } from './SeriesPage.styles';
 
 interface SeriesPageClientProps {
-    series: Series;
+  series: Series;
 }
 
+/**
+ * Tailwind col-span classes for each grid column width (1–12).
+ * Defined as a lookup so Tailwind statically detects them all.
+ */
+const MD_COL_SPAN: Record<number, string> = {
+  1: 'md:col-span-1',
+  2: 'md:col-span-2',
+  3: 'md:col-span-3',
+  4: 'md:col-span-4',
+  5: 'md:col-span-5',
+  6: 'md:col-span-6',
+  7: 'md:col-span-7',
+  8: 'md:col-span-8',
+  9: 'md:col-span-9',
+  10: 'md:col-span-10',
+  11: 'md:col-span-11',
+  12: 'md:col-span-12',
+};
+
 export function SeriesPageClient({ series }: SeriesPageClientProps) {
-    const { displayEpisodes, showSkeleton, thumbnailUrl } = useSeriesPage(series.id);
+  const { displayEpisodes, showSkeleton, coverUrl, similarSeries, pageConfig } =
+    useSeriesPage(series.id);
 
-    return (
-        <AppShell heroMode>
-            <SeriesHero series={series} thumbnailUrl={thumbnailUrl} />
+  // Non-hero widgets, ordered by their position in the saved layout (y → x)
+  const contentWidgets = pageConfig.widgets
+    .filter((w) => w.type !== 'hero')
+    .sort((a, b) => a.y - b.y || a.x - b.x);
 
-            <section className={styles.section}>
-                <h2 className={styles.episodeHeading}>Episodes</h2>
+  return (
+    <AppShell heroMode>
+      <SeriesPageProvider
+        value={{ series, episodes: displayEpisodes, coverUrl, similarSeries }}
+      >
+        <SeriesHero series={series} thumbnailUrl={coverUrl ?? undefined} />
 
-                {showSkeleton ? (
-                    <div className={styles.skeletonList}>
-                        {[1, 2, 3].map((i) => (
-                            <Skeleton key={i} className={styles.skeletonItem} />
-                        ))}
-                    </div>
-                ) : (
-                    <EpisodeList
-                        episodes={displayEpisodes}
-                        seriesSlug={series.slug}
-                    />
-                )}
+        <section className="max-w-[1400px] mx-auto px-5 md:px-10 py-10 pb-16">
+          {showSkeleton ? (
+            <div className="grid grid-cols-12 gap-4 md:gap-6">
+              {[1, 2, 3].map((i) => (
+                <Skeleton key={i} className="col-span-12 md:col-span-6 h-24 rounded-xl" />
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-12 gap-4 md:gap-6">
+              {contentWidgets.map((w) => {
+                const Widget = WIDGET_COMPONENTS[w.type];
+                if (!Widget) return null;
+                const mdSpan = MD_COL_SPAN[w.w] ?? 'md:col-span-6';
+                return (
+                  <div key={w.type} className={`col-span-12 ${mdSpan}`}>
+                    <Widget />
+                  </div>
+                );
+              })}
+            </div>
+          )}
 
-                <div className={styles.downloadBanner}>
-                    <AppDownloadBanner />
-                </div>
-            </section>
-        </AppShell>
-    );
+          <div className="mt-12 max-w-xl mx-auto">
+            <AppDownloadBanner />
+          </div>
+        </section>
+      </SeriesPageProvider>
+    </AppShell>
+  );
 }
