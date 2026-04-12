@@ -4,10 +4,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ReleaseType, CmsStrings } from '@guillotine/shared';
 import { SelectDropdown } from '@/components/shared/SelectDropdown';
 
-const RELEASE_TYPE_OPTIONS = CmsStrings.dropdownOptions.releaseTypes as {
-  label: string;
-  value: string;
-}[];
+const RELEASE_TYPE_OPTIONS = CmsStrings.dropdownOptions.releaseTypes.map((o) => ({
+  label: o.label,
+  value: o.value as string,
+}));
 
 const INPUT_CLASS =
   'w-full rounded-lg border border-guillotine-border bg-guillotine-surface px-4 py-3 text-sm text-guillotine-text placeholder:text-guillotine-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-guillotine-accent focus:border-transparent transition-colors';
