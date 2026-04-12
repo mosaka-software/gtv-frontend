@@ -121,6 +121,25 @@ body {
     50%       { opacity: 1;    transform: scale(1.04); }
 }
 
+@keyframes toast-glow-success {
+    0%, 100% { box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.1), 0 8px 32px rgba(0,0,0,0.5); }
+    50%       { box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.35), 0 8px 32px rgba(0,0,0,0.5), 0 0 48px 8px rgba(74, 222, 128, 0.2); }
+}
+
+@keyframes toast-glow-error {
+    0%, 100% { box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.1), 0 8px 32px rgba(0,0,0,0.5); }
+    50%       { box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.35), 0 8px 32px rgba(0,0,0,0.5), 0 0 48px 8px rgba(248, 113, 113, 0.2); }
+}
+
+@keyframes toast-glow-info {
+    0%, 100% { box-shadow: 0 0 0 1px rgba(155, 166, 144, 0.1), 0 8px 32px rgba(0,0,0,0.5); }
+    50%       { box-shadow: 0 0 0 1px rgba(155, 166, 144, 0.3), 0 8px 32px rgba(0,0,0,0.5), 0 0 48px 8px rgba(155, 166, 144, 0.15); }
+}
+
+.toast-pulse-success { animation: toast-glow-success 2.4s ease-in-out infinite; }
+.toast-pulse-error   { animation: toast-glow-error   2.4s ease-in-out infinite; }
+.toast-pulse-info    { animation: toast-glow-info    2.4s ease-in-out infinite; }
+
 /* Diamond / glass shard text — sharp white edge, deep teal body, glowing bloom */
 .text-diamond {
     background: linear-gradient(

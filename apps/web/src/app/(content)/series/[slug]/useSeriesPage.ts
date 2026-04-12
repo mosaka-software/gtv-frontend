@@ -1,4 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
+import { useQuery, useQueries } from '@tanstack/react-query';
 import { seriesService } from '@guillotine/shared';
 import type { Series, Episode } from '@guillotine/shared';
 import { useAuthContext } from '@/providers/AuthProvider';
@@ -11,6 +12,7 @@ export interface UseSeriesPageResult {
   showSkeleton: boolean;
   coverUrl: string | null;
   similarSeries: Series[];
+  similarThumbnails: Record<string, string>;
   pageConfig: PageConfig;
 }
 
@@ -30,6 +32,30 @@ export function useSeriesPage(seriesId: number) {
     staleTime: 60_000,
   });
 
+  const similarSeries = useMemo(
+    () => allSeries?.filter((s) => s.id !== seriesId) ?? [],
+    [allSeries, seriesId],
+  );
+
+  const similarDisplayQueries = useQueries({
+    queries: similarSeries.map((s) => ({
+      queryKey: ['series-display', s.id],
+      queryFn: () => seriesService.getDisplay(s.id).catch(() => null),
+      staleTime: 60_000,
+    })),
+  });
+
+  const similarThumbnails = useMemo<Record<string, string>>(() => {
+    const map: Record<string, string> = {};
+    similarDisplayQueries.forEach((q, i) => {
+      const series = similarSeries[i];
+      if (series && q.data?.cover_url) {
+        map[String(series.id)] = q.data.cover_url;
+      }
+    });
+    return map;
+  }, [similarDisplayQueries, similarSeries]);
+
   const pageConfig = parsePageConfig(
     display?.page_config ?? null,
     (display?.template as SeriesTemplate) ?? 'series',
@@ -39,7 +65,8 @@ export function useSeriesPage(seriesId: number) {
     displayEpisodes: episodes ?? [],
     showSkeleton: isLoading,
     coverUrl: display?.cover_url ?? null,
-    similarSeries: allSeries?.filter((s) => s.id !== seriesId) ?? [],
+    similarSeries,
+    similarThumbnails,
     pageConfig,
   };
 }

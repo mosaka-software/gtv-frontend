@@ -8,7 +8,7 @@ import { styles } from './ProfilePage.styles';
 import { useProfilePage } from './useProfilePage';
 
 export default function ProfilePage() {
-  const { userId, profile, mySeries, stripeStatus, loading } = useProfilePage();
+  const { userId, profile, mySeries, thumbnails, stripeStatus, loading } = useProfilePage();
 
   if (loading) {
     return (
@@ -37,7 +37,7 @@ export default function ProfilePage() {
             {mySeries.length > 0 ? (
               <div className={styles.seriesGrid}>
                 {mySeries.map((series) => (
-                  <SeriesCard key={series.id} series={series} variant="poster" />
+                  <SeriesCard key={series.id} series={series} variant="poster" thumbnailUrl={thumbnails[String(series.id)]} />
                 ))}
               </div>
             ) : (

@@ -47,8 +47,9 @@ export const makeStyles = () =>
             width: '100%',
             borderRadius: 999,
             overflow: 'hidden',
-            borderWidth: StyleSheet.hairlineWidth,
-            borderColor: 'rgba(255,255,255,0.25)',
+            borderWidth: 1,
+            borderColor: 'rgba(255,255,255,0.55)',
+            backgroundColor: 'rgba(255,255,255,0.08)',
         },
         glassButtonPressed: {
             opacity: 0.7,
@@ -60,18 +61,19 @@ export const makeStyles = () =>
             justifyContent: 'center',
         },
         signInWrapper: {
-            borderColor: 'rgba(255,255,255,0.12)',
+            borderColor: 'rgba(255,255,255,0.3)',
+            backgroundColor: 'rgba(0,0,0,0.2)',
         },
         createAccountText: {
             fontSize: 17,
             fontWeight: '600',
-            color: '#B8ACA0',
+            color: '#FFFFFF',
             letterSpacing: 0.5,
         },
         signInText: {
             fontSize: 17,
             fontWeight: '500',
-            color: '#9098A8',
+            color: '#E0E4EC',
             letterSpacing: 0.5,
         },
     });
