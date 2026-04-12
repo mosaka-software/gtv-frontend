@@ -4,10 +4,12 @@ import Link from 'next/link';
 import { useEpisodesTab, UNCATEGORIZED } from './useEpisodesTab';
 import { SeasonSection } from '../../shared/SeasonSection/SeasonSection';
 import { EditEpisodeModal } from '../../shared/EditEpisodeModal/EditEpisodeModal';
+import { useSeriesManagerContext } from '../../context';
 import { styles } from './EpisodesTab.styles';
 
 export function EpisodesTab() {
   const state = useEpisodesTab();
+  const { series } = useSeriesManagerContext();
   const {
     seasons, groupedEpisodes, sectionKeys,
     editingEpisode, setEditingEpisode, deletingEpisodeId,
@@ -34,7 +36,7 @@ export function EpisodesTab() {
           <button className={styles.actionBtn} onClick={handleAddSeasonStart}>
             + Add Season
           </button>
-          <Link href="/create/episode" className={styles.actionBtn}>
+          <Link href={`/create/episode?seriesId=${series.id}`} className={styles.actionBtn}>
             + Add Episode
           </Link>
         </div>
@@ -50,7 +52,7 @@ export function EpisodesTab() {
       {isEmpty ? (
         <div className={styles.empty}>
           <p className={styles.emptyText}>No episodes yet.</p>
-          <Link href="/create/episode" className={styles.actionBtn}>
+          <Link href={`/create/episode?seriesId=${series.id}`} className={styles.actionBtn}>
             Create your first episode
           </Link>
         </div>

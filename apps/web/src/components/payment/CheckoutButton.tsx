@@ -21,6 +21,8 @@ interface CheckoutButtonProps {
 export function CheckoutButton({ episode, creatorId, seriesSlug }: CheckoutButtonProps) {
     const { userId } = useAuthContext();
     const [isLoading, setIsLoading] = useState(false);
+    const [stripeNotConnected, setStripeNotConnected] = useState(false);
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
     if (!episode.price || episode.price <= 0) return null;
 
@@ -31,6 +33,8 @@ export function CheckoutButton({ episode, creatorId, seriesSlug }: CheckoutButto
         }
 
         setIsLoading(true);
+        setStripeNotConnected(false);
+        setErrorMessage(null);
         try {
             const origin = window.location.origin;
             const payload: CreateCheckoutSessionPayload = {
@@ -49,14 +53,33 @@ export function CheckoutButton({ episode, creatorId, seriesSlug }: CheckoutButto
             window.location.href = checkout_url;
         } catch (error) {
             console.error('Checkout failed:', error);
+            const message = error instanceof Error ? error.message : String(error);
+            if (message.includes('Creator has not connected Stripe')) {
+                setStripeNotConnected(true);
+            } else {
+                setErrorMessage('Something went wrong. Please try again.');
+            }
         } finally {
             setIsLoading(false);
         }
     };
 
+    if (stripeNotConnected) {
+        return (
+            <p className="text-sm text-guillotine-text-secondary">
+                Purchases are not available for this series yet.
+            </p>
+        );
+    }
+
     return (
-        <Button onClick={handleCheckout} disabled={isLoading}>
-            {isLoading ? 'Processing...' : `Buy — ${formatPrice(episode.price, episode.currency)}`}
-        </Button>
+        <div className="flex flex-col gap-2">
+            <Button onClick={handleCheckout} disabled={isLoading}>
+                {isLoading ? 'Processing...' : `Buy — ${formatPrice(episode.price, episode.currency)}`}
+            </Button>
+            {errorMessage && (
+                <p className="text-sm text-red-400">{errorMessage}</p>
+            )}
+        </div>
     );
 }

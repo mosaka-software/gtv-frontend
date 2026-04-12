@@ -18,4 +18,7 @@ export const profileService = {
             return null;
         }
     },
+
+    update: (data: Partial<Pick<Profile, 'username'>>) =>
+        apiClient.put<Profile>('/profiles', data),
 };

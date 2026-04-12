@@ -16,7 +16,7 @@ export function OverviewTab() {
         <Link href={`/series/${series.slug}`} className={styles.actionLink} target="_blank">
           View live page
         </Link>
-        <Link href="/create/episode" className={styles.actionLink}>
+        <Link href={`/create/episode?seriesId=${series.id}`} className={styles.actionLink}>
           + Add episode
         </Link>
       </div>
