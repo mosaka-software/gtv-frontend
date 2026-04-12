@@ -125,13 +125,6 @@ export default function CreateEpisodePage() {
   return (
     <AppShell>
       <div className={styles.container}>
-        {/* DEV ONLY — remove before merging */}
-        <div className="flex gap-2 mb-4">
-          <button type="button" onClick={() => showToast('Video uploaded successfully!', 'success')} className="text-xs px-3 py-1 rounded bg-green-700 text-white">Test success toast</button>
-          <button type="button" onClick={() => showToast('Video upload failed. Please remove and try again.', 'error')} className="text-xs px-3 py-1 rounded bg-red-700 text-white">Test error toast</button>
-          <button type="button" onClick={() => showToast('Your video is uploading in the background.', 'info')} className="text-xs px-3 py-1 rounded bg-guillotine-surface border border-guillotine-border text-guillotine-text-primary text-xs">Test info toast</button>
-        </div>
-
         <div className={styles.header}>
           <h1 className={styles.title}>Upload Episode</h1>
           <p className={styles.subtitle}>
