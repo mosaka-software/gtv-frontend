@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { Suspense, useCallback, useRef, useState } from 'react';
 import { AppShell } from '@/components/layout/AppShell';
 import { SelectDropdown } from '@/components/shared/SelectDropdown';
 import { Toggle } from '@/components/shared/Toggle';
@@ -112,7 +112,7 @@ function DropZone({
   );
 }
 
-export default function CreateEpisodePage() {
+function CreateEpisodePageContent() {
   const state = useCreateEpisodePage();
   const { showToast } = useToast();
   const selectedSeries = state.seriesOptions.find((o) => o.value === state.seriesId);
@@ -380,5 +380,13 @@ export default function CreateEpisodePage() {
         )}
       </div>
     </AppShell>
+  );
+}
+
+export default function CreateEpisodePage() {
+  return (
+    <Suspense>
+      <CreateEpisodePageContent />
+    </Suspense>
   );
 }
