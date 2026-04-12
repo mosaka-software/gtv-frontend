@@ -1,0 +1,171 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { motion, AnimatePresence } from 'framer-motion';
+import type { Episode, Series } from '@guillotine/shared';
+import { ReleaseType, episodeService, formatPrice, parseReleaseKwargs, formatScheduledDate } from '@guillotine/shared';
+import { useHlsPlayer } from '@/hooks/useVideoPlayer';
+import { CheckoutButton } from '@/components/payment/CheckoutButton';
+import { FundraiseProgress } from '@/components/payment/FundraiseProgress';
+import { useAuthContext } from '@/providers/AuthProvider';
+
+interface VideoPlayerModalProps {
+  episode: Episode;
+  series: Series;
+  seriesSlug: string;
+  onClose: () => void;
+}
+
+function ModalVideoPlayer({ src }: { src: string | null }) {
+  const videoRef = useHlsPlayer(src);
+  return (
+    <video
+      ref={videoRef}
+      controls
+      autoPlay
+      className="w-full h-full"
+      playsInline
+    />
+  );
+}
+
+export function VideoPlayerModal({ episode, series, seriesSlug, onClose }: VideoPlayerModalProps) {
+  const { userId } = useAuthContext();
+  const [playbackUrl, setPlaybackUrl] = useState<string | null>(null);
+  const isOwner = !!userId && userId === series.owner_id;
+  // Owners can always watch their own content regardless of purchase/release status
+  const canPlay = isOwner || (episode.has_access && episode.released);
+  const releaseKwargs = parseReleaseKwargs(episode.release_kwargs);
+
+  useEffect(() => {
+    if (canPlay && userId) {
+      episodeService
+        .getEpisodePlaybackUri(episode.id)
+        .then((res) => setPlaybackUrl(res.url))
+        .catch(() => {});
+    }
+  }, [canPlay, userId, episode.id]);
+
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [onClose]);
+
+  // Prevent background scroll
+  useEffect(() => {
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = ''; };
+  }, []);
+
+  return (
+    <AnimatePresence>
+      <motion.div
+        className="fixed inset-0 z-50 bg-black flex flex-col"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.25 }}
+        onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+      >
+        {/* Close button */}
+        <button
+          onClick={onClose}
+          aria-label="Close player"
+          className="absolute top-5 right-5 z-20 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white/70 hover:text-white transition-colors"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+
+        {/* Video area */}
+        <div className="flex-1 flex items-center justify-center overflow-hidden">
+          {canPlay ? (
+            <div className="w-full h-full flex items-center justify-center">
+              <ModalVideoPlayer src={playbackUrl} />
+            </div>
+          ) : (
+            <div className="flex flex-col items-center gap-6 px-6 text-center max-w-md">
+              {/* Locked / not released states */}
+              {!episode.released && episode.release_type === ReleaseType.DATE && (
+                <div className="space-y-2">
+                  <p className="text-white/40 text-sm uppercase tracking-widest">Coming</p>
+                  <p className="text-white text-xl font-semibold">
+                    {releaseKwargs.scheduled_release_ts
+                      ? formatScheduledDate(releaseKwargs.scheduled_release_ts)
+                      : 'Scheduled'}
+                  </p>
+                </div>
+              )}
+
+              {!episode.released && episode.release_type === ReleaseType.FUNDRAISE && (
+                <div className="w-full">
+                  <FundraiseProgress episode={episode} />
+                </div>
+              )}
+
+              {!episode.released && episode.release_type === ReleaseType.UNRELEASED && (
+                <p className="text-white/50 text-lg">This episode isn&apos;t available yet.</p>
+              )}
+
+              {episode.released && !episode.has_access && (
+                <div className="space-y-4">
+                  {!userId ? (
+                    <>
+                      <p className="text-white/70">Sign in to purchase and watch this episode.</p>
+                      <Link
+                        href="/sign-in"
+                        className="inline-block px-6 py-2.5 rounded-full bg-white text-black font-semibold hover:bg-white/90 transition-colors"
+                      >
+                        Sign in
+                      </Link>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-white/70">
+                        {episode.price != null && episode.price > 0
+                          ? `Purchase for ${formatPrice(episode.price, episode.currency)} to watch.`
+                          : 'Purchase to watch.'}
+                      </p>
+                      <CheckoutButton
+                        episode={episode}
+                        creatorId={series.owner_id}
+                        seriesSlug={seriesSlug}
+                      />
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Bottom info bar */}
+        <div className="px-6 pb-6 pt-3 flex items-end justify-between gap-4">
+          <div className="min-w-0">
+            {episode.season && (
+              <p className="text-white/40 text-xs uppercase tracking-widest mb-1">
+                Season {episode.season}
+              </p>
+            )}
+            <p className="text-white font-semibold text-base leading-tight truncate">
+              {episode.title}
+            </p>
+            <p className="text-white/50 text-sm mt-0.5">{series.title}</p>
+          </div>
+
+          <Link
+            href={`/series/${seriesSlug}/episode/${episode.id}`}
+            className="shrink-0 px-4 py-2 rounded-full border border-white/20 text-white/70 hover:text-white hover:border-white/40 text-sm font-medium transition-colors"
+          >
+            Info
+          </Link>
+        </div>
+      </motion.div>
+    </AnimatePresence>
+  );
+}

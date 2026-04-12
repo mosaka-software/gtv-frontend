@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { episodeService, ReleaseType } from '@guillotine/shared';
 import { useAuthContext } from '@/providers/AuthProvider';
 import { useVideoUpload } from '@/hooks/useVideoUpload';
@@ -13,6 +13,7 @@ export type Step = 'details' | 'review';
 
 export function useCreateEpisodePage() {
     const router = useRouter();
+    const searchParams = useSearchParams();
     const { userId, isLoading: authLoading } = useAuthContext();
     const { uploadState, startUpload, resetUpload } = useVideoUpload();
     const { seriesOptions, getSeasonOptions, getSeriesSlug, addSeason, isLoading: seriesLoading } = useSeriesOptions();
@@ -23,7 +24,7 @@ export function useCreateEpisodePage() {
     const [step, setStep] = useState<Step>('details');
 
     // Form fields
-    const [seriesId, setSeriesId] = useState('');
+    const [seriesId, setSeriesId] = useState(() => searchParams.get('seriesId') ?? '');
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
     const [releaseType, setReleaseType] = useState<ReleaseType>(ReleaseType.IMMEDIATE);
@@ -63,13 +64,6 @@ export function useCreateEpisodePage() {
             showToast('Video upload failed. Please remove and try again.', 'error');
         }
     }, [uploadState.status, showToast]);
-
-    // Auto-select first series
-    useEffect(() => {
-        if (seriesOptions.length > 0 && !seriesId) {
-            setSeriesId(seriesOptions[0].value);
-        }
-    }, [seriesOptions, seriesId]);
 
     const seasonOptions = seriesId ? getSeasonOptions(seriesId) : [];
 

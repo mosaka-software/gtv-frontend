@@ -1,14 +1,19 @@
 'use client';
 
+import { useState } from 'react';
 import { SeriesCard } from '@/components/home/SeriesCard';
 import { AppShell } from '@/components/layout/AppShell';
 import { StripeSetupCard } from '@/components/payment/StripeSetupCard';
 import { Skeleton } from '@/components/shared/Skeleton';
+import { useUpdateProfile } from '@/queries/useUpdateProfile';
 import { styles } from './ProfilePage.styles';
 import { useProfilePage } from './useProfilePage';
 
 export default function ProfilePage() {
   const { userId, profile, mySeries, thumbnails, stripeStatus, loading } = useProfilePage();
+  const updateProfile = useUpdateProfile();
+  const [usernameInput, setUsernameInput] = useState('');
+  const [usernameError, setUsernameError] = useState('');
 
   if (loading) {
     return (
@@ -55,12 +60,53 @@ export default function ProfilePage() {
                 <span className={styles.label}>User ID</span>
                 <span className={styles.value}>{userId}</span>
               </div>
-              {profile && (
-                <div className={styles.row}>
-                  <span className={styles.label}>Username</span>
+              <div className={styles.row}>
+                <span className={styles.label}>Username</span>
+                {profile?.username ? (
                   <span className={styles.value}>{profile.username}</span>
-                </div>
-              )}
+                ) : (
+                  <form
+                    className="flex items-center gap-2"
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      const trimmed = usernameInput.trim();
+                      if (!trimmed) {
+                        setUsernameError('Please enter a username.');
+                        return;
+                      }
+                      setUsernameError('');
+                      try {
+                        await updateProfile.mutateAsync({ username: trimmed });
+                        setUsernameInput('');
+                      } catch {
+                        setUsernameError('Failed to save. Please try again.');
+                      }
+                    }}
+                  >
+                    <div className="flex flex-col items-end gap-1">
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          value={usernameInput}
+                          onChange={(e) => setUsernameInput(e.target.value)}
+                          placeholder="Add a username"
+                          className="text-sm bg-white/8 border border-white/15 rounded-lg px-3 py-1.5 text-guillotine-text placeholder:text-guillotine-text-secondary focus:outline-none focus:border-guillotine-accent w-44"
+                        />
+                        <button
+                          type="submit"
+                          disabled={updateProfile.isPending}
+                          className="text-xs px-3 py-1.5 rounded-lg bg-guillotine-accent text-white font-medium disabled:opacity-50 hover:opacity-90 transition-opacity"
+                        >
+                          {updateProfile.isPending ? 'Saving…' : 'Save'}
+                        </button>
+                      </div>
+                      {usernameError && (
+                        <span className="text-xs text-red-400">{usernameError}</span>
+                      )}
+                    </div>
+                  </form>
+                )}
+              </div>
             </div>
           </div>
 
