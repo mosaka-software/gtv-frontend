@@ -8,6 +8,7 @@ export interface SeriesPageContextValue {
   episodes: Episode[];
   coverUrl: string | null;
   similarSeries: Series[];
+  similarThumbnails: Record<string, string>;
 }
 
 const SeriesPageContext = createContext<SeriesPageContextValue | null>(null);

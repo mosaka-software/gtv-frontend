@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { UserIcon } from '@/icons';
 import { useProfileMenu } from './useProfileMenu';
 import { styles } from './ProfileMenu.styles';
 
@@ -17,8 +18,8 @@ export function ProfileMenu() {
 
   return (
     <div className={styles.container} ref={menuRef}>
-      <button className={styles.avatar} onClick={toggleMenu}>
-        ?
+      <button className={styles.avatar} onClick={toggleMenu} aria-label="Account menu">
+        <UserIcon size={16} />
       </button>
       {menuOpen && (
         <div className={styles.dropdown}>
