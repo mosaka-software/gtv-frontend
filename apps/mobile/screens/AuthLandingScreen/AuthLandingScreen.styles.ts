@@ -22,20 +22,17 @@ export const makeStyles = () =>
             paddingTop: 0,
             paddingBottom: '45%',
         },
-        // Base title style (no font family — applied before font loads)
-        title: {
-            fontSize: 88,
-            color: '#D8E4EC',
-            textShadowColor: 'rgba(220, 236, 248, 0.65)',
-            textShadowOffset: { width: 0, height: 0 },
-            textShadowRadius: 36,
-            textAlign: 'center',
-            fontWeight: '900',
+        letterRow: {
+            flexDirection: 'row',
+            justifyContent: 'center',
+            alignItems: 'baseline',
         },
-        // Applied once Anton font is loaded
+        title: {
+            fontSize: 74,
+            textAlign: 'center',
+        },
         titleFont: {
             fontFamily: 'Anton_400Regular',
-            fontWeight: undefined,
         },
         bottomSection: {
             paddingHorizontal: 32,
@@ -43,35 +40,43 @@ export const makeStyles = () =>
             alignItems: 'center',
             gap: 14,
         },
-        glassButtonWrapper: {
+        buttonWrapper: {
+            width: '100%',
+        },
+        buttonPressed: {
+            opacity: 0.75,
+        },
+        // "Create account" — solid diamond gradient fill, dark text
+        primaryButton: {
             width: '100%',
             borderRadius: 999,
-            overflow: 'hidden',
-            borderWidth: StyleSheet.hairlineWidth,
-            borderColor: 'rgba(255,255,255,0.25)',
-        },
-        glassButtonPressed: {
-            opacity: 0.7,
-        },
-        glassButton: {
             paddingVertical: 18,
-            paddingHorizontal: 48,
             alignItems: 'center',
             justifyContent: 'center',
         },
-        signInWrapper: {
-            borderColor: 'rgba(255,255,255,0.12)',
-        },
         createAccountText: {
             fontSize: 17,
-            fontWeight: '600',
-            color: '#B8ACA0',
+            fontWeight: '700',
+            color: '#1C2830',
             letterSpacing: 0.5,
+        },
+        // "Sign in" — diamond gradient as 1.5px border, dark blurred interior
+        secondaryButtonOuter: {
+            width: '100%',
+            borderRadius: 999,
+            padding: 1.5,
+        },
+        secondaryButtonInner: {
+            borderRadius: 999,
+            paddingVertical: 17,
+            alignItems: 'center',
+            justifyContent: 'center',
+            overflow: 'hidden',
         },
         signInText: {
             fontSize: 17,
             fontWeight: '500',
-            color: '#9098A8',
+            color: '#D8E4EC',
             letterSpacing: 0.5,
         },
     });

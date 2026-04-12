@@ -2,6 +2,7 @@
 
 import type { UpdateEpisodePayload } from '@guillotine/shared';
 import type { ManagedEpisode } from '../../types';
+import { SelectDropdown } from '@/components/shared/SelectDropdown';
 import { useEditEpisodeModal } from './useEditEpisodeModal';
 import { styles } from './EditEpisodeModal.styles';
 
@@ -56,17 +57,16 @@ export function EditEpisodeModal({ episode, seasons, onSave, onClose }: EditEpis
 
           {seasons.length > 0 && (
             <div className={styles.field}>
-              <label className={styles.label}>Season</label>
-              <select
-                className={styles.select}
+              <SelectDropdown
+                label="Season"
                 value={season}
-                onChange={(e) => setSeason(e.target.value)}
-              >
-                <option value="">No season</option>
-                {seasons.map((s) => (
-                  <option key={s} value={s}>{s}</option>
-                ))}
-              </select>
+                options={[
+                  { label: 'No season', value: '' },
+                  ...seasons.map((s) => ({ label: s, value: s })),
+                ]}
+                onChange={setSeason}
+                placeholder="No season"
+              />
             </div>
           )}
 

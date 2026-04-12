@@ -1,11 +1,13 @@
 'use client';
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { episodeService, ReleaseType } from '@guillotine/shared';
 import { useAuthContext } from '@/providers/AuthProvider';
 import { useVideoUpload } from '@/hooks/useVideoUpload';
 import { useSeriesOptions } from '@/hooks/useSeriesOptions';
+import { useToast } from '@/providers/ToastProvider';
+import { useStripeStatus } from '@/queries/useStripeStatus';
 
 export type Step = 'details' | 'review';
 
@@ -14,6 +16,9 @@ export function useCreateEpisodePage() {
     const { userId, isLoading: authLoading } = useAuthContext();
     const { uploadState, startUpload, resetUpload } = useVideoUpload();
     const { seriesOptions, getSeasonOptions, getSeriesSlug, addSeason, isLoading: seriesLoading } = useSeriesOptions();
+    const { showToast } = useToast();
+    const { data: stripeStatus } = useStripeStatus(userId ?? null);
+    const canAcceptPayments = !!stripeStatus?.charges_enabled;
 
     const [step, setStep] = useState<Step>('details');
 
@@ -42,6 +47,22 @@ export function useCreateEpisodePage() {
             router.replace('/sign-in');
         }
     }, [authLoading, userId, router]);
+
+    // Toast when upload settles (skip the initial 'idle' status)
+    const prevUploadStatus = useRef(uploadState.status);
+    useEffect(() => {
+        const prev = prevUploadStatus.current;
+        const curr = uploadState.status;
+        prevUploadStatus.current = curr;
+
+        if (prev === curr) return;
+
+        if (curr === 'success') {
+            showToast('Video uploaded successfully!', 'success');
+        } else if (curr === 'error') {
+            showToast('Video upload failed. Please remove and try again.', 'error');
+        }
+    }, [uploadState.status, showToast]);
 
     // Auto-select first series
     useEffect(() => {
@@ -73,11 +94,24 @@ export function useCreateEpisodePage() {
         setShowNewSeason(false);
     }, [seriesId, newSeasonName, addSeason]);
 
+    const handleReleaseTypeChange = useCallback((type: ReleaseType) => {
+        setReleaseType(type);
+        if (type !== ReleaseType.DATE) setScheduledDate('');
+        if (type !== ReleaseType.FUNDRAISE) setFundraiseAmount('');
+    }, []);
+
+    const releaseDateValid =
+        releaseType !== ReleaseType.DATE || (!!scheduledDate && new Date(scheduledDate).getTime() > Date.now());
+    const fundraiseValid =
+        releaseType !== ReleaseType.FUNDRAISE || (!!fundraiseAmount && Number(fundraiseAmount) > 0);
+
     const canProceedToReview =
         seriesId &&
         title.trim() &&
         videoFile &&
-        uploadState.uploadId;
+        uploadState.uploadId &&
+        releaseDateValid &&
+        fundraiseValid;
 
     const handleGoToReview = useCallback(() => {
         if (canProceedToReview) setStep('review');
@@ -88,18 +122,43 @@ export function useCreateEpisodePage() {
     }, []);
 
     const buildReleaseParams = useCallback((): Record<string, unknown> => {
-        switch (releaseType) {
-            case ReleaseType.DATE:
-                return { scheduled_release_ts: Math.floor(new Date(scheduledDate).getTime() / 1000) };
-            case ReleaseType.FUNDRAISE:
-                return { fundraise_amount: Number(fundraiseAmount) || 0 };
-            default:
-                return {};
+        // Always include fundraise_amount (default 0) — backend compares it against
+        // series.fundraise_baseline and throws if the field is absent (None >= int).
+        const params: Record<string, unknown> = { fundraise_amount: 0 };
+
+        if (releaseType === ReleaseType.DATE && scheduledDate) {
+            params.scheduled_release_ts = Math.floor(new Date(scheduledDate).getTime() / 1000);
         }
+        if (releaseType === ReleaseType.FUNDRAISE) {
+            // Backend stores and compares amounts in cents, matching mobile behaviour.
+            params.fundraise_amount = Math.round((Number(fundraiseAmount) || 0) * 100);
+        }
+
+        return params;
     }, [releaseType, scheduledDate, fundraiseAmount]);
 
     const handleSubmit = useCallback(async () => {
         if (!canProceedToReview || !uploadState.uploadId) return;
+
+        // Guard release-type sub-fields before hitting the API
+        if (releaseType === ReleaseType.DATE) {
+            if (!scheduledDate) {
+                setError('Please select a scheduled release date.');
+                return;
+            }
+            if (new Date(scheduledDate).getTime() <= Date.now()) {
+                setError('Scheduled release date must be in the future.');
+                return;
+            }
+        }
+        if (releaseType === ReleaseType.FUNDRAISE) {
+            const goal = Number(fundraiseAmount);
+            if (!fundraiseAmount || isNaN(goal) || goal <= 0) {
+                setError('Please enter a valid fundraising goal.');
+                return;
+            }
+        }
+
         setError(null);
         setSubmitting(true);
 
@@ -111,7 +170,7 @@ export function useCreateEpisodePage() {
                 bunny_id: uploadState.uploadId,
                 release_type: releaseType,
                 release_params: buildReleaseParams(),
-                price: isPaid ? Number(price) || 0 : 0,
+                price: isPaid ? Math.round((Number(price) || 0) * 100) : 0,
                 currency,
                 hidden,
                 season: season || undefined,
@@ -130,6 +189,8 @@ export function useCreateEpisodePage() {
         title,
         description,
         releaseType,
+        scheduledDate,
+        fundraiseAmount,
         buildReleaseParams,
         isPaid,
         price,
@@ -154,6 +215,7 @@ export function useCreateEpisodePage() {
         setDescription,
         releaseType,
         setReleaseType,
+        handleReleaseTypeChange,
         scheduledDate,
         setScheduledDate,
         fundraiseAmount,
@@ -183,6 +245,8 @@ export function useCreateEpisodePage() {
         canProceedToReview,
         handleGoToReview,
         handleBack,
+        // Stripe
+        canAcceptPayments,
         // Submit
         submitting,
         error,

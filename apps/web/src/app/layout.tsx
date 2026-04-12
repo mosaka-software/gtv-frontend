@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Anton } from 'next/font/google';
 import { QueryProvider } from '@/providers/QueryProvider';
 import { AuthProvider } from '@/providers/AuthProvider';
+import { ToastProvider } from '@/providers/ToastProvider';
 import '@/styles/globals.css';
 
 const anton = Anton({
@@ -25,9 +26,11 @@ export default function RootLayout({
             <body suppressHydrationWarning>
                 <QueryProvider>
                     <AuthProvider>
-                        <div className="min-h-screen flex flex-col">
-                            {children}
-                        </div>
+                        <ToastProvider>
+                            <div className="min-h-screen flex flex-col">
+                                {children}
+                            </div>
+                        </ToastProvider>
                     </AuthProvider>
                 </QueryProvider>
             </body>
