@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { SeriesCard } from '@/components/home/SeriesCard';
 import { AppShell } from '@/components/layout/AppShell';
 import { StripeSetupCard } from '@/components/payment/StripeSetupCard';
@@ -9,7 +9,7 @@ import { useUpdateProfile } from '@/queries/useUpdateProfile';
 import { styles } from './ProfilePage.styles';
 import { useProfilePage } from './useProfilePage';
 
-export default function ProfilePage() {
+function ProfilePageContent() {
   const { userId, profile, mySeries, thumbnails, stripeStatus, verifyingStripe, loading } = useProfilePage();
   const updateProfile = useUpdateProfile();
   const [usernameInput, setUsernameInput] = useState('');
@@ -156,5 +156,13 @@ export default function ProfilePage() {
         </div>
       </div>
     </AppShell>
+  );
+}
+
+export default function ProfilePage() {
+  return (
+    <Suspense>
+      <ProfilePageContent />
+    </Suspense>
   );
 }
