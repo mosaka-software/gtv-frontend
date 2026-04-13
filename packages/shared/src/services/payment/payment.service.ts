@@ -1,6 +1,6 @@
 import { apiClient } from '../config';
 
-export type ContentType = 'episode' | 'film' | 'merch' | 'digital_asset' | 'event_ticket';
+export type ContentType = 'episode' | 'film' | 'merch' | 'digital_asset' | 'event_ticket' | 'contribution';
 
 export interface CreateCheckoutSessionPayload {
     customer_id: string;

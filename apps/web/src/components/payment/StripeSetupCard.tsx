@@ -45,8 +45,8 @@ export function StripeSetupCard({
     try {
       const origin = window.location.origin;
       const redirectOptions = {
-        return_url: `${origin}/profile`,
-        refresh_url: `${origin}/profile`,
+        return_url: `${origin}/profile?stripe_return=1`,
+        refresh_url: `${origin}/profile?stripe_return=1`,
       };
       let result;
       if (connected) {
