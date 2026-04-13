@@ -5,7 +5,6 @@ import { motion } from 'framer-motion';
 import type { Series } from '@guillotine/shared';
 import { AppShell } from '@/components/layout/AppShell';
 import { SeriesHero } from '@/components/series/SeriesHero';
-import { AppDownloadBanner } from '@/components/shared/AppDownloadBanner';
 import { Skeleton } from '@/components/shared/Skeleton';
 import { SeriesPageProvider } from '@/components/series/SeriesPageContext';
 import { WIDGET_COMPONENTS } from '@/components/series/widgets';
@@ -39,7 +38,7 @@ export function SeriesPageClient({ series }: SeriesPageClientProps) {
   const { userId } = useAuthContext();
   const isOwner = !!userId && userId === series.owner_id;
 
-  const { displayEpisodes, showSkeleton, coverUrl, similarSeries, similarThumbnails, pageConfig } =
+  const { displayEpisodes, showSkeleton, coverUrl, similarSeries, similarThumbnails, pageConfig, pendingUpload } =
     useSeriesPage(series.id);
 
   // Non-hero widgets, ordered by their position in the saved layout (y → x)
@@ -50,7 +49,7 @@ export function SeriesPageClient({ series }: SeriesPageClientProps) {
   return (
     <AppShell heroMode>
       <SeriesPageProvider
-        value={{ series, episodes: displayEpisodes, coverUrl, similarSeries, similarThumbnails }}
+        value={{ series, episodes: displayEpisodes, coverUrl, similarSeries, similarThumbnails, pendingUpload: isOwner ? (pendingUpload ?? null) : null }}
       >
         <div className="relative">
           <SeriesHero series={series} thumbnailUrl={coverUrl ?? undefined} />
@@ -96,9 +95,6 @@ export function SeriesPageClient({ series }: SeriesPageClientProps) {
             </div>
           )}
 
-          <div className="mt-12 max-w-xl mx-auto">
-            <AppDownloadBanner />
-          </div>
         </section>
       </SeriesPageProvider>
     </AppShell>
