@@ -169,6 +169,18 @@ export function useCreateEpisodePage() {
                 hidden,
                 season: season || undefined,
             });
+            // If the video is still uploading, leave a marker so the series page
+            // can show a placeholder card while the upload finishes.
+            if (uploadState.status !== 'success') {
+                try {
+                    sessionStorage.setItem(
+                        `pending_upload_${seriesId}`,
+                        JSON.stringify({ title: title.trim() }),
+                    );
+                } catch {
+                    // sessionStorage unavailable — no-op
+                }
+            }
             const slug = getSeriesSlug(seriesId);
             router.push(slug ? `/series/${slug}` : '/studio');
         } catch (err) {
@@ -179,6 +191,7 @@ export function useCreateEpisodePage() {
     }, [
         canProceedToReview,
         uploadState.uploadId,
+        uploadState.status,
         seriesId,
         title,
         description,

@@ -8,7 +8,6 @@ import { AppShell } from '@/components/layout/AppShell';
 import { VideoPlayer } from '@/components/video/VideoPlayer';
 import { CheckoutButton } from '@/components/payment/CheckoutButton';
 import { FundraiseProgress } from '@/components/payment/FundraiseProgress';
-import { AppDownloadBanner } from '@/components/shared/AppDownloadBanner';
 import { useEpisodePage } from './useEpisodePage';
 import { styles } from './EpisodePage.styles';
 
@@ -19,7 +18,7 @@ interface EpisodePageClientProps {
 }
 
 export function EpisodePageClient({ episode, series, seriesSlug }: EpisodePageClientProps) {
-    const { userId, playbackUrl, gradient, canPlay } = useEpisodePage(episode, series);
+    const { userId, playbackUrl, urlLoading, urlError, gradient, canPlay } = useEpisodePage(episode, series);
 
     return (
         <AppShell heroMode>
@@ -51,6 +50,18 @@ export function EpisodePageClient({ episode, series, seriesSlug }: EpisodePageCl
                     </Link>
                 )}
 
+                {canPlay && urlLoading && (
+                    <div className="flex items-center gap-3 text-guillotine-text-secondary mb-8">
+                        <svg className="animate-spin w-5 h-5" viewBox="0 0 24 24" fill="none">
+                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                        </svg>
+                        <span className="text-sm">Loading video…</span>
+                    </div>
+                )}
+                {canPlay && urlError && (
+                    <p className="text-guillotine-text-secondary text-sm mb-8">Unable to load video. Please try again later.</p>
+                )}
                 {canPlay && <VideoPlayer src={playbackUrl} className="mb-8" />}
 
                 <h1 className={styles.title}>{episode.title}</h1>
@@ -87,9 +98,6 @@ export function EpisodePageClient({ episode, series, seriesSlug }: EpisodePageCl
                     </div>
                 )}
 
-                <div className={styles.downloadBanner}>
-                    <AppDownloadBanner />
-                </div>
             </motion.div>
         </AppShell>
     );

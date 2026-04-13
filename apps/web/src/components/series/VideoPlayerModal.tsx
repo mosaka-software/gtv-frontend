@@ -33,6 +33,8 @@ function ModalVideoPlayer({ src }: { src: string | null }) {
 export function VideoPlayerModal({ episode, series, seriesSlug, onClose }: VideoPlayerModalProps) {
   const { userId } = useAuthContext();
   const [playbackUrl, setPlaybackUrl] = useState<string | null>(null);
+  const [urlLoading, setUrlLoading] = useState(false);
+  const [urlError, setUrlError] = useState(false);
   const isOwner = !!userId && userId === series.owner_id;
   // Owners can always watch their own content regardless of purchase/release status
   const canPlay = isOwner || (episode.has_access && episode.released);
@@ -40,10 +42,13 @@ export function VideoPlayerModal({ episode, series, seriesSlug, onClose }: Video
 
   useEffect(() => {
     if (canPlay && userId) {
+      setUrlLoading(true);
+      setUrlError(false);
       episodeService
         .getEpisodePlaybackUri(episode.id)
         .then((res) => setPlaybackUrl(res.url))
-        .catch(() => {});
+        .catch(() => setUrlError(true))
+        .finally(() => setUrlLoading(false));
     }
   }, [canPlay, userId, episode.id]);
 
@@ -86,7 +91,19 @@ export function VideoPlayerModal({ episode, series, seriesSlug, onClose }: Video
         <div className="flex-1 flex items-center justify-center overflow-hidden">
           {canPlay ? (
             <div className="w-full h-full flex items-center justify-center">
-              <ModalVideoPlayer src={playbackUrl} />
+              {urlLoading && (
+                <div className="flex flex-col items-center gap-3 text-white/50">
+                  <svg className="animate-spin w-8 h-8" viewBox="0 0 24 24" fill="none">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                  </svg>
+                  <span className="text-sm">Loading video…</span>
+                </div>
+              )}
+              {urlError && (
+                <p className="text-white/50 text-sm">Unable to load video. Please try again later.</p>
+              )}
+              {playbackUrl && <ModalVideoPlayer src={playbackUrl} />}
             </div>
           ) : (
             <div className="flex flex-col items-center gap-6 px-6 text-center max-w-md">
@@ -158,12 +175,7 @@ export function VideoPlayerModal({ episode, series, seriesSlug, onClose }: Video
             <p className="text-white/50 text-sm mt-0.5">{series.title}</p>
           </div>
 
-          <Link
-            href={`/series/${seriesSlug}/episode/${episode.id}`}
-            className="shrink-0 px-4 py-2 rounded-full border border-white/20 text-white/70 hover:text-white hover:border-white/40 text-sm font-medium transition-colors"
-          >
-            Info
-          </Link>
+          {/* Info button — disabled until destination is decided */}
         </div>
       </motion.div>
     </AnimatePresence>

@@ -6,7 +6,6 @@ import { ContentShelf } from "@/components/home/ContentShelf";
 import { HomeHero } from "@/components/home/HomeHero";
 import { SeriesCard } from "@/components/home/SeriesCard";
 import { AppShell } from "@/components/layout/AppShell";
-import { AppDownloadBanner } from "@/components/shared/AppDownloadBanner";
 import { Skeleton } from "@/components/shared/Skeleton";
 import { useHomePage } from "./useHomePage";
 import { styles } from "./HomePage.styles";
@@ -100,9 +99,6 @@ function HomePageContent() {
         </>
       )}
 
-      <section className={styles.downloadSection}>
-        <AppDownloadBanner />
-      </section>
     </AppShell>
   );
 }

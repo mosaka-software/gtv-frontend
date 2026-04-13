@@ -3,12 +3,17 @@
 import { createContext, useContext } from 'react';
 import type { Series, Episode } from '@guillotine/shared';
 
+export interface PendingUpload {
+  title: string;
+}
+
 export interface SeriesPageContextValue {
   series: Series;
   episodes: Episode[];
   coverUrl: string | null;
   similarSeries: Series[];
   similarThumbnails: Record<string, string>;
+  pendingUpload: PendingUpload | null;
 }
 
 const SeriesPageContext = createContext<SeriesPageContextValue | null>(null);
