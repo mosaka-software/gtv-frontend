@@ -59,14 +59,12 @@ export function Footer() {
                                     </span>
                                 </li>
                                 <li>
-                                    <a
-                                        href="https://github.com/guillotinethestartup/gtv-frontend/issues"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="text-guillotine-text text-base hover:text-guillotine-accent transition-colors"
-                                    >
+                                    <span className="text-guillotine-text-secondary/50 text-base flex items-center gap-2 cursor-default select-none">
                                         File a Bug
-                                    </a>
+                                        <span className="text-[10px] font-semibold uppercase tracking-wider border border-guillotine-border rounded px-1.5 py-0.5">
+                                            Soon
+                                        </span>
+                                    </span>
                                 </li>
                             </ul>
                         </div>
