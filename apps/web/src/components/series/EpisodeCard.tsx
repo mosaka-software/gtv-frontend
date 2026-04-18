@@ -20,7 +20,7 @@ export function EpisodeCard({ episode, isOwner, isCheckingOut, onClick }: Episod
     const renderBadge = () => {
         if (isOwner) {
             return (
-                <span className="text-[11px] px-2 py-0.5 rounded-full bg-white/10 text-white/60 flex items-center gap-1">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 text-white/60 flex items-center gap-1">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-3 h-3">
                         <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
                         <circle cx="12" cy="12" r="3" />
@@ -32,7 +32,7 @@ export function EpisodeCard({ episode, isOwner, isCheckingOut, onClick }: Episod
 
         if (isPurchasable) {
             return (
-                <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-guillotine-accent text-guillotine-bg font-semibold">
+                <span className="text-xs px-2.5 py-0.5 rounded-full bg-guillotine-accent text-guillotine-bg font-semibold">
                     {isCheckingOut ? 'Loading…' : `Buy · ${formatPrice(episode.price!, episode.currency)}`}
                 </span>
             );
@@ -40,22 +40,22 @@ export function EpisodeCard({ episode, isOwner, isCheckingOut, onClick }: Episod
 
         if (episode.released) {
             // User has access (purchased or free)
-            return <span className="text-[11px] px-2 py-0.5 rounded-full bg-guillotine-accent/15 text-guillotine-accent">Available</span>;
+            return <span className="text-xs px-2 py-0.5 rounded-full bg-guillotine-accent/15 text-guillotine-accent">Available</span>;
         }
 
         switch (episode.release_type) {
             case ReleaseType.DATE:
                 return (
-                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-yellow-500/15 text-yellow-400">
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-yellow-500/15 text-yellow-400">
                         {releaseKwargs.scheduled_release_ts
                             ? formatScheduledDate(releaseKwargs.scheduled_release_ts)
                             : 'Scheduled'}
                     </span>
                 );
             case ReleaseType.FUNDRAISE:
-                return <span className="text-[11px] px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-400">Fundraising</span>;
+                return <span className="text-xs px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-400">Fundraising</span>;
             case ReleaseType.UNRELEASED:
-                return <span className="text-[11px] px-2 py-0.5 rounded-full bg-guillotine-text-secondary/15 text-guillotine-text-secondary">Coming Soon</span>;
+                return <span className="text-xs px-2 py-0.5 rounded-full bg-guillotine-text-secondary/15 text-guillotine-text-secondary">Coming Soon</span>;
             default:
                 return null;
         }
