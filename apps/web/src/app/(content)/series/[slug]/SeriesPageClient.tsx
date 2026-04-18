@@ -1,13 +1,16 @@
 'use client';
 
+import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
+import { useSearchParams, useRouter } from 'next/navigation';
 import type { Series } from '@guillotine/shared';
 import { AppShell } from '@/components/layout/AppShell';
 import { SeriesHero } from '@/components/series/SeriesHero';
 import { Skeleton } from '@/components/shared/Skeleton';
 import { SeriesPageProvider } from '@/components/series/SeriesPageContext';
 import { WIDGET_COMPONENTS } from '@/components/series/widgets';
+import { GuestPurchaseBanner } from '@/components/series/GuestPurchaseBanner';
 import { useAuthContext } from '@/providers/AuthProvider';
 import { useSeriesPage } from './useSeriesPage';
 
@@ -34,6 +37,40 @@ const MD_COL_SPAN: Record<number, string> = {
   12: 'md:col-span-12',
 };
 
+// Separated so useSearchParams is inside a Suspense boundary
+function PurchaseBannerGate({ series }: { series: Series }) {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+
+  const isGuestPurchaseSuccess =
+    searchParams.get('purchase_success') === '1' && searchParams.get('guest') === '1';
+  const purchasedEpisodeId = searchParams.get('episode_id');
+
+  const [showBanner, setShowBanner] = useState(isGuestPurchaseSuccess);
+
+  useEffect(() => {
+    if (!isGuestPurchaseSuccess) return;
+    try { sessionStorage.removeItem('gtv_guest_checkout_id'); } catch { /* no-op */ }
+    const clean = new URL(window.location.href);
+    clean.searchParams.delete('purchase_success');
+    clean.searchParams.delete('guest');
+    clean.searchParams.delete('episode_id');
+    clean.searchParams.delete('session_id');
+    router.replace(clean.pathname + (clean.search || ''), { scroll: false });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (!showBanner) return null;
+
+  return (
+    <GuestPurchaseBanner
+      seriesSlug={series.slug}
+      episodeId={purchasedEpisodeId}
+      onDismiss={() => setShowBanner(false)}
+    />
+  );
+}
+
 export function SeriesPageClient({ series }: SeriesPageClientProps) {
   const { userId } = useAuthContext();
   const isOwner = !!userId && userId === series.owner_id;
@@ -48,6 +85,9 @@ export function SeriesPageClient({ series }: SeriesPageClientProps) {
 
   return (
     <AppShell heroMode>
+      <Suspense>
+        <PurchaseBannerGate series={series} />
+      </Suspense>
       <SeriesPageProvider
         value={{ series, episodes: displayEpisodes, coverUrl, similarSeries, similarThumbnails, pendingUpload: isOwner ? (pendingUpload ?? null) : null }}
       >

@@ -2,6 +2,7 @@ export { paymentService } from './payment.service';
 export type {
     ContentType,
     CreateCheckoutSessionPayload,
+    CreateGuestCheckoutSessionPayload,
     CheckoutSessionResponse,
 } from './payment.service';
 export { onboardingService } from './onboarding.service';

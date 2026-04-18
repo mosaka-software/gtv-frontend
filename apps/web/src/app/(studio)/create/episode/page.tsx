@@ -12,11 +12,6 @@ import type { UploadState } from '@/hooks/useVideoUpload';
 import type { DropdownOption } from '@/hooks/useSeriesOptions';
 import { styles } from './CreateEpisodePage.styles';
 
-const CURRENCY_OPTIONS = [
-  { label: 'USD', value: 'usd' },
-  { label: 'EUR', value: 'eur' },
-  { label: 'GBP', value: 'gbp' },
-];
 
 function DropZone({
   onFile,
@@ -271,13 +266,9 @@ function CreateEpisodePageContent() {
                     onChange={(e) => state.setPrice(e.target.value)}
                   />
                 </div>
-                <div className={`${styles.fieldGroup} w-32`}>
-                  <SelectDropdown
-                    label="Currency"
-                    value={state.currency}
-                    options={CURRENCY_OPTIONS}
-                    onChange={state.setCurrency}
-                  />
+                <div className={`${styles.fieldGroup} w-20`}>
+                  <label className={styles.label}>Currency</label>
+                  <span className="text-sm text-guillotine-text-secondary">USD</span>
                 </div>
               </div>
             )}
