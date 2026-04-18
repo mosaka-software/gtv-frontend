@@ -8,16 +8,41 @@ interface EpisodeCardProps {
     episode: Episode;
     seriesSlug: string;
     isOwner?: boolean;
+    isCheckingOut?: boolean;
     onClick: () => void;
 }
 
-export function EpisodeCard({ episode, isOwner, onClick }: EpisodeCardProps) {
+export function EpisodeCard({ episode, isOwner, isCheckingOut, onClick }: EpisodeCardProps) {
     const releaseKwargs = parseReleaseKwargs(episode.release_kwargs);
 
-    const renderReleaseBadge = () => {
+    const isPurchasable = episode.released && !episode.has_access && !!episode.price && episode.price > 0;
+
+    const renderBadge = () => {
+        if (isOwner) {
+            return (
+                <span className="text-[11px] px-2 py-0.5 rounded-full bg-white/10 text-white/60 flex items-center gap-1">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-3 h-3">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                        <circle cx="12" cy="12" r="3" />
+                    </svg>
+                    Watch
+                </span>
+            );
+        }
+
+        if (isPurchasable) {
+            return (
+                <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-guillotine-accent text-guillotine-bg font-semibold">
+                    {isCheckingOut ? 'Loading…' : `Buy · ${formatPrice(episode.price!, episode.currency)}`}
+                </span>
+            );
+        }
+
         if (episode.released) {
+            // User has access (purchased or free)
             return <span className="text-[11px] px-2 py-0.5 rounded-full bg-guillotine-accent/15 text-guillotine-accent">Available</span>;
         }
+
         switch (episode.release_type) {
             case ReleaseType.DATE:
                 return (
@@ -43,36 +68,19 @@ export function EpisodeCard({ episode, isOwner, onClick }: EpisodeCardProps) {
             transition={{ type: 'spring', stiffness: 400, damping: 25 }}
             onClick={onClick}
         >
-                <div className="flex items-start justify-between gap-4">
-                    <div className="flex-1 min-w-0">
-                        <h3 className="font-semibold text-guillotine-text truncate">
-                            {episode.title}
-                        </h3>
-                        <p className="text-sm text-guillotine-text-secondary mt-1 line-clamp-2">
-                            {episode.description}
-                        </p>
-                    </div>
-                    <div className="flex flex-col items-end gap-2 shrink-0">
-                        {isOwner ? (
-                            <span className="text-[11px] px-2 py-0.5 rounded-full bg-white/10 text-white/60 flex items-center gap-1">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-3 h-3">
-                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                                    <circle cx="12" cy="12" r="3" />
-                                </svg>
-                                Watch
-                            </span>
-                        ) : (
-                            <>
-                                {renderReleaseBadge()}
-                                {episode.price != null && episode.price > 0 && (
-                                    <span className="text-sm font-medium text-guillotine-text">
-                                        {formatPrice(episode.price, episode.currency)}
-                                    </span>
-                                )}
-                            </>
-                        )}
-                    </div>
+            <div className="flex items-start justify-between gap-4">
+                <div className="flex-1 min-w-0">
+                    <h3 className="font-semibold text-guillotine-text truncate">
+                        {episode.title}
+                    </h3>
+                    <p className="text-sm text-guillotine-text-secondary mt-1 line-clamp-2">
+                        {episode.description}
+                    </p>
                 </div>
-            </motion.div>
+                <div className="flex flex-col items-end gap-2 shrink-0">
+                    {renderBadge()}
+                </div>
+            </div>
+        </motion.div>
     );
 }

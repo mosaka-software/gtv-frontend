@@ -12,7 +12,7 @@ export type { TusUploadCredentials } from './services/video';
 export { profileService } from './services/profile';
 export type { Profile } from './services/profile';
 export { paymentService, onboardingService } from './services/payment';
-export type { ContentType, CreateCheckoutSessionPayload, CheckoutSessionResponse, ConnectAccountResponse, ConnectStatusResponse, ConnectRedirectOptions } from './services/payment';
+export type { ContentType, CreateCheckoutSessionPayload, CreateGuestCheckoutSessionPayload, CheckoutSessionResponse, ConnectAccountResponse, ConnectStatusResponse, ConnectRedirectOptions } from './services/payment';
 
 // Hooks
 export { useAuth } from './hooks/useAuth';

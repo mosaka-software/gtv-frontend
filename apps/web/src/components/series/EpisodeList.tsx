@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import type { Episode } from '@guillotine/shared';
+import { paymentService } from '@guillotine/shared';
 import { EpisodeCard } from './EpisodeCard';
 import { VideoPlayerModal } from './VideoPlayerModal';
 import { useSeriesPageContext } from './SeriesPageContext';
@@ -32,6 +33,59 @@ export function EpisodeList({ episodes, seriesSlug }: EpisodeListProps) {
     const { userId } = useAuthContext();
     const isOwner = !!userId && userId === series.owner_id;
     const [activeEpisode, setActiveEpisode] = useState<Episode | null>(null);
+    const [checkingOutId, setCheckingOutId] = useState<number | null>(null);
+
+    const handleEpisodeClick = async (episode: Episode) => {
+        const isPurchasable = episode.released && !episode.has_access && !!episode.price && episode.price > 0;
+
+        if (!isOwner && isPurchasable) {
+            setCheckingOutId(episode.id);
+            try {
+                const origin = window.location.origin;
+                const successUrl = `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`;
+                const cancelUrl = `${origin}/series/${seriesSlug}`;
+
+                let checkout_url: string;
+                if (userId) {
+                    ({ checkout_url } = await paymentService.createCheckoutSession({
+                        customer_id: userId,
+                        creator_id: series.owner_id,
+                        series_id: episode.series_id,
+                        content_id: episode.id,
+                        content_type: 'episode',
+                        title: episode.title,
+                        price: episode.price!,
+                        currency: episode.currency,
+                        success_url: successUrl,
+                        cancel_url: cancelUrl,
+                    }));
+                } else {
+                    const guestId = `guest_${crypto.randomUUID()}`;
+                    sessionStorage.setItem('gtv_guest_checkout_id', guestId);
+                    ({ checkout_url } = await paymentService.createGuestCheckoutSession({
+                        guest_id: guestId,
+                        creator_id: series.owner_id,
+                        series_id: episode.series_id,
+                        content_id: episode.id,
+                        content_type: 'episode',
+                        title: episode.title,
+                        price: episode.price!,
+                        currency: episode.currency,
+                        success_url: `${successUrl}&guest=1`,
+                        cancel_url: cancelUrl,
+                    }));
+                }
+                window.location.href = checkout_url;
+            } catch {
+                // Fall back to the modal on error (e.g. Stripe not connected)
+                setCheckingOutId(null);
+                setActiveEpisode(episode);
+            }
+            return;
+        }
+
+        setActiveEpisode(episode);
+    };
 
     const showPending = isOwner && !!pendingUpload;
 
@@ -77,7 +131,8 @@ export function EpisodeList({ episodes, seriesSlug }: EpisodeListProps) {
                             episode={episode}
                             seriesSlug={seriesSlug}
                             isOwner={isOwner}
-                            onClick={() => setActiveEpisode(episode)}
+                            isCheckingOut={checkingOutId === episode.id}
+                            onClick={() => handleEpisodeClick(episode)}
                         />
                     </motion.div>
                 ))}
