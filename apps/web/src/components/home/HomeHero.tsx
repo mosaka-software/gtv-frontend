@@ -52,7 +52,7 @@ export function HomeHero({ series, thumbnailUrl }: HomeHeroProps) {
                 <p className="text-guillotine-text-secondary text-base md:text-lg max-w-xl mb-8 line-clamp-3">
                     {series.description}
                 </p>
-                <div className="flex items-center gap-5">
+                <div className="flex flex-wrap items-center gap-4">
                     <Link href={`/series/${series.slug}`}>
                         <motion.div
                             className="flex items-center gap-2.5 px-7 py-3 rounded-full bg-white text-black font-semibold text-sm tracking-wide cursor-pointer select-none"

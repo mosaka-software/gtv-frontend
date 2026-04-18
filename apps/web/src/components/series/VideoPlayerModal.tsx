@@ -60,10 +60,20 @@ export function VideoPlayerModal({ episode, series, seriesSlug, onClose }: Video
     return () => window.removeEventListener('keydown', handleKey);
   }, [onClose]);
 
-  // Prevent background scroll
+  // Prevent background scroll — preserves scroll position on iOS
   useEffect(() => {
+    const scrollY = window.scrollY;
     document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = ''; };
+    document.body.style.position = 'fixed';
+    document.body.style.width = '100%';
+    document.body.style.top = `-${scrollY}px`;
+    return () => {
+      document.body.style.overflow = '';
+      document.body.style.position = '';
+      document.body.style.width = '';
+      document.body.style.top = '';
+      window.scrollTo(0, scrollY);
+    };
   }, []);
 
   return (
@@ -76,11 +86,15 @@ export function VideoPlayerModal({ episode, series, seriesSlug, onClose }: Video
         transition={{ duration: 0.25 }}
         onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
       >
-        {/* Close button */}
+        {/* Close button — offset by safe-area inset so it's visible on notched devices */}
         <button
           onClick={onClose}
           aria-label="Close player"
-          className="absolute top-5 right-5 z-20 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white/70 hover:text-white transition-colors"
+          className="absolute z-20 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white/70 hover:text-white transition-colors"
+          style={{
+            top: 'calc(1.25rem + env(safe-area-inset-top))',
+            right: 'calc(1.25rem + env(safe-area-inset-right))',
+          }}
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
             <path d="M18 6L6 18M6 6l12 12" />
@@ -161,8 +175,11 @@ export function VideoPlayerModal({ episode, series, seriesSlug, onClose }: Video
           )}
         </div>
 
-        {/* Bottom info bar */}
-        <div className="px-6 pb-6 pt-3 flex items-end justify-between gap-4">
+        {/* Bottom info bar — pb accounts for home indicator on notched devices */}
+        <div
+          className="px-6 pt-3 flex items-end justify-between gap-4"
+          style={{ paddingBottom: 'calc(1.5rem + env(safe-area-inset-bottom))' }}
+        >
           <div className="min-w-0">
             {episode.season && (
               <p className="text-white/40 text-xs uppercase tracking-widest mb-1">
