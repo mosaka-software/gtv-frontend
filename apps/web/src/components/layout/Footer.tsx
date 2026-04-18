@@ -109,7 +109,7 @@ export function Footer() {
                     onClick={() => setOpenModal(null)}
                 >
                     <div
-                        className="relative bg-guillotine-bg-secondary border border-guillotine-border rounded-2xl p-8 max-w-sm w-full shadow-2xl"
+                        className="relative bg-guillotine-bg-secondary border border-guillotine-border rounded-2xl p-6 sm:p-8 max-w-sm w-full shadow-2xl max-h-[80vh] overflow-y-auto"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <button
