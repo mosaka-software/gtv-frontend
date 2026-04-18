@@ -1,7 +1,6 @@
 "use client";
 
 import { Suspense } from "react";
-import { AuthOverlay } from "@/components/home/AuthOverlay";
 import { ContentShelf } from "@/components/home/ContentShelf";
 import { HomeHero } from "@/components/home/HomeHero";
 import { SeriesCard } from "@/components/home/SeriesCard";
@@ -19,7 +18,7 @@ export default function HomePage() {
 }
 
 function HomePageContent() {
-  const { isAuthed, allSeries, featured, loading, thumbnails, searchQuery, filteredSeries } = useHomePage();
+  const { allSeries, featured, loading, thumbnails, searchQuery, filteredSeries } = useHomePage();
 
   const isSearching = !!searchQuery;
 
@@ -56,9 +55,7 @@ function HomePageContent() {
         </div>
       ) : (
         <>
-          {!isAuthed && <AuthOverlay />}
-
-          <div className={!isAuthed ? styles.blurredContent : undefined}>
+          <div>
             {featured && (
               <HomeHero
                 series={featured}
