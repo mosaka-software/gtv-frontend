@@ -54,8 +54,8 @@ export function GuestPurchaseBanner({ seriesSlug, episodeId, onDismiss }: GuestP
         </h2>
         <p className="text-sm text-guillotine-text-secondary leading-relaxed mb-6">
           The episode is yours. We&apos;ve created a Guillotine account for you —
-          check your email to set a password and sign in to watch. No rush,
-          it&apos;ll be waiting for you whenever you&apos;re ready.
+          check your email to set a password, then sign in to watch. Or sign in
+          right now if you already have an account with that email.
         </p>
 
         <div className="flex flex-col gap-2.5">
@@ -69,7 +69,7 @@ export function GuestPurchaseBanner({ seriesSlug, episodeId, onDismiss }: GuestP
             className="w-full py-2 text-sm text-guillotine-text-secondary hover:text-guillotine-text transition-colors"
             onClick={onDismiss}
           >
-            I&apos;ll check my email later
+            I&apos;ll set my password later
           </button>
         </div>
       </motion.div>
