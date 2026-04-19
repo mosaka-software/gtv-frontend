@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useScrollPosition } from '@/hooks/useScrollPosition';
+import { analyticsService } from '@guillotine/shared';
 
 export function useNavHeader() {
   const router = useRouter();
@@ -32,6 +33,7 @@ export function useNavHeader() {
   function handleSearchChange(value: string) {
     if (value) {
       router.push(`${pathname}?q=${encodeURIComponent(value)}`);
+      analyticsService.track('search_query', { query: value });
     } else {
       router.push(pathname);
     }

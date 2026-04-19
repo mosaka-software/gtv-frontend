@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import type { Episode, Series } from '@guillotine/shared';
-import { episodeService } from '@guillotine/shared';
+import { episodeService, analyticsService } from '@guillotine/shared';
 import { useAuthContext } from '@/providers/AuthProvider';
 import { getSeriesGradient } from '@/lib/seriesGradient';
 
@@ -16,6 +16,7 @@ export function useEpisodePage(episode: Episode, series: Series | null) {
         if (canPlay && userId) {
             setUrlLoading(true);
             setUrlError(false);
+            analyticsService.track('episode_play', { episode_id: episode.id, series_id: series?.id }, userId);
             episodeService
                 .getEpisodePlaybackUri(episode.id)
                 .then((res) => setPlaybackUrl(res.url))
