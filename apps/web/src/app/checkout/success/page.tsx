@@ -20,18 +20,14 @@ function CheckoutSuccessContent() {
                     {showGuestBanner ? (
                         <>
                             <p className={styles.body}>
-                                Your purchase is confirmed. We created a Guillotine account for you — check your email to sign in and start watching.
+                                The episode is yours. We&apos;ve created a Guillotine account for you — check your email to set a password, then sign in to watch. Or sign in right now if you already have an account with that email.
                             </p>
-                            <p className="text-xs text-guillotine-text-secondary mb-6">
-                                Already have an account with that email?{' '}
-                                <button
-                                    onClick={() => router.push('/sign-in')}
-                                    className="text-guillotine-accent hover:underline"
-                                >
-                                    Sign in
-                                </button>
-                                {' '}and your purchase will be there.
-                            </p>
+                            <button
+                                onClick={() => router.push('/sign-in')}
+                                className="w-full py-2.5 rounded-lg bg-guillotine-accent text-black text-sm font-semibold hover:opacity-90 transition-opacity mb-2"
+                            >
+                                Sign in &amp; watch now
+                            </button>
                         </>
                     ) : (
                         <p className={styles.body}>
