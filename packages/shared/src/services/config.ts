@@ -14,20 +14,8 @@ interface RequestOptions {
 async function getAuthHeaders(): Promise<Record<string, string>> {
     const supabase = getSupabase();
     const { data } = await supabase.auth.getSession();
-    const session = data.session;
-    if (!session) return {};
-
-    // If the access token has expired or expires within 30 s, refresh it before
-    // sending the request. getSession() returns the cached session without
-    // refreshing it, so an expired token would reach the backend and be rejected.
-    const nowSeconds = Math.floor(Date.now() / 1000);
-    if (session.expires_at && session.expires_at < nowSeconds + 30) {
-        const { data: refreshed } = await supabase.auth.refreshSession();
-        const freshToken = refreshed.session?.access_token;
-        return freshToken ? { Authorization: `Bearer ${freshToken}` } : {};
-    }
-
-    return { Authorization: `Bearer ${session.access_token}` };
+    const token = data.session?.access_token;
+    return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
 async function request<T>(

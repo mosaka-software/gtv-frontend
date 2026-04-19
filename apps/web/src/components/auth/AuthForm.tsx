@@ -2,7 +2,8 @@
 
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { styles } from './AuthForm.styles';
+import { GlassCard } from '@/components/shared/GlassCard';
+import { Button } from '@/components/shared/Button';
 
 interface AuthFormProps {
     mode: 'sign-in' | 'sign-up';
@@ -28,61 +29,71 @@ export function AuthForm({ mode, onSubmit }: AuthFormProps) {
     };
 
     return (
-        <div className={styles.root}>
-            <h1 className={styles.title}>
-                {mode === 'sign-in' ? 'Sign In' : 'Sign Up'}
+        <GlassCard className="w-full max-w-md p-8">
+            <h1 className="text-2xl font-bold mb-6">
+                {mode === 'sign-in' ? 'Sign In' : 'Create Account'}
             </h1>
 
-            <form onSubmit={handleSubmit} className={styles.fieldGroup}>
+            <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                    <label className={styles.label}>Email</label>
+                    <label className="block text-sm text-guillotine-text-secondary mb-1.5">
+                        Email
+                    </label>
                     <input
                         type="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         required
-                        className={styles.input}
+                        className="w-full px-4 py-3 rounded-xl bg-guillotine-bg border border-guillotine-border text-guillotine-text placeholder-guillotine-text-secondary focus:outline-none focus:border-guillotine-accent transition-colors"
                         placeholder="you@example.com"
                     />
                 </div>
 
                 <div>
-                    <label className={styles.label}>Password</label>
+                    <label className="block text-sm text-guillotine-text-secondary mb-1.5">
+                        Password
+                    </label>
                     <input
                         type="password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         required
                         minLength={6}
-                        className={styles.input}
+                        className="w-full px-4 py-3 rounded-xl bg-guillotine-bg border border-guillotine-border text-guillotine-text placeholder-guillotine-text-secondary focus:outline-none focus:border-guillotine-accent transition-colors"
                         placeholder="••••••••"
                     />
                 </div>
 
-                {error && <p className={styles.error}>{error}</p>}
+                {error && (
+                    <p className="text-red-400 text-sm">{error}</p>
+                )}
 
-                <button type="submit" disabled={isLoading} className={styles.submitBtn}>
+                <Button type="submit" disabled={isLoading} className="w-full">
                     {isLoading
                         ? 'Loading...'
                         : mode === 'sign-in'
                             ? 'Sign In'
                             : 'Create Account'}
-                </button>
+                </Button>
             </form>
 
-            <p className={styles.footer}>
+            <p className="mt-6 text-center text-sm text-guillotine-text-secondary">
                 {mode === 'sign-in' ? (
                     <>
                         Don&apos;t have an account?{' '}
-                        <Link href="/sign-up" className={styles.footerLink}>Sign up</Link>
+                        <Link href="/sign-up" className="text-guillotine-accent hover:text-guillotine-accent-hover transition-colors">
+                            Sign up
+                        </Link>
                     </>
                 ) : (
                     <>
                         Already have an account?{' '}
-                        <Link href="/sign-in" className={styles.footerLink}>Sign in</Link>
+                        <Link href="/sign-in" className="text-guillotine-accent hover:text-guillotine-accent-hover transition-colors">
+                            Sign in
+                        </Link>
                     </>
                 )}
             </p>
-        </div>
+        </GlassCard>
     );
 }
