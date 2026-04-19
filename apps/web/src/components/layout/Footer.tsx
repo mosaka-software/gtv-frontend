@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-type ModalType = 'about' | 'community' | null;
+type ModalType = 'about' | 'community' | 'contact' | null;
 
 export function Footer() {
     const [openModal, setOpenModal] = useState<ModalType>(null);
@@ -54,9 +54,12 @@ export function Footer() {
                             </h3>
                             <ul className="space-y-4">
                                 <li>
-                                    <span className="text-guillotine-text text-base cursor-default">
+                                    <button
+                                        onClick={() => setOpenModal('contact')}
+                                        className="text-guillotine-text text-base hover:text-guillotine-accent transition-colors"
+                                    >
                                         Contact Us
-                                    </span>
+                                    </button>
                                 </li>
                                 <li>
                                     <span className="text-guillotine-text-secondary/50 text-base flex items-center gap-2 cursor-default select-none">
@@ -126,6 +129,21 @@ export function Footer() {
                             <p className="text-guillotine-text text-base leading-relaxed pr-4">
                                 We&apos;re Mac and Lani. We&apos;re chopping shit up at Guillotine.
                             </p>
+                        )}
+
+                        {openModal === 'contact' && (
+                            <div className="space-y-3 pr-4">
+                                <h2 className="text-guillotine-text font-semibold text-lg">Contact Us</h2>
+                                <p className="text-guillotine-text-secondary text-sm leading-relaxed">
+                                    Have a question or just want to say hi? Email us at:
+                                </p>
+                                <a
+                                    href="mailto:guillotinethestartup@gmail.com"
+                                    className="block text-guillotine-accent hover:text-guillotine-accent-hover transition-colors text-sm font-medium break-all"
+                                >
+                                    guillotinethestartup@gmail.com
+                                </a>
+                            </div>
                         )}
 
                         {openModal === 'community' && (
