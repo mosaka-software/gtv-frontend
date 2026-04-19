@@ -56,6 +56,16 @@ export const styles = {
   toggleSwitchOn: 'appearance-toggle-on bg-guillotine-accent/70',
   comingSoonBadge: 'text-[9px] font-semibold uppercase tracking-wider text-guillotine-text-secondary border border-white/15 rounded px-1.5 py-0.5 leading-none',
 
+  // Sections panel (film mode)
+  sectionsList: 'flex flex-col gap-1.5 mb-3',
+  sectionRow: 'flex items-center gap-2',
+  sectionLabelBtn: 'flex-1 text-sm text-guillotine-text text-left hover:text-guillotine-accent transition-colors truncate',
+  sectionEditInput: 'flex-1 rounded-md bg-white/5 border border-guillotine-accent/40 px-2 py-0.5 text-sm text-guillotine-text focus:outline-none',
+  sectionRemoveBtn: 'text-xs text-guillotine-text-secondary/40 hover:text-red-400 transition-colors shrink-0',
+  addSectionRow: 'flex items-center gap-2 mt-3',
+  addSectionInput: 'min-w-0 flex-1 rounded-md bg-white/5 border border-white/10 px-3 py-1.5 text-sm text-guillotine-text placeholder:text-guillotine-text-secondary/40 focus:outline-none focus:border-white/25',
+  addSectionBtn: 'shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium border border-white/10 bg-white/5 text-guillotine-text hover:bg-white/10 transition-colors disabled:opacity-40 disabled:cursor-not-allowed',
+
   // Sticky save bar — visibility controlled via inline styles to avoid Tailwind class conflicts
   saveBar: [
     'fixed bottom-6 left-1/2 z-50',
