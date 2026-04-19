@@ -1,7 +1,7 @@
-import { useMemo } from "react";
+import { useMemo, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { useQueries } from "@tanstack/react-query";
-import { seriesService } from "@guillotine/shared";
+import { seriesService, analyticsService } from "@guillotine/shared";
 import { useAuthContext } from "@/providers/AuthProvider";
 import { useAllSeries } from "@/queries/useSeries";
 import { MOCK_SERIES, MOCK_THUMBNAILS } from "../(content)/series/[slug]/mock-data";
@@ -12,6 +12,10 @@ export function useHomePage() {
   const { userId, isLoading: authLoading } = useAuthContext();
   const isAuthed = !!userId;
   const searchParams = useSearchParams();
+
+  useEffect(() => {
+    analyticsService.track('page_view', { page: '/' }, userId);
+  }, [userId]);
   const searchQuery = searchParams.get("q") ?? "";
 
   const { data: apiSeries, isLoading: seriesLoading } = useAllSeries({
