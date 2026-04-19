@@ -18,6 +18,7 @@ export interface UseSeriesPageResult {
   similarSeries: Series[];
   similarThumbnails: Record<string, string>;
   pageConfig: PageConfig;
+  template: SeriesTemplate;
   pendingUpload: PendingUpload | null;
 }
 
@@ -86,10 +87,8 @@ export function useSeriesPage(seriesId: number, seriesTitle?: string) {
     return map;
   }, [similarDisplayQueries, similarSeries]);
 
-  const pageConfig = parsePageConfig(
-    display?.page_config ?? null,
-    (display?.template as SeriesTemplate) ?? 'series',
-  );
+  const template: SeriesTemplate = (display?.template as SeriesTemplate) ?? 'series';
+  const pageConfig = parsePageConfig(display?.page_config ?? null, template);
 
   return {
     displayEpisodes: episodes ?? [],
@@ -98,6 +97,7 @@ export function useSeriesPage(seriesId: number, seriesTitle?: string) {
     similarSeries,
     similarThumbnails,
     pageConfig,
+    template,
     pendingUpload,
   };
 }

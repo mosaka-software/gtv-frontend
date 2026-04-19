@@ -2,6 +2,7 @@
 
 import { createContext, useContext } from 'react';
 import type { Series, Episode } from '@guillotine/shared';
+import type { SeriesTemplate } from '@/components/contentManagement/types';
 
 export interface PendingUpload {
   title: string;
@@ -14,6 +15,7 @@ export interface SeriesPageContextValue {
   similarSeries: Series[];
   similarThumbnails: Record<string, string>;
   pendingUpload: PendingUpload | null;
+  template: SeriesTemplate;
 }
 
 const SeriesPageContext = createContext<SeriesPageContextValue | null>(null);

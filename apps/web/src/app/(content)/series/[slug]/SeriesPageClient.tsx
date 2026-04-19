@@ -7,6 +7,8 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import type { Series } from '@guillotine/shared';
 import { AppShell } from '@/components/layout/AppShell';
 import { SeriesHero } from '@/components/series/SeriesHero';
+import { FilmSpotlight } from '@/components/series/FilmSpotlight';
+import { VideoSectionWidget } from '@/components/series/widgets/VideoSectionWidget';
 import { Skeleton } from '@/components/shared/Skeleton';
 import { SeriesPageProvider } from '@/components/series/SeriesPageContext';
 import { WIDGET_COMPONENTS } from '@/components/series/widgets';
@@ -71,14 +73,80 @@ function PurchaseBannerGate({ series }: { series: Series }) {
   );
 }
 
+const manageButton = (seriesId: number, label: string) => (
+  <div className="absolute top-16 right-5 md:right-10 z-20">
+    <Link href={`/studio/${seriesId}`}>
+      <motion.div
+        className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/50 backdrop-blur-md border border-white/15 text-xs font-medium text-white/70 hover:text-white hover:border-white/30 transition-colors cursor-pointer select-none"
+        whileHover={{ scale: 1.04 }}
+        whileTap={{ scale: 0.96 }}
+        transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5 shrink-0">
+          <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+          <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
+        </svg>
+        {label}
+      </motion.div>
+    </Link>
+  </div>
+);
+
 export function SeriesPageClient({ series }: SeriesPageClientProps) {
   const { userId } = useAuthContext();
   const isOwner = !!userId && userId === series.owner_id;
 
-  const { displayEpisodes, showSkeleton, coverUrl, similarSeries, similarThumbnails, pageConfig, pendingUpload } =
-    useSeriesPage(series.id);
+  const { displayEpisodes, showSkeleton, coverUrl, similarSeries, similarThumbnails, pageConfig, template, pendingUpload } =
+    useSeriesPage(series.id, series.title);
 
-  // Non-hero widgets, ordered by their position in the saved layout (y → x)
+  const contextValue = {
+    series,
+    episodes: displayEpisodes,
+    coverUrl,
+    similarSeries,
+    similarThumbnails,
+    pendingUpload: isOwner ? (pendingUpload ?? null) : null,
+    template,
+  };
+
+  // ── Film layout ──────────────────────────────────────────────────────────
+  if (template === 'film') {
+    const videoSections = pageConfig.widgets
+      .filter((w) => w.type === 'video_section')
+      .sort((a, b) => a.y - b.y);
+
+    return (
+      <AppShell heroMode>
+        <Suspense>
+          <PurchaseBannerGate series={series} />
+        </Suspense>
+        <SeriesPageProvider value={contextValue}>
+          <div className="relative">
+            <FilmSpotlight />
+            {isOwner && manageButton(series.id, 'Manage Film')}
+          </div>
+
+          {showSkeleton ? (
+            <div className="max-w-[1400px] mx-auto px-5 md:px-10 py-10 space-y-8">
+              {[1, 2].map((i) => (
+                <Skeleton key={i} className="h-40 rounded-xl" />
+              ))}
+            </div>
+          ) : (
+            videoSections.map((w) => (
+              <VideoSectionWidget
+                key={w.id}
+                label={w.config?.label ?? 'More'}
+                season={w.config?.season ?? ''}
+              />
+            ))
+          )}
+        </SeriesPageProvider>
+      </AppShell>
+    );
+  }
+
+  // ── Series / podcast / custom layout ────────────────────────────────────
   const contentWidgets = pageConfig.widgets
     .filter((w) => w.type !== 'hero')
     .sort((a, b) => a.y - b.y || a.x - b.x);
@@ -88,29 +156,10 @@ export function SeriesPageClient({ series }: SeriesPageClientProps) {
       <Suspense>
         <PurchaseBannerGate series={series} />
       </Suspense>
-      <SeriesPageProvider
-        value={{ series, episodes: displayEpisodes, coverUrl, similarSeries, similarThumbnails, pendingUpload: isOwner ? (pendingUpload ?? null) : null }}
-      >
+      <SeriesPageProvider value={contextValue}>
         <div className="relative">
           <SeriesHero series={series} thumbnailUrl={coverUrl ?? undefined} />
-          {isOwner && (
-            <div className="absolute top-16 right-5 md:right-10 z-20">
-              <Link href={`/studio/${series.id}`}>
-                <motion.div
-                  className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/50 backdrop-blur-md border border-white/15 text-xs font-medium text-white/70 hover:text-white hover:border-white/30 transition-colors cursor-pointer select-none"
-                  whileHover={{ scale: 1.04 }}
-                  whileTap={{ scale: 0.96 }}
-                  transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5 shrink-0">
-                    <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
-                    <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
-                  </svg>
-                  Manage Series
-                </motion.div>
-              </Link>
-            </div>
-          )}
+          {isOwner && manageButton(series.id, 'Manage Series')}
         </div>
 
         <section className="max-w-[1400px] mx-auto px-5 md:px-10 py-10 pb-16">
@@ -127,14 +176,13 @@ export function SeriesPageClient({ series }: SeriesPageClientProps) {
                 if (!Widget) return null;
                 const mdSpan = MD_COL_SPAN[w.w] ?? 'md:col-span-6';
                 return (
-                  <div key={w.type} className={`col-span-12 ${mdSpan}`}>
+                  <div key={w.id} className={`col-span-12 ${mdSpan}`}>
                     <Widget />
                   </div>
                 );
               })}
             </div>
           )}
-
         </section>
       </SeriesPageProvider>
     </AppShell>

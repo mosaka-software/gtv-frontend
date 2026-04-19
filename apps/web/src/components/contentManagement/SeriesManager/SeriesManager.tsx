@@ -14,9 +14,9 @@ interface SeriesManagerProps {
 }
 
 const TABS: { id: TabId; label: string }[] = [
-  { id: 'overview',    label: 'Overview'    },
-  { id: 'episodes',    label: 'Episodes'    },
-  { id: 'appearance',  label: 'Appearance'  },
+  { id: 'overview',   label: 'Overview'   },
+  { id: 'episodes',   label: 'Episodes'   },
+  { id: 'appearance', label: 'Appearance' },
 ];
 
 export function SeriesManager({ seriesId }: SeriesManagerProps) {
@@ -58,15 +58,19 @@ export function SeriesManager({ seriesId }: SeriesManagerProps) {
         <aside className={styles.sidebar}>
           <p className={styles.seriesTitle} title={series.title}>{series.title}</p>
 
-          {TABS.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`${styles.navBtn} ${activeTab === tab.id ? styles.navBtnActive : styles.navBtnInactive}`}
-            >
-              {tab.label}
-            </button>
-          ))}
+          {TABS.map((tab) => {
+            const label =
+              tab.id === 'episodes' && template === 'film' ? 'Film Content' : tab.label;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`${styles.navBtn} ${activeTab === tab.id ? styles.navBtnActive : styles.navBtnInactive}`}
+              >
+                {label}
+              </button>
+            );
+          })}
 
           <div className={styles.divider} />
 

@@ -9,7 +9,8 @@ import { styles } from './EpisodesTab.styles';
 
 export function EpisodesTab() {
   const state = useEpisodesTab();
-  const { series } = useSeriesManagerContext();
+  const { series, template } = useSeriesManagerContext();
+  const isFilm = template === 'film';
   const {
     seasons, groupedEpisodes, sectionKeys,
     editingEpisode, setEditingEpisode, deletingEpisodeId,
@@ -31,7 +32,7 @@ export function EpisodesTab() {
   return (
     <div>
       <div className={styles.headerRow}>
-        <h2 className={styles.title}>Episodes</h2>
+        <h2 className={styles.title}>{isFilm ? 'Film Content' : 'Episodes'}</h2>
         <div className={styles.headerActions}>
           <button className={styles.actionBtn} onClick={handleAddSeasonStart}>
             + Add Season
