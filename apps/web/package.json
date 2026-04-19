@@ -25,11 +25,17 @@
     "react-grid-layout": "^2.2.3"
   },
   "devDependencies": {
+    "@guillotine/dev-widget": "file:../../../dev-tools/claude-widget",
     "@tailwindcss/postcss": "^4.0.0",
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/react-syntax-highlighter": "^15.5.13",
     "dotenv-cli": "^8.0.0",
+    "html2canvas": "^1.4.1",
+    "react-markdown": "^10.1.0",
+    "react-syntax-highlighter": "^16.1.1",
+    "remark-gfm": "^4.0.1",
     "tailwindcss": "^4.0.0",
     "typescript": "^5.7.0"
   }

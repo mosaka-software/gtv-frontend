@@ -3,6 +3,7 @@ import { Anton } from 'next/font/google';
 import { QueryProvider } from '@/providers/QueryProvider';
 import { AuthProvider } from '@/providers/AuthProvider';
 import { ToastProvider } from '@/providers/ToastProvider';
+import { DevWidget } from '@/components/DevWidget';
 import '@/styles/globals.css';
 
 const anton = Anton({
@@ -30,6 +31,7 @@ export default function RootLayout({
                             <div className="min-h-screen flex flex-col">
                                 {children}
                             </div>
+                            <DevWidget />
                         </ToastProvider>
                     </AuthProvider>
                 </QueryProvider>
