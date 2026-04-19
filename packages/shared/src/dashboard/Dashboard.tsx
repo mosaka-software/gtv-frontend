@@ -1,0 +1,81 @@
+'use client';
+
+import { useQueryClient } from '@tanstack/react-query';
+import { useDashboard, type DashboardTab } from './useDashboard';
+import { PasswordGate } from './PasswordGate';
+import { UserMetricsTab } from './UserMetricsTab';
+import { RevenueTab } from './RevenueTab';
+import { HealthTab } from './HealthTab';
+import { styles } from './Dashboard.styles';
+
+const TABS: { id: DashboardTab; label: string }[] = [
+    { id: 'users', label: 'User Metrics' },
+    { id: 'revenue', label: 'Revenue' },
+    { id: 'health', label: 'System Health' },
+];
+
+export function Dashboard() {
+    const qc = useQueryClient();
+    const {
+        isAuthenticated,
+        passwordError,
+        activeTab,
+        setActiveTab,
+        handleAuthenticate,
+        userMetrics,
+        userLoading,
+        systemMetrics,
+        systemLoading,
+        revenueMetrics,
+        revenueLoading,
+    } = useDashboard();
+
+    function handleRefresh() {
+        qc.invalidateQueries({ queryKey: ['dashboard'] });
+    }
+
+    if (!isAuthenticated) {
+        return <PasswordGate onAuthenticated={handleAuthenticate} error={passwordError} />;
+    }
+
+    return (
+        <div className={styles.page}>
+            <header className={styles.header}>
+                <div>
+                    <p className={styles.wordmark}>Guillotine TV</p>
+                    <h1 className={styles.title}>Dashboard</h1>
+                </div>
+            </header>
+
+            <nav className={styles.tabBar}>
+                {TABS.map(tab => (
+                    <button
+                        key={tab.id}
+                        onClick={() => setActiveTab(tab.id)}
+                        className={`${styles.tab} ${activeTab === tab.id ? styles.tabActive : styles.tabInactive}`}
+                    >
+                        {tab.label}
+                    </button>
+                ))}
+            </nav>
+
+            <main className={styles.content}>
+                <div className={styles.refreshRow}>
+                    <button onClick={handleRefresh} className={styles.refreshBtn}>
+                        Refresh
+                    </button>
+                </div>
+
+                {activeTab === 'users' && (
+                    <UserMetricsTab data={userMetrics} loading={userLoading} />
+                )}
+                {activeTab === 'revenue' && (
+                    <RevenueTab data={revenueMetrics} loading={revenueLoading} />
+                )}
+                {activeTab === 'health' && (
+                    <HealthTab data={systemMetrics} loading={systemLoading} />
+                )}
+            </main>
+        </div>
+    );
+}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { analyticsService } from '@guillotine/shared';
 
 export function useCheckoutSuccess() {
     const router = useRouter();
@@ -14,7 +15,10 @@ export function useCheckoutSuccess() {
     useEffect(() => {
         if (!sessionId) {
             router.push('/');
+            return;
         }
+        // Track the completed purchase
+        analyticsService.track('subscription_start', { session_id: sessionId });
         // Clean up the guest checkout ID from sessionStorage — purchase is done
         if (isGuest) {
             sessionStorage.removeItem('gtv_guest_checkout_id');

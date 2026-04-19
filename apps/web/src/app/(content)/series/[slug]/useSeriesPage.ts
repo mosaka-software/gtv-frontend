@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect } from 'react';
 import { useQuery, useQueries } from '@tanstack/react-query';
-import { seriesService } from '@guillotine/shared';
+import { seriesService, analyticsService } from '@guillotine/shared';
 import type { Series, Episode } from '@guillotine/shared';
 import { useAuthContext } from '@/providers/AuthProvider';
 import { useEpisodes } from '@/queries/useEpisodes';
@@ -21,9 +21,14 @@ export interface UseSeriesPageResult {
   pendingUpload: PendingUpload | null;
 }
 
-export function useSeriesPage(seriesId: number) {
+export function useSeriesPage(seriesId: number, seriesTitle?: string) {
   const { userId } = useAuthContext();
   const { data: episodes, isLoading } = useEpisodes(seriesId, userId);
+
+  useEffect(() => {
+    analyticsService.track('series_view', { series_id: seriesId, series_title: seriesTitle ?? '' }, userId);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seriesId]);
 
   const pendingKey = `pending_upload_${seriesId}`;
   const [pendingUpload, setPendingUpload] = useState<PendingUpload | null>(() => {
