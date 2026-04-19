@@ -15,8 +15,7 @@ export const styles = {
     'rounded-xl border border-white/10 bg-white/[0.02] p-2 min-h-[300px]',
     // react-grid-layout item styles
     '[&_.react-grid-item.react-grid-placeholder]:bg-white/10 [&_.react-grid-item.react-grid-placeholder]:rounded-xl',
-    '[&_.react-resizable-handle]:opacity-30 [&_.react-grid-item:hover_.react-resizable-handle]:opacity-100',
-    '[&_.react-resizable-handle-se:after]:border-r-[rgba(130,140,220,0.7)] [&_.react-resizable-handle-se:after]:border-b-[rgba(130,140,220,0.7)]',
+    '[&_.react-resizable-handle]:opacity-50 [&_.react-grid-item:hover_.react-resizable-handle]:opacity-100',
   ].join(' '),
 
   // Widget placeholder cards in the editor
@@ -55,6 +54,16 @@ export const styles = {
   toggleSwitch: 'appearance-toggle relative shrink-0 w-9 h-5 rounded-full bg-white/15 transition-colors duration-200',
   toggleSwitchOn: 'appearance-toggle-on bg-guillotine-accent/70',
   comingSoonBadge: 'text-[9px] font-semibold uppercase tracking-wider text-guillotine-text-secondary border border-white/15 rounded px-1.5 py-0.5 leading-none',
+
+  // Sections panel (film mode)
+  sectionsList: 'flex flex-col gap-1.5 mb-3',
+  sectionRow: 'flex items-center gap-2',
+  sectionLabelBtn: 'flex-1 text-sm text-guillotine-text text-left hover:text-guillotine-accent transition-colors truncate',
+  sectionEditInput: 'flex-1 rounded-md bg-white/5 border border-guillotine-accent/40 px-2 py-0.5 text-sm text-guillotine-text focus:outline-none',
+  sectionRemoveBtn: 'text-xs text-guillotine-text-secondary/40 hover:text-red-400 transition-colors shrink-0',
+  addSectionRow: 'flex items-center gap-2 mt-3',
+  addSectionInput: 'min-w-0 flex-1 rounded-md bg-white/5 border border-white/10 px-3 py-1.5 text-sm text-guillotine-text placeholder:text-guillotine-text-secondary/40 focus:outline-none focus:border-white/25',
+  addSectionBtn: 'shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium border border-white/10 bg-white/5 text-guillotine-text hover:bg-white/10 transition-colors disabled:opacity-40 disabled:cursor-not-allowed',
 
   // Sticky save bar — visibility controlled via inline styles to avoid Tailwind class conflicts
   saveBar: [

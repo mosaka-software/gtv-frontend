@@ -1,0 +1,95 @@
+'use client';
+
+import { useState, useCallback, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { analyticsDashboardService } from '../services/analytics';
+
+export type DashboardTab = 'users' | 'revenue' | 'health';
+
+const SESSION_KEY = 'gtv_dashboard_pw';
+
+function getSavedPassword(): string | null {
+    if (typeof window === 'undefined') return null;
+    return sessionStorage.getItem(SESSION_KEY);
+}
+
+function savePassword(pw: string): void {
+    if (typeof window === 'undefined') return;
+    sessionStorage.setItem(SESSION_KEY, pw);
+}
+
+function clearPassword(): void {
+    if (typeof window === 'undefined') return;
+    sessionStorage.removeItem(SESSION_KEY);
+}
+
+export function useDashboard() {
+    const [password, setPassword] = useState<string | null>(getSavedPassword);
+    const [passwordError, setPasswordError] = useState(false);
+    const [activeTab, setActiveTab] = useState<DashboardTab>('users');
+
+    const isAuthenticated = !!password;
+
+    const {
+        data: userMetrics,
+        isLoading: userLoading,
+        error: userError,
+    } = useQuery({
+        queryKey: ['dashboard', 'users', password],
+        queryFn: () => analyticsDashboardService.getUserMetrics(password!),
+        enabled: isAuthenticated,
+        retry: false,
+        staleTime: 60_000,
+    });
+
+    const {
+        data: systemMetrics,
+        isLoading: systemLoading,
+    } = useQuery({
+        queryKey: ['dashboard', 'system', password],
+        queryFn: () => analyticsDashboardService.getSystemMetrics(password!),
+        enabled: isAuthenticated,
+        retry: false,
+        staleTime: 60_000,
+    });
+
+    const {
+        data: revenueMetrics,
+        isLoading: revenueLoading,
+    } = useQuery({
+        queryKey: ['dashboard', 'revenue', password],
+        queryFn: () => analyticsDashboardService.getRevenueMetrics(password!),
+        enabled: isAuthenticated,
+        retry: false,
+        staleTime: 60_000,
+    });
+
+    const handleAuthenticate = useCallback(async (pw: string) => {
+        setPasswordError(false);
+        setPassword(pw);
+        savePassword(pw);
+    }, []);
+
+    // If a query comes back 403, the password is wrong — clear and show error
+    useEffect(() => {
+        if (userError && (userError as Error).message?.includes('403')) {
+            clearPassword();
+            setPassword(null);
+            setPasswordError(true);
+        }
+    }, [userError]);
+
+    return {
+        isAuthenticated,
+        passwordError,
+        activeTab,
+        setActiveTab,
+        handleAuthenticate,
+        userMetrics,
+        userLoading,
+        systemMetrics,
+        systemLoading,
+        revenueMetrics,
+        revenueLoading,
+    };
+}

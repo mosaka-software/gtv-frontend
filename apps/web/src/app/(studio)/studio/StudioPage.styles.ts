@@ -16,6 +16,8 @@ export const styles = {
   manageSection: 'mb-12',
   manageCard: 'rounded-xl border border-white/10 bg-white/5 backdrop-blur-sm p-5',
   manageGrid: 'flex flex-row gap-4 md:gap-6 overflow-x-auto pb-2',
+  manageItemWrap: 'relative group/card shrink-0',
+  editBtn: 'absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-black/60 backdrop-blur-sm border border-white/20 flex items-center justify-center text-white opacity-100 md:opacity-0 group-hover/card:opacity-100 transition-opacity duration-200 hover:bg-black/80',
   emptyText: 'text-guillotine-text-secondary text-sm py-4',
 
   skeletonRow: 'flex flex-row gap-4 md:gap-6 pb-2',

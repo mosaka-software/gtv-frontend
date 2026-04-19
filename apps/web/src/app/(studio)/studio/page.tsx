@@ -55,11 +55,11 @@ export default function StudioPage() {
             ) : (
               <div className={styles.manageGrid}>
                 {mySeries.map((series) => (
-                  <div key={series.id} className="relative group/card shrink-0">
+                  <div key={series.id} className={styles.manageItemWrap}>
                     <SeriesCard series={series} variant="poster" thumbnailUrl={thumbnails[String(series.id)]} />
                     <Link
                       href={`/studio/${series.id}`}
-                      className="absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-black/60 backdrop-blur-sm border border-white/20 flex items-center justify-center text-white opacity-0 group-hover/card:opacity-100 transition-opacity duration-200 hover:bg-black/80"
+                      className={styles.editBtn}
                       title="Manage series"
                     >
                       <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">

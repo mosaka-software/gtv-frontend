@@ -1,11 +1,15 @@
-import { useMemo } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { useQuery, useQueries } from '@tanstack/react-query';
-import { seriesService } from '@guillotine/shared';
+import { seriesService, analyticsService } from '@guillotine/shared';
 import type { Series, Episode } from '@guillotine/shared';
 import { useAuthContext } from '@/providers/AuthProvider';
 import { useEpisodes } from '@/queries/useEpisodes';
 import { parsePageConfig } from '@/components/contentManagement/types';
 import type { PageConfig, SeriesTemplate } from '@/components/contentManagement/types';
+
+export interface PendingUpload {
+  title: string;
+}
 
 export interface UseSeriesPageResult {
   displayEpisodes: Episode[];
@@ -14,11 +18,38 @@ export interface UseSeriesPageResult {
   similarSeries: Series[];
   similarThumbnails: Record<string, string>;
   pageConfig: PageConfig;
+  template: SeriesTemplate;
+  pendingUpload: PendingUpload | null;
 }
 
-export function useSeriesPage(seriesId: number) {
+export function useSeriesPage(seriesId: number, seriesTitle?: string) {
   const { userId } = useAuthContext();
   const { data: episodes, isLoading } = useEpisodes(seriesId, userId);
+
+  useEffect(() => {
+    analyticsService.track('series_view', { series_id: seriesId, series_title: seriesTitle ?? '' }, userId);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seriesId]);
+
+  const pendingKey = `pending_upload_${seriesId}`;
+  const [pendingUpload, setPendingUpload] = useState<PendingUpload | null>(() => {
+    if (typeof window === 'undefined') return null;
+    try {
+      const stored = sessionStorage.getItem(pendingKey);
+      return stored ? (JSON.parse(stored) as PendingUpload) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  // Clear the placeholder once the episode appears in the fetched list
+  useEffect(() => {
+    if (!pendingUpload || !episodes) return;
+    if (episodes.some((ep) => ep.title === pendingUpload.title)) {
+      try { sessionStorage.removeItem(pendingKey); } catch { /* no-op */ }
+      setPendingUpload(null);
+    }
+  }, [episodes, pendingUpload, pendingKey]);
 
   const { data: display } = useQuery({
     queryKey: ['series-display', seriesId],
@@ -56,10 +87,8 @@ export function useSeriesPage(seriesId: number) {
     return map;
   }, [similarDisplayQueries, similarSeries]);
 
-  const pageConfig = parsePageConfig(
-    display?.page_config ?? null,
-    (display?.template as SeriesTemplate) ?? 'series',
-  );
+  const template: SeriesTemplate = (display?.template as SeriesTemplate) ?? 'series';
+  const pageConfig = parsePageConfig(display?.page_config ?? null, template);
 
   return {
     displayEpisodes: episodes ?? [],
@@ -68,5 +97,7 @@ export function useSeriesPage(seriesId: number) {
     similarSeries,
     similarThumbnails,
     pageConfig,
+    template,
+    pendingUpload,
   };
 }

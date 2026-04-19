@@ -12,11 +12,17 @@ export type { TusUploadCredentials } from './services/video';
 export { profileService } from './services/profile';
 export type { Profile } from './services/profile';
 export { paymentService, onboardingService } from './services/payment';
-export type { ContentType, CreateCheckoutSessionPayload, CheckoutSessionResponse, ConnectAccountResponse, ConnectStatusResponse, ConnectRedirectOptions } from './services/payment';
+export type { ContentType, CreateCheckoutSessionPayload, CreateGuestCheckoutSessionPayload, CheckoutSessionResponse, ConnectAccountResponse, ConnectStatusResponse, ConnectRedirectOptions } from './services/payment';
+export { analyticsService, analyticsDashboardService } from './services/analytics';
+export type { UserMetricsResponse, SystemMetricsResponse, RevenueMetricsResponse, RecentError } from './services/analytics';
 
 // Hooks
 export { useAuth } from './hooks/useAuth';
 export { useStripeStatus } from './hooks/useStripeStatus';
+export { useAnalytics } from './hooks/useAnalytics';
+
+// Dashboard
+export { Dashboard } from './dashboard';
 
 // Utils
 export { formatPrice } from './utils/formatPrice';

@@ -33,17 +33,23 @@ function ModalVideoPlayer({ src }: { src: string | null }) {
 export function VideoPlayerModal({ episode, series, seriesSlug, onClose }: VideoPlayerModalProps) {
   const { userId } = useAuthContext();
   const [playbackUrl, setPlaybackUrl] = useState<string | null>(null);
+  const [urlLoading, setUrlLoading] = useState(false);
+  const [urlError, setUrlError] = useState(false);
   const isOwner = !!userId && userId === series.owner_id;
-  // Owners can always watch their own content regardless of purchase/release status
-  const canPlay = isOwner || (episode.has_access && episode.released);
+  const isFree = !episode.price || episode.price === 0;
+  // Owners can always watch; free released episodes are open to all; paid requires purchase
+  const canPlay = isOwner || (episode.released && (isFree || !!episode.has_access));
   const releaseKwargs = parseReleaseKwargs(episode.release_kwargs);
 
   useEffect(() => {
-    if (canPlay && userId) {
+    if (canPlay && (userId || isFree)) {
+      setUrlLoading(true);
+      setUrlError(false);
       episodeService
         .getEpisodePlaybackUri(episode.id)
         .then((res) => setPlaybackUrl(res.url))
-        .catch(() => {});
+        .catch(() => setUrlError(true))
+        .finally(() => setUrlLoading(false));
     }
   }, [canPlay, userId, episode.id]);
 
@@ -55,10 +61,20 @@ export function VideoPlayerModal({ episode, series, seriesSlug, onClose }: Video
     return () => window.removeEventListener('keydown', handleKey);
   }, [onClose]);
 
-  // Prevent background scroll
+  // Prevent background scroll — preserves scroll position on iOS
   useEffect(() => {
+    const scrollY = window.scrollY;
     document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = ''; };
+    document.body.style.position = 'fixed';
+    document.body.style.width = '100%';
+    document.body.style.top = `-${scrollY}px`;
+    return () => {
+      document.body.style.overflow = '';
+      document.body.style.position = '';
+      document.body.style.width = '';
+      document.body.style.top = '';
+      window.scrollTo(0, scrollY);
+    };
   }, []);
 
   return (
@@ -71,11 +87,15 @@ export function VideoPlayerModal({ episode, series, seriesSlug, onClose }: Video
         transition={{ duration: 0.25 }}
         onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
       >
-        {/* Close button */}
+        {/* Close button — offset by safe-area inset so it's visible on notched devices */}
         <button
           onClick={onClose}
           aria-label="Close player"
-          className="absolute top-5 right-5 z-20 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white/70 hover:text-white transition-colors"
+          className="absolute z-20 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white/70 hover:text-white transition-colors"
+          style={{
+            top: 'calc(1.25rem + env(safe-area-inset-top))',
+            right: 'calc(1.25rem + env(safe-area-inset-right))',
+          }}
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
             <path d="M18 6L6 18M6 6l12 12" />
@@ -86,7 +106,19 @@ export function VideoPlayerModal({ episode, series, seriesSlug, onClose }: Video
         <div className="flex-1 flex items-center justify-center overflow-hidden">
           {canPlay ? (
             <div className="w-full h-full flex items-center justify-center">
-              <ModalVideoPlayer src={playbackUrl} />
+              {urlLoading && (
+                <div className="flex flex-col items-center gap-3 text-white/50">
+                  <svg className="animate-spin w-8 h-8" viewBox="0 0 24 24" fill="none">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                  </svg>
+                  <span className="text-sm">Loading video…</span>
+                </div>
+              )}
+              {urlError && (
+                <p className="text-white/50 text-sm">Unable to load video. Please try again later.</p>
+              )}
+              {playbackUrl && <ModalVideoPlayer src={playbackUrl} />}
             </div>
           ) : (
             <div className="flex flex-col items-center gap-6 px-6 text-center max-w-md">
@@ -112,7 +144,7 @@ export function VideoPlayerModal({ episode, series, seriesSlug, onClose }: Video
                 <p className="text-white/50 text-lg">This episode isn&apos;t available yet.</p>
               )}
 
-              {episode.released && !episode.has_access && (
+              {episode.released && !isFree && !episode.has_access && (
                 <div className="space-y-4">
                   {!userId ? (
                     <>
@@ -144,8 +176,11 @@ export function VideoPlayerModal({ episode, series, seriesSlug, onClose }: Video
           )}
         </div>
 
-        {/* Bottom info bar */}
-        <div className="px-6 pb-6 pt-3 flex items-end justify-between gap-4">
+        {/* Bottom info bar — pb accounts for home indicator on notched devices */}
+        <div
+          className="px-6 pt-3 flex items-end justify-between gap-4"
+          style={{ paddingBottom: 'calc(1.5rem + env(safe-area-inset-bottom))' }}
+        >
           <div className="min-w-0">
             {episode.season && (
               <p className="text-white/40 text-xs uppercase tracking-widest mb-1">
@@ -158,12 +193,7 @@ export function VideoPlayerModal({ episode, series, seriesSlug, onClose }: Video
             <p className="text-white/50 text-sm mt-0.5">{series.title}</p>
           </div>
 
-          <Link
-            href={`/series/${seriesSlug}/episode/${episode.id}`}
-            className="shrink-0 px-4 py-2 rounded-full border border-white/20 text-white/70 hover:text-white hover:border-white/40 text-sm font-medium transition-colors"
-          >
-            Info
-          </Link>
+          {/* Info button — disabled until destination is decided */}
         </div>
       </motion.div>
     </AnimatePresence>

@@ -1,12 +1,10 @@
 "use client";
 
 import { Suspense } from "react";
-import { AuthOverlay } from "@/components/home/AuthOverlay";
 import { ContentShelf } from "@/components/home/ContentShelf";
 import { HomeHero } from "@/components/home/HomeHero";
 import { SeriesCard } from "@/components/home/SeriesCard";
 import { AppShell } from "@/components/layout/AppShell";
-import { AppDownloadBanner } from "@/components/shared/AppDownloadBanner";
 import { Skeleton } from "@/components/shared/Skeleton";
 import { useHomePage } from "./useHomePage";
 import { styles } from "./HomePage.styles";
@@ -20,7 +18,7 @@ export default function HomePage() {
 }
 
 function HomePageContent() {
-  const { isAuthed, allSeries, featured, loading, thumbnails, searchQuery, filteredSeries } = useHomePage();
+  const { allSeries, featured, loading, thumbnails, searchQuery, filteredSeries } = useHomePage();
 
   const isSearching = !!searchQuery;
 
@@ -57,9 +55,7 @@ function HomePageContent() {
         </div>
       ) : (
         <>
-          {!isAuthed && <AuthOverlay />}
-
-          <div className={!isAuthed ? styles.blurredContent : undefined}>
+          <div>
             {featured && (
               <HomeHero
                 series={featured}
@@ -100,9 +96,6 @@ function HomePageContent() {
         </>
       )}
 
-      <section className={styles.downloadSection}>
-        <AppDownloadBanner />
-      </section>
     </AppShell>
   );
 }

@@ -7,7 +7,7 @@ export type TabId = 'overview' | 'episodes' | 'appearance';
 
 // --- Widget system ---
 
-export type WidgetType = 'hero' | 'contribute' | 'episodes' | 'events' | 'merch' | 'similar';
+export type WidgetType = 'hero' | 'contribute' | 'episodes' | 'events' | 'merch' | 'similar' | 'video_section';
 
 export interface WidgetMeta {
   label: string;
@@ -16,12 +16,13 @@ export interface WidgetMeta {
 }
 
 export const WIDGET_REGISTRY: Record<WidgetType, WidgetMeta> = {
-  hero:       { label: 'Hero',       description: 'Cover image with trailer preview',    required: true  },
-  contribute: { label: 'Contribute', description: 'Call-to-action to support the show',  required: false },
-  episodes:   { label: 'Episodes',   description: 'Episode list with play/buy actions',  required: false },
-  events:     { label: 'Events',     description: 'In-person and online events',          required: false },
-  merch:      { label: 'Merch',      description: 'Merchandise storefront',               required: false },
-  similar:    { label: 'Similar',    description: 'Related series suggestions',           required: false },
+  hero:          { label: 'Hero',          description: 'Cover image with trailer preview',    required: true  },
+  contribute:    { label: 'Contribute',    description: 'Call-to-action to support the show',  required: false },
+  episodes:      { label: 'Episodes',      description: 'Episode list with play/buy actions',  required: false },
+  events:        { label: 'Events',        description: 'In-person and online events',          required: false },
+  merch:         { label: 'Merch',         description: 'Merchandise storefront',               required: false },
+  similar:       { label: 'Similar',       description: 'Related series suggestions',           required: false },
+  video_section: { label: 'Video Section', description: 'Curated video playlist section',       required: false },
 };
 
 export const TOGGLEABLE_WIDGETS: WidgetType[] = [
@@ -34,11 +35,15 @@ export const COMING_SOON_WIDGETS = new Set<WidgetType>(['events', 'merch', 'simi
 
 /** A widget placed on the layout grid */
 export interface WidgetInstance {
+  /** Unique identifier for this widget instance. Singleton widgets use their type as id. */
+  id: string;
   type: WidgetType;
   x: number;
   y: number;
   w: number;
   h: number;
+  /** Only present on video_section widgets */
+  config?: { label: string; season: string };
 }
 
 export interface PageConfig {
@@ -51,31 +56,32 @@ export type SeriesTemplate = 'series' | 'film' | 'podcast' | 'custom';
 
 const TEMPLATE_LAYOUTS: Record<SeriesTemplate, WidgetInstance[]> = {
   series: [
-    { type: 'hero',       x: 0, y: 0,  w: 6, h: 9  },
-    { type: 'contribute', x: 0, y: 9,  w: 6, h: 3  },
-    { type: 'episodes',   x: 6, y: 0,  w: 6, h: 12 },
-    { type: 'events',     x: 0, y: 12, w: 3, h: 6  },
-    { type: 'similar',    x: 6, y: 12, w: 6, h: 6  },
+    { id: 'hero',       type: 'hero',       x: 0, y: 0,  w: 6, h: 9  },
+    { id: 'contribute', type: 'contribute', x: 0, y: 9,  w: 6, h: 3  },
+    { id: 'episodes',   type: 'episodes',   x: 6, y: 0,  w: 6, h: 12 },
+    { id: 'events',     type: 'events',     x: 0, y: 12, w: 3, h: 6  },
+    { id: 'similar',    type: 'similar',    x: 6, y: 12, w: 6, h: 6  },
   ],
   film: [
-    { type: 'hero',     x: 0, y: 0,  w: 12, h: 8 },
-    { type: 'episodes', x: 0, y: 8,  w: 6,  h: 8 },
-    { type: 'merch',    x: 6, y: 8,  w: 6,  h: 8 },
-    { type: 'similar',  x: 0, y: 16, w: 12, h: 6 },
+    { id: 'hero',       type: 'hero',         x: 0, y: 0,  w: 12, h: 10 },
+    { id: 'vs_trailers', type: 'video_section', x: 0, y: 10, w: 12, h: 6,
+      config: { label: 'Trailers', season: 'Trailers' } },
+    { id: 'vs_bts',     type: 'video_section', x: 0, y: 16, w: 12, h: 6,
+      config: { label: 'Behind the Scenes', season: 'Behind the Scenes' } },
   ],
   podcast: [
-    { type: 'hero',       x: 0, y: 0,  w: 6,  h: 9  },
-    { type: 'contribute', x: 0, y: 9,  w: 6,  h: 3  },
-    { type: 'episodes',   x: 6, y: 0,  w: 6,  h: 12 },
-    { type: 'similar',    x: 0, y: 12, w: 12, h: 6  },
+    { id: 'hero',       type: 'hero',       x: 0, y: 0,  w: 6,  h: 9  },
+    { id: 'contribute', type: 'contribute', x: 0, y: 9,  w: 6,  h: 3  },
+    { id: 'episodes',   type: 'episodes',   x: 6, y: 0,  w: 6,  h: 12 },
+    { id: 'similar',    type: 'similar',    x: 0, y: 12, w: 12, h: 6  },
   ],
   custom: [
-    { type: 'hero', x: 0, y: 0, w: 12, h: 8 },
+    { id: 'hero', type: 'hero', x: 0, y: 0, w: 12, h: 8 },
   ],
 };
 
 export function getDefaultPageConfig(template: SeriesTemplate = 'series'): PageConfig {
-  return { widgets: [...TEMPLATE_LAYOUTS[template]] };
+  return { widgets: TEMPLATE_LAYOUTS[template].map((w) => ({ ...w })) };
 }
 
 /** Parse raw page_config JSON from the backend */
@@ -90,14 +96,23 @@ export function parsePageConfig(
   const widgets: WidgetInstance[] = [];
   for (const w of raw.widgets as Record<string, unknown>[]) {
     if (typeof w.type !== 'string' || !(w.type in WIDGET_REGISTRY)) continue;
-    // Only accept new {x,y,w,h} format
     if (
       typeof w.x === 'number' &&
       typeof w.y === 'number' &&
       typeof w.w === 'number' &&
       typeof w.h === 'number'
     ) {
-      widgets.push({ type: w.type as WidgetType, x: w.x, y: w.y, w: w.w, h: w.h });
+      const type = w.type as WidgetType;
+      // id defaults to type for legacy configs that predate the id field
+      const id = typeof w.id === 'string' ? w.id : type;
+      const config =
+        type === 'video_section' &&
+        w.config &&
+        typeof (w.config as Record<string, unknown>).label === 'string' &&
+        typeof (w.config as Record<string, unknown>).season === 'string'
+          ? (w.config as { label: string; season: string })
+          : undefined;
+      widgets.push({ id, type, x: w.x, y: w.y, w: w.w, h: w.h, ...(config ? { config } : {}) });
     }
   }
 

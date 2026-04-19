@@ -7,8 +7,8 @@ import type { Episode } from '@guillotine/shared';
 export function useEpisodes(seriesId: number, userId: string | null) {
     return useQuery<Episode[]>({
         queryKey: ['episodes', seriesId, userId],
-        queryFn: () => episodeService.getEpisodesBySeriesId(seriesId, userId!, false),
-        enabled: !!userId && !!seriesId,
+        queryFn: () => episodeService.getEpisodesBySeriesId(seriesId, userId, false),
+        enabled: !!seriesId,
     });
 }
 

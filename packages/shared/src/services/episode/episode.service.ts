@@ -34,7 +34,7 @@ export interface Episode {
     hidden: boolean;
     price: number | null;
     currency: string;
-    has_access: boolean;
+    has_access: boolean | null;
     fundraise_start?: number;
     fundraise_end?: number;
     fundraise_progress?: number;
@@ -91,9 +91,12 @@ export const episodeService = {
     getById: (id: number) =>
         apiClient.get<Episode>(`/episode/${id}`),
 
-    getEpisodesBySeriesId: (seriesId: number, userId: string, includeHidden = false) => {
-        const params = `user_id=${userId}${includeHidden ? '&include_hidden=true' : ''}`;
-        return apiClient.get<Episode[]>(`/episodes/${seriesId}?${params}`);
+    getEpisodesBySeriesId: (seriesId: number, userId: string | null, includeHidden = false) => {
+        const params = new URLSearchParams();
+        if (userId) params.set('user_id', userId);
+        if (includeHidden) params.set('include_hidden', 'true');
+        const qs = params.toString();
+        return apiClient.get<Episode[]>(`/episodes/${seriesId}${qs ? `?${qs}` : ''}`);
     },
 
     getEpisodePlaybackUri: (episodeId: number) =>

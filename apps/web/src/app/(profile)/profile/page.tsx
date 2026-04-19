@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { SeriesCard } from '@/components/home/SeriesCard';
 import { AppShell } from '@/components/layout/AppShell';
 import { StripeSetupCard } from '@/components/payment/StripeSetupCard';
@@ -9,8 +9,8 @@ import { useUpdateProfile } from '@/queries/useUpdateProfile';
 import { styles } from './ProfilePage.styles';
 import { useProfilePage } from './useProfilePage';
 
-export default function ProfilePage() {
-  const { userId, profile, mySeries, thumbnails, stripeStatus, loading } = useProfilePage();
+function ProfilePageContent() {
+  const { userId, profile, mySeries, thumbnails, stripeStatus, verifyingStripe, loading } = useProfilePage();
   const updateProfile = useUpdateProfile();
   const [usernameInput, setUsernameInput] = useState('');
   const [usernameError, setUsernameError] = useState('');
@@ -113,7 +113,17 @@ export default function ProfilePage() {
           {/* Stripe Payouts */}
           <div className={styles.section}>
             <h2 className={styles.sectionTitle}>Stripe Payouts</h2>
-            {stripeStatus && stripeStatus.onboarding_complete ? (
+            {verifyingStripe ? (
+              <div className={styles.card}>
+                <div className="flex items-center gap-3 text-guillotine-text-secondary">
+                  <svg className="animate-spin w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                  </svg>
+                  <span className="text-sm">Verifying your Stripe connection…</span>
+                </div>
+              </div>
+            ) : stripeStatus && stripeStatus.onboarding_complete ? (
               <div className={styles.card}>
                 <div className={styles.row}>
                   <span className={styles.label}>Connected</span>
@@ -146,5 +156,13 @@ export default function ProfilePage() {
         </div>
       </div>
     </AppShell>
+  );
+}
+
+export default function ProfilePage() {
+  return (
+    <Suspense>
+      <ProfilePageContent />
+    </Suspense>
   );
 }
