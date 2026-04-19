@@ -36,12 +36,13 @@ export function VideoPlayerModal({ episode, series, seriesSlug, onClose }: Video
   const [urlLoading, setUrlLoading] = useState(false);
   const [urlError, setUrlError] = useState(false);
   const isOwner = !!userId && userId === series.owner_id;
-  // Owners can always watch their own content regardless of purchase/release status
-  const canPlay = isOwner || (episode.has_access && episode.released);
+  const isFree = !episode.price || episode.price === 0;
+  // Owners can always watch; free released episodes are open to all; paid requires purchase
+  const canPlay = isOwner || (episode.released && (isFree || !!episode.has_access));
   const releaseKwargs = parseReleaseKwargs(episode.release_kwargs);
 
   useEffect(() => {
-    if (canPlay && userId) {
+    if (canPlay && (userId || isFree)) {
       setUrlLoading(true);
       setUrlError(false);
       episodeService
@@ -143,7 +144,7 @@ export function VideoPlayerModal({ episode, series, seriesSlug, onClose }: Video
                 <p className="text-white/50 text-lg">This episode isn&apos;t available yet.</p>
               )}
 
-              {episode.released && !episode.has_access && (
+              {episode.released && !isFree && !episode.has_access && (
                 <div className="space-y-4">
                   {!userId ? (
                     <>
