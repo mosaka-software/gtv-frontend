@@ -1,0 +1,134 @@
+'use client';
+
+import { useState } from 'react';
+import { motion } from 'framer-motion';
+import type { Episode } from '@guillotine/shared';
+import { paymentService, formatPrice } from '@guillotine/shared';
+import { VideoPlayerModal } from './VideoPlayerModal';
+import { useSeriesPageContext } from './SeriesPageContext';
+import { useAuthContext } from '@/providers/AuthProvider';
+
+export function FilmSpotlight() {
+  const { series, episodes, coverUrl } = useSeriesPageContext();
+  const { userId } = useAuthContext();
+  const isOwner = !!userId && userId === series.owner_id;
+
+  const [activeEpisode, setActiveEpisode] = useState<Episode | null>(null);
+  const [checkingOut, setCheckingOut] = useState(false);
+
+  // The main film is the first episode with no season tag
+  const mainEpisode = episodes.find((ep) => !ep.season) ?? episodes[0] ?? null;
+
+  const handlePlay = async () => {
+    if (!mainEpisode) return;
+
+    const isPurchasable =
+      mainEpisode.released &&
+      !mainEpisode.has_access &&
+      !!mainEpisode.price &&
+      mainEpisode.price > 0;
+
+    if (!isOwner && isPurchasable) {
+      setCheckingOut(true);
+      try {
+        const origin = window.location.origin;
+        const { checkout_url } = await paymentService.createCheckoutSession({
+          customer_id: userId ?? '',
+          creator_id: series.owner_id,
+          series_id: mainEpisode.series_id,
+          content_id: mainEpisode.id,
+          content_type: 'episode',
+          title: mainEpisode.title,
+          price: mainEpisode.price!,
+          currency: mainEpisode.currency,
+          success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+          cancel_url: `${origin}/series/${series.slug}`,
+        });
+        window.location.href = checkout_url;
+      } catch {
+        setCheckingOut(false);
+      }
+      return;
+    }
+
+    if (mainEpisode.released || isOwner) {
+      setActiveEpisode(mainEpisode);
+    }
+  };
+
+  const isPurchasable =
+    mainEpisode?.released &&
+    !mainEpisode.has_access &&
+    !!mainEpisode?.price &&
+    mainEpisode.price > 0;
+
+  const playLabel = (() => {
+    if (checkingOut) return 'Loading…';
+    if (!mainEpisode) return null;
+    if (isPurchasable && !isOwner)
+      return `Buy · ${formatPrice(mainEpisode.price!, mainEpisode.currency)}`;
+    return 'Play';
+  })();
+
+  return (
+    <>
+      <section className="relative h-[65vh] md:h-[78vh] flex items-end overflow-hidden">
+        {/* Background */}
+        {coverUrl ? (
+          <div
+            className="absolute inset-0 bg-cover bg-center scale-[1.02]"
+            style={{ backgroundImage: `url(${coverUrl})` }}
+          />
+        ) : (
+          <div className="absolute inset-0 bg-guillotine-surface" />
+        )}
+
+        {/* Cinematic vignette — heavy bottom, lighter sides */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-transparent to-transparent" />
+
+        {/* Content */}
+        <motion.div
+          className="relative z-10 max-w-[1400px] mx-auto px-5 md:px-10 pb-14 md:pb-20 w-full"
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.75, ease: 'easeOut' }}
+        >
+          <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight mb-4 max-w-3xl leading-tight">
+            {series.title}
+          </h1>
+
+          {series.description && (
+            <p className="text-guillotine-text-secondary text-base md:text-lg max-w-lg line-clamp-3 mb-8">
+              {series.description}
+            </p>
+          )}
+
+          {playLabel !== null ? (
+            <button
+              onClick={handlePlay}
+              disabled={checkingOut || (!mainEpisode?.released && !isOwner)}
+              className="inline-flex items-center gap-3 px-8 py-3.5 rounded-full bg-white text-black font-semibold text-base hover:bg-white/90 active:scale-[0.97] transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 shrink-0 translate-x-0.5">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              {playLabel}
+            </button>
+          ) : (
+            <p className="text-guillotine-text-secondary text-sm">Film coming soon</p>
+          )}
+        </motion.div>
+      </section>
+
+      {activeEpisode && (
+        <VideoPlayerModal
+          episode={activeEpisode}
+          series={series}
+          seriesSlug={series.slug}
+          onClose={() => setActiveEpisode(null)}
+        />
+      )}
+    </>
+  );
+}

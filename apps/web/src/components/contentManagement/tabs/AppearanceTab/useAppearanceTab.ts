@@ -17,6 +17,7 @@ export interface UseAppearanceTabResult {
   uploading: boolean;
   uploadError: string | null;
   coverUrl: string | null;
+  template: string;
   fileInputRef: React.RefObject<HTMLInputElement | null>;
   handleLayoutChange: (newLayout: Layout) => void;
   handleResize: (_l: Layout, _old: LayoutItem | null, item: LayoutItem | null) => void;
@@ -24,6 +25,9 @@ export interface UseAppearanceTabResult {
   handleDrag: (_l: Layout, _old: LayoutItem | null, item: LayoutItem | null) => void;
   handleDragStop: () => void;
   handleToggleWidget: (type: WidgetType, enabled: boolean) => void;
+  handleAddVideoSection: (label: string) => void;
+  handleRemoveVideoSection: (id: string) => void;
+  handleRenameVideoSection: (id: string, label: string) => void;
   handleSave: () => Promise<void>;
   handleResetToTemplate: () => void;
   handleCoverUpload: (e: React.ChangeEvent<HTMLInputElement>) => Promise<void>;
@@ -51,10 +55,11 @@ export function useAppearanceTab(): UseAppearanceTabResult {
     [pageConfig],
   );
 
+  // Grid layout uses widget id as the key so multiple video_section instances can coexist
   const layout: Layout = useMemo(
     () =>
       pageConfig.widgets.map((w) => ({
-        i: w.type,
+        i: w.id,
         x: w.x,
         y: w.y,
         w: w.w,
@@ -69,7 +74,7 @@ export function useAppearanceTab(): UseAppearanceTabResult {
     (newLayout: Layout) => {
       setPageConfig((prev) => ({
         widgets: prev.widgets.map((widget) => {
-          const item = newLayout.find((l) => l.i === widget.type);
+          const item = newLayout.find((l) => l.i === widget.id);
           if (!item) return widget;
           return { ...widget, x: item.x, y: item.y, w: item.w, h: item.h };
         }),
@@ -100,11 +105,49 @@ export function useAppearanceTab(): UseAppearanceTabResult {
         if (enabled) {
           if (prev.widgets.some((w) => w.type === type)) return prev;
           const maxY = prev.widgets.reduce((max, w) => Math.max(max, w.y + w.h), 0);
-          return { widgets: [...prev.widgets, { type, x: 0, y: maxY, w: 6, h: 4 }] };
+          // Singleton widgets use their type as id
+          return { widgets: [...prev.widgets, { id: type, type, x: 0, y: maxY, w: 6, h: 4 }] };
         }
         if (WIDGET_REGISTRY[type].required) return prev;
-        return { widgets: prev.widgets.filter((w) => w.type !== type) };
+        return { widgets: prev.widgets.filter((w) => w.id !== type) };
       });
+    },
+    [setPageConfig],
+  );
+
+  const handleAddVideoSection = useCallback(
+    (label: string) => {
+      const id = `vs_${Date.now()}`;
+      setPageConfig((prev) => {
+        const maxY = prev.widgets.reduce((max, w) => Math.max(max, w.y + w.h), 0);
+        return {
+          widgets: [
+            ...prev.widgets,
+            { id, type: 'video_section' as WidgetType, x: 0, y: maxY, w: 12, h: 6,
+              config: { label, season: label } },
+          ],
+        };
+      });
+    },
+    [setPageConfig],
+  );
+
+  const handleRemoveVideoSection = useCallback(
+    (id: string) => {
+      setPageConfig((prev) => ({
+        widgets: prev.widgets.filter((w) => w.id !== id),
+      }));
+    },
+    [setPageConfig],
+  );
+
+  const handleRenameVideoSection = useCallback(
+    (id: string, label: string) => {
+      setPageConfig((prev) => ({
+        widgets: prev.widgets.map((w) =>
+          w.id === id ? { ...w, config: { label, season: label } } : w,
+        ),
+      }));
     },
     [setPageConfig],
   );
@@ -171,6 +214,7 @@ export function useAppearanceTab(): UseAppearanceTabResult {
     uploading,
     uploadError,
     coverUrl,
+    template,
     fileInputRef,
     handleLayoutChange,
     handleResize,
@@ -178,6 +222,9 @@ export function useAppearanceTab(): UseAppearanceTabResult {
     handleDrag,
     handleDragStop,
     handleToggleWidget,
+    handleAddVideoSection,
+    handleRemoveVideoSection,
+    handleRenameVideoSection,
     handleSave,
     handleResetToTemplate,
     handleCoverUpload,
