@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { AnimatePresence } from 'framer-motion';
+import { GlassModal } from '@/components/shared/GlassModal';
 
 type ModalType = 'about' | 'community' | 'contact' | null;
 
@@ -106,33 +108,20 @@ export function Footer() {
             </footer>
 
             {/* Popover modals */}
-            {openModal && (
-                <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
-                    onClick={() => setOpenModal(null)}
-                >
-                    <div
-                        className="relative bg-guillotine-bg-secondary border border-guillotine-border rounded-2xl p-6 sm:p-8 max-w-sm w-full shadow-2xl max-h-[80vh] overflow-y-auto"
-                        onClick={(e) => e.stopPropagation()}
+            <AnimatePresence>
+                {openModal && (
+                    <GlassModal
+                        onClose={() => setOpenModal(null)}
+                        className="text-left max-h-[80vh] overflow-y-auto"
                     >
-                        <button
-                            onClick={() => setOpenModal(null)}
-                            aria-label="Close"
-                            className="absolute top-4 right-4 p-1.5 rounded-full text-guillotine-text-secondary hover:text-guillotine-text hover:bg-white/5 transition-colors"
-                        >
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
-                                <path d="M18 6L6 18M6 6l12 12" />
-                            </svg>
-                        </button>
-
                         {openModal === 'about' && (
-                            <p className="text-guillotine-text text-base leading-relaxed pr-4">
+                            <p className="text-guillotine-text text-base leading-relaxed">
                                 We&apos;re Mac and Lani. We&apos;re chopping shit up at Guillotine.
                             </p>
                         )}
 
                         {openModal === 'contact' && (
-                            <div className="space-y-3 pr-4">
+                            <div className="space-y-3">
                                 <h2 className="text-guillotine-text font-semibold text-lg">Contact Us</h2>
                                 <p className="text-guillotine-text-secondary text-sm leading-relaxed">
                                     Have a question or just want to say hi? Email us at:
@@ -147,7 +136,7 @@ export function Footer() {
                         )}
 
                         {openModal === 'community' && (
-                            <div className="space-y-5 pr-4">
+                            <div className="space-y-5">
                                 <h2 className="text-guillotine-text font-semibold text-lg">Join Our Community</h2>
                                 <a
                                     href="https://discord.gg/guillotine"
@@ -162,9 +151,9 @@ export function Footer() {
                                 </a>
                             </div>
                         )}
-                    </div>
-                </div>
-            )}
+                    </GlassModal>
+                )}
+            </AnimatePresence>
         </>
     );
 }

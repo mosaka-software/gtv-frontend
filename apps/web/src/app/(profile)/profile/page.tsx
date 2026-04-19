@@ -1,8 +1,10 @@
 'use client';
 
 import { Suspense, useState } from 'react';
+import { AnimatePresence } from 'framer-motion';
 import { SeriesCard } from '@/components/home/SeriesCard';
 import { AppShell } from '@/components/layout/AppShell';
+import { FilmmakerWaitlistModal } from '@/components/home/FilmmakerWaitlistModal';
 import { StripeSetupCard } from '@/components/payment/StripeSetupCard';
 import { Skeleton } from '@/components/shared/Skeleton';
 import { useUpdateProfile } from '@/queries/useUpdateProfile';
@@ -14,6 +16,7 @@ function ProfilePageContent() {
   const updateProfile = useUpdateProfile();
   const [usernameInput, setUsernameInput] = useState('');
   const [usernameError, setUsernameError] = useState('');
+  const [waitlistOpen, setWaitlistOpen] = useState(false);
 
   if (loading) {
     return (
@@ -150,11 +153,18 @@ function ProfilePageContent() {
                 onboardingComplete={stripeStatus?.onboarding_complete ?? false}
                 chargesEnabled={stripeStatus?.charges_enabled ?? false}
                 userId={userId}
+                onWaitlistClick={() => setWaitlistOpen(true)}
               />
             )}
           </div>
         </div>
       </div>
+
+      <AnimatePresence>
+        {waitlistOpen && (
+          <FilmmakerWaitlistModal onClose={() => setWaitlistOpen(false)} />
+        )}
+      </AnimatePresence>
     </AppShell>
   );
 }

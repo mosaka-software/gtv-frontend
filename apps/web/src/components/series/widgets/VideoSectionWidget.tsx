@@ -36,7 +36,6 @@ export function VideoSectionWidget({ label, season }: VideoSectionWidgetProps) {
       setCheckingOutId(episode.id);
       try {
         const origin = window.location.origin;
-        const successUrl = `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`;
         const cancelUrl = `${origin}/series/${series.slug}`;
         let checkout_url: string;
         if (userId) {
@@ -49,7 +48,7 @@ export function VideoSectionWidget({ label, season }: VideoSectionWidgetProps) {
             title: episode.title,
             price: episode.price!,
             currency: episode.currency,
-            success_url: successUrl,
+            success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
             cancel_url: cancelUrl,
           }));
         } else {
@@ -64,7 +63,7 @@ export function VideoSectionWidget({ label, season }: VideoSectionWidgetProps) {
             title: episode.title,
             price: episode.price!,
             currency: episode.currency,
-            success_url: `${successUrl}&guest=1`,
+            success_url: `${origin}/series/${series.slug}?purchase_success=1&guest=1&episode_id=${episode.id}&session_id={CHECKOUT_SESSION_ID}`,
             cancel_url: cancelUrl,
           };
           ({ checkout_url } = await paymentService.createGuestCheckoutSession(guestPayload));
