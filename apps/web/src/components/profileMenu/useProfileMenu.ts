@@ -28,9 +28,10 @@ export function useProfileMenu() {
     setMenuOpen(false);
   }
 
-  function handleSignOut() {
-    signOut();
+  async function handleSignOut() {
+    await signOut();
     setMenuOpen(false);
+    router.push('/');
   }
 
   return {

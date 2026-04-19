@@ -6,18 +6,21 @@ import { PasswordGate } from './PasswordGate';
 import { UserMetricsTab } from './UserMetricsTab';
 import { RevenueTab } from './RevenueTab';
 import { HealthTab } from './HealthTab';
+import { SystemManagementTab } from './SystemManagementTab';
 import { styles } from './Dashboard.styles';
 
 const TABS: { id: DashboardTab; label: string }[] = [
     { id: 'users', label: 'User Metrics' },
     { id: 'revenue', label: 'Revenue' },
     { id: 'health', label: 'System Health' },
+    { id: 'system', label: 'System Management' },
 ];
 
 export function Dashboard() {
     const qc = useQueryClient();
     const {
         isAuthenticated,
+        password,
         passwordError,
         activeTab,
         setActiveTab,
@@ -28,6 +31,10 @@ export function Dashboard() {
         systemLoading,
         revenueMetrics,
         revenueLoading,
+        whitelist,
+        whitelistLoading,
+        waitlist,
+        waitlistLoading,
     } = useDashboard();
 
     function handleRefresh() {
@@ -74,6 +81,15 @@ export function Dashboard() {
                 )}
                 {activeTab === 'health' && (
                     <HealthTab data={systemMetrics} loading={systemLoading} />
+                )}
+                {activeTab === 'system' && (
+                    <SystemManagementTab
+                        password={password!}
+                        whitelist={whitelist}
+                        waitlist={waitlist}
+                        loading={whitelistLoading || waitlistLoading}
+                        onRefresh={handleRefresh}
+                    />
                 )}
             </main>
         </div>

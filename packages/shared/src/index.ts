@@ -14,6 +14,8 @@ export type { Profile } from './services/profile';
 export { paymentService, onboardingService } from './services/payment';
 export type { ContentType, CreateCheckoutSessionPayload, CreateGuestCheckoutSessionPayload, CheckoutSessionResponse, ConnectAccountResponse, ConnectStatusResponse, ConnectRedirectOptions } from './services/payment';
 export { analyticsService, analyticsDashboardService } from './services/analytics';
+export { whitelistService, whitelistAdminService } from './services/whitelist.service';
+export type { WhitelistEntry, WaitlistEntry } from './services/whitelist.service';
 export type { UserMetricsResponse, SystemMetricsResponse, RevenueMetricsResponse, RecentError } from './services/analytics';
 
 // Hooks
