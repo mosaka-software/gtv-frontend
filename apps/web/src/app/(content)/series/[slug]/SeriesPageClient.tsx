@@ -2,7 +2,7 @@
 
 import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useSearchParams, useRouter } from 'next/navigation';
 import type { Series } from '@guillotine/shared';
 import { AppShell } from '@/components/layout/AppShell';
@@ -62,14 +62,16 @@ function PurchaseBannerGate({ series }: { series: Series }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (!showBanner) return null;
-
   return (
-    <GuestPurchaseBanner
-      seriesSlug={series.slug}
-      episodeId={purchasedEpisodeId}
-      onDismiss={() => setShowBanner(false)}
-    />
+    <AnimatePresence>
+      {showBanner && (
+        <GuestPurchaseBanner
+          seriesSlug={series.slug}
+          episodeId={purchasedEpisodeId}
+          onDismiss={() => setShowBanner(false)}
+        />
+      )}
+    </AnimatePresence>
   );
 }
 

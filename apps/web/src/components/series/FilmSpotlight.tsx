@@ -32,7 +32,6 @@ export function FilmSpotlight() {
       setCheckingOut(true);
       try {
         const origin = window.location.origin;
-        const successUrl = `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`;
         const cancelUrl = `${origin}/series/${series.slug}`;
         let checkout_url: string;
         if (userId) {
@@ -45,7 +44,7 @@ export function FilmSpotlight() {
             title: mainEpisode.title,
             price: mainEpisode.price!,
             currency: mainEpisode.currency,
-            success_url: successUrl,
+            success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
             cancel_url: cancelUrl,
           }));
         } else {
@@ -60,7 +59,7 @@ export function FilmSpotlight() {
             title: mainEpisode.title,
             price: mainEpisode.price!,
             currency: mainEpisode.currency,
-            success_url: `${successUrl}&guest=1`,
+            success_url: `${origin}/series/${series.slug}?purchase_success=1&guest=1&episode_id=${mainEpisode.id}&session_id={CHECKOUT_SESSION_ID}`,
             cancel_url: cancelUrl,
           };
           ({ checkout_url } = await paymentService.createGuestCheckoutSession(guestPayload));
