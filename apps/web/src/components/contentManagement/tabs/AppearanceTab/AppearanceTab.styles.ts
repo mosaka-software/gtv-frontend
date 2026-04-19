@@ -15,8 +15,7 @@ export const styles = {
     'rounded-xl border border-white/10 bg-white/[0.02] p-2 min-h-[300px]',
     // react-grid-layout item styles
     '[&_.react-grid-item.react-grid-placeholder]:bg-white/10 [&_.react-grid-item.react-grid-placeholder]:rounded-xl',
-    '[&_.react-resizable-handle]:opacity-30 [&_.react-grid-item:hover_.react-resizable-handle]:opacity-100',
-    '[&_.react-resizable-handle-se:after]:border-r-[rgba(130,140,220,0.7)] [&_.react-resizable-handle-se:after]:border-b-[rgba(130,140,220,0.7)]',
+    '[&_.react-resizable-handle]:opacity-50 [&_.react-grid-item:hover_.react-resizable-handle]:opacity-100',
   ].join(' '),
 
   // Widget placeholder cards in the editor
