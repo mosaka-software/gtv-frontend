@@ -19,15 +19,14 @@ export function useHomePage() {
   const searchQuery = searchParams.get("q") ?? "";
 
   const { data: apiSeries, isLoading: seriesLoading } = useAllSeries({
-    enabled: isAuthed && !USE_MOCK,
+    enabled: !USE_MOCK,
   });
 
-  const allSeries =
-    !isAuthed || USE_MOCK ? Object.values(MOCK_SERIES) : apiSeries;
+  const allSeries = USE_MOCK ? Object.values(MOCK_SERIES) : apiSeries;
 
   // Fetch display record for each series in parallel to get cover_url thumbnails
   const displayQueries = useQueries({
-    queries: (isAuthed && !USE_MOCK && allSeries ? allSeries : []).map((s) => ({
+    queries: (!USE_MOCK && allSeries ? allSeries : []).map((s) => ({
       queryKey: ["series-display", s.id],
       queryFn: () => seriesService.getDisplay(s.id).catch(() => null),
       staleTime: 60_000,
@@ -35,7 +34,7 @@ export function useHomePage() {
   });
 
   const thumbnails = useMemo<Record<string, string>>(() => {
-    if (!isAuthed || USE_MOCK) return MOCK_THUMBNAILS;
+    if (USE_MOCK) return MOCK_THUMBNAILS;
     const map: Record<string, string> = {};
     displayQueries.forEach((q, i) => {
       const series = allSeries?.[i];
@@ -44,7 +43,7 @@ export function useHomePage() {
       }
     });
     return map;
-  }, [displayQueries, allSeries, isAuthed]);
+  }, [displayQueries, allSeries]);
 
   const filteredSeries = useMemo(() => {
     if (!searchQuery || !allSeries) return null;
@@ -57,7 +56,7 @@ export function useHomePage() {
   }, [searchQuery, allSeries]);
 
   const featured = allSeries?.[0];
-  const loading = authLoading || (seriesLoading && isAuthed && !USE_MOCK);
+  const loading = authLoading || (seriesLoading && !USE_MOCK);
 
   return {
     isAuthed,
