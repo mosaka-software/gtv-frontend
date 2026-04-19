@@ -42,7 +42,6 @@ export function EpisodeList({ episodes, seriesSlug }: EpisodeListProps) {
             setCheckingOutId(episode.id);
             try {
                 const origin = window.location.origin;
-                const successUrl = `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`;
                 const cancelUrl = `${origin}/series/${seriesSlug}`;
 
                 let checkout_url: string;
@@ -56,7 +55,7 @@ export function EpisodeList({ episodes, seriesSlug }: EpisodeListProps) {
                         title: episode.title,
                         price: episode.price!,
                         currency: episode.currency,
-                        success_url: successUrl,
+                        success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
                         cancel_url: cancelUrl,
                     }));
                 } else {
@@ -71,7 +70,7 @@ export function EpisodeList({ episodes, seriesSlug }: EpisodeListProps) {
                         title: episode.title,
                         price: episode.price!,
                         currency: episode.currency,
-                        success_url: `${successUrl}&guest=1`,
+                        success_url: `${origin}/series/${seriesSlug}?purchase_success=1&guest=1&episode_id=${episode.id}&session_id={CHECKOUT_SESSION_ID}`,
                         cancel_url: cancelUrl,
                     }));
                 }
