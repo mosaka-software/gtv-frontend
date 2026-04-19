@@ -16,16 +16,21 @@ export default function AcceptInvitePage() {
     const [isLoading, setIsLoading] = useState(false);
 
     useEffect(() => {
-        // Supabase JS automatically picks up the #access_token from the URL hash
-        // and fires onAuthStateChange with event SIGNED_IN when the invite token
-        // is exchanged. We just need to wait for that.
+        // If Supabase redirected here with an error hash (e.g. otp_expired), show invalid immediately.
+        const hash = window.location.hash;
+        if (hash) {
+            const params = new URLSearchParams(hash.slice(1));
+            if (params.get('error')) {
+                setPageState('invalid');
+                return;
+            }
+        }
+
         const supabase = getSupabase();
 
         const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
             if (event === 'SIGNED_IN' && session) {
                 setPageState('set-password');
-            } else if (event === 'SIGNED_OUT' || (!session && pageState === 'loading')) {
-                // Give Supabase a moment to pick up the hash before declaring invalid
             }
         });
 
