@@ -110,7 +110,7 @@ export function ContributeWidget() {
               <h3 className="text-sm font-semibold text-guillotine-text">Support {series.title}</h3>
             </div>
             <button
-              className="shrink-0 px-4 py-2 rounded-lg text-sm font-semibold bg-guillotine-accent text-black hover:opacity-90 transition-opacity"
+              className="shrink-0 px-4 py-2 rounded-full text-sm font-semibold border border-guillotine-accent/40 bg-guillotine-accent/[0.08] text-guillotine-accent hover:bg-guillotine-accent/15 hover:border-guillotine-accent/60 transition-all duration-200"
               onClick={handleOpenInput}
             >
               Contribute
