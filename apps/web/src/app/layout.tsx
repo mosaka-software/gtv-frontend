@@ -3,6 +3,7 @@ import { Anton } from 'next/font/google';
 import { QueryProvider } from '@/providers/QueryProvider';
 import { AuthProvider } from '@/providers/AuthProvider';
 import { ToastProvider } from '@/providers/ToastProvider';
+import { SignupNudgeProvider } from '@/providers/SignupNudgeProvider';
 import { AuthHashRedirect } from '@/components/auth/AuthHashRedirect';
 import '@/styles/globals.css';
 
@@ -34,10 +35,12 @@ export default function RootLayout({
                 <QueryProvider>
                     <AuthProvider>
                         <ToastProvider>
-                            <AuthHashRedirect />
-                            <div className="min-h-screen flex flex-col">
-                                {children}
-                            </div>
+                            <SignupNudgeProvider>
+                                <AuthHashRedirect />
+                                <div className="min-h-screen flex flex-col">
+                                    {children}
+                                </div>
+                            </SignupNudgeProvider>
                         </ToastProvider>
                     </AuthProvider>
                 </QueryProvider>
