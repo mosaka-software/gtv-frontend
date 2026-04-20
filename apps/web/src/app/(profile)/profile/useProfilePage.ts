@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQueries } from '@tanstack/react-query';
-import { seriesService } from '@guillotine/shared';
+import { seriesService, whitelistService } from '@guillotine/shared';
 import { useAuthContext } from '@/providers/AuthProvider';
 import { useProfile } from '@/queries/useProfile';
 import { useSeriesByOwner } from '@/queries/useSeriesByOwner';
@@ -17,6 +17,13 @@ export function useProfilePage() {
   const { data: profile, isLoading: profileLoading } = useProfile();
   const { data: mySeries, isLoading: seriesLoading } = useSeriesByOwner(userId);
   const { data: stripeStatus, isLoading: stripeLoading, refetch: refetchStripe } = useStripeStatus(userId);
+
+  const [isWhitelisted, setIsWhitelisted] = useState(false);
+
+  useEffect(() => {
+    if (!userId) return;
+    whitelistService.check().then((r) => setIsWhitelisted(r.whitelisted)).catch(() => {});
+  }, [userId]);
 
   // True while we're polling for Stripe status after returning from onboarding
   const [verifyingStripe, setVerifyingStripe] = useState(false);
@@ -103,6 +110,7 @@ export function useProfilePage() {
     thumbnails,
     stripeStatus: stripeStatus ?? null,
     verifyingStripe,
+    isWhitelisted,
     loading: authLoading || profileLoading || seriesLoading || stripeLoading,
   };
 }

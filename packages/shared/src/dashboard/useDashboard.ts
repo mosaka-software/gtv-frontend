@@ -3,8 +3,9 @@
 import { useState, useCallback, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { analyticsDashboardService } from '../services/analytics';
+import { whitelistAdminService } from '../services/whitelist.service';
 
-export type DashboardTab = 'users' | 'revenue' | 'health';
+export type DashboardTab = 'users' | 'revenue' | 'health' | 'system';
 
 const SESSION_KEY = 'gtv_dashboard_pw';
 
@@ -64,6 +65,28 @@ export function useDashboard() {
         staleTime: 60_000,
     });
 
+    const {
+        data: whitelist,
+        isLoading: whitelistLoading,
+    } = useQuery({
+        queryKey: ['dashboard', 'whitelist', password],
+        queryFn: () => whitelistAdminService.getWhitelist(password!),
+        enabled: isAuthenticated,
+        retry: false,
+        staleTime: 30_000,
+    });
+
+    const {
+        data: waitlist,
+        isLoading: waitlistLoading,
+    } = useQuery({
+        queryKey: ['dashboard', 'waitlist', password],
+        queryFn: () => whitelistAdminService.getWaitlist(password!),
+        enabled: isAuthenticated,
+        retry: false,
+        staleTime: 30_000,
+    });
+
     const handleAuthenticate = useCallback(async (pw: string) => {
         setPasswordError(false);
         setPassword(pw);
@@ -81,6 +104,7 @@ export function useDashboard() {
 
     return {
         isAuthenticated,
+        password,
         passwordError,
         activeTab,
         setActiveTab,
@@ -91,5 +115,9 @@ export function useDashboard() {
         systemLoading,
         revenueMetrics,
         revenueLoading,
+        whitelist,
+        whitelistLoading,
+        waitlist,
+        waitlistLoading,
     };
 }

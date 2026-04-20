@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import type { Episode } from '@guillotine/shared';
-import { paymentService, formatPrice } from '@guillotine/shared';
+import { paymentService, formatPrice, type CreateGuestCheckoutSessionPayload } from '@guillotine/shared';
 import { VideoPlayerModal } from './VideoPlayerModal';
 import { useSeriesPageContext } from './SeriesPageContext';
 import { useAuthContext } from '@/providers/AuthProvider';
@@ -32,18 +32,38 @@ export function FilmSpotlight() {
       setCheckingOut(true);
       try {
         const origin = window.location.origin;
-        const { checkout_url } = await paymentService.createCheckoutSession({
-          customer_id: userId ?? '',
-          creator_id: series.owner_id,
-          series_id: mainEpisode.series_id,
-          content_id: mainEpisode.id,
-          content_type: 'episode',
-          title: mainEpisode.title,
-          price: mainEpisode.price!,
-          currency: mainEpisode.currency,
-          success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-          cancel_url: `${origin}/series/${series.slug}`,
-        });
+        const cancelUrl = `${origin}/series/${series.slug}`;
+        let checkout_url: string;
+        if (userId) {
+          ({ checkout_url } = await paymentService.createCheckoutSession({
+            customer_id: userId,
+            creator_id: series.owner_id,
+            series_id: mainEpisode.series_id,
+            content_id: mainEpisode.id,
+            content_type: 'episode',
+            title: mainEpisode.title,
+            price: mainEpisode.price!,
+            currency: mainEpisode.currency,
+            success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+            cancel_url: cancelUrl,
+          }));
+        } else {
+          const guestId = `guest_${crypto.randomUUID()}`;
+          sessionStorage.setItem('gtv_guest_checkout_id', guestId);
+          const guestPayload: CreateGuestCheckoutSessionPayload = {
+            guest_id: guestId,
+            creator_id: series.owner_id,
+            series_id: mainEpisode.series_id,
+            content_id: mainEpisode.id,
+            content_type: 'episode',
+            title: mainEpisode.title,
+            price: mainEpisode.price!,
+            currency: mainEpisode.currency,
+            success_url: `${origin}/series/${series.slug}?purchase_success=1&guest=1&episode_id=${mainEpisode.id}&session_id={CHECKOUT_SESSION_ID}`,
+            cancel_url: cancelUrl,
+          };
+          ({ checkout_url } = await paymentService.createGuestCheckoutSession(guestPayload));
+        }
         window.location.href = checkout_url;
       } catch {
         setCheckingOut(false);

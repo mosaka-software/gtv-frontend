@@ -14,7 +14,7 @@ const styles = {
   barFill: 'h-full rounded-full bg-guillotine-accent transition-all duration-500',
   steps: 'text-sm text-guillotine-text-secondary font-medium',
   icon: 'shrink-0 w-20 h-20 md:w-24 md:h-24',
-  button: 'mt-4 inline-flex items-center rounded-lg bg-guillotine-accent px-5 py-2.5 text-sm font-medium text-guillotine-bg hover:bg-guillotine-accent-hover transition-colors',
+  button: 'mt-4 inline-flex items-center rounded-full border border-guillotine-accent/40 bg-guillotine-accent/[0.08] px-5 py-2.5 text-sm font-medium text-guillotine-accent hover:bg-guillotine-accent/15 hover:border-guillotine-accent/60 transition-all duration-200',
 } as const;
 
 interface StripeSetupCardProps {
@@ -22,6 +22,7 @@ interface StripeSetupCardProps {
   onboardingComplete: boolean;
   chargesEnabled: boolean;
   userId: string | null;
+  onWaitlistClick?: () => void;
 }
 
 export function StripeSetupCard({
@@ -29,6 +30,7 @@ export function StripeSetupCard({
   onboardingComplete,
   chargesEnabled,
   userId,
+  onWaitlistClick,
 }: StripeSetupCardProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -63,33 +65,49 @@ export function StripeSetupCard({
   }, [userId, connected]);
 
   return (
-    <div className={styles.card}>
-      <div className={styles.content}>
-        <p className={styles.label}>Unlock monetization</p>
-        <h3 className={styles.title}>Enable Stripe Payouts</h3>
-        <div className={styles.progress}>
-          <div className={styles.bar}>
-            <div
-              className={styles.barFill}
-              style={{ width: `${progressPercent}%` }}
-            />
+    <div className="space-y-3">
+      <div className={styles.card}>
+        <div className={styles.content}>
+          <p className={styles.label}>For filmmakers</p>
+          <h3 className={styles.title}>Enable Stripe Payouts</h3>
+          <p className="text-sm text-guillotine-text-secondary leading-relaxed">
+            Only needed if you&apos;re publishing work on Guillotine. Connect a Stripe account to receive earnings from your content.
+          </p>
+          <div className={styles.progress}>
+            <div className={styles.bar}>
+              <div
+                className={styles.barFill}
+                style={{ width: `${progressPercent}%` }}
+              />
+            </div>
+            <span className={styles.steps}>
+              {stepsCompleted}/{totalSteps}
+            </span>
           </div>
-          <span className={styles.steps}>
-            {stepsCompleted}/{totalSteps}
-          </span>
+          {error && (
+            <p className="text-sm text-red-400">{error}</p>
+          )}
+          <button
+            className={styles.button}
+            onClick={handleContinue}
+            disabled={loading}
+          >
+            {loading ? 'Loading...' : connected ? 'Continue Setup' : 'Get Started'}
+          </button>
         </div>
-        {error && (
-          <p className="text-sm text-red-400">{error}</p>
-        )}
-        <button
-          className={styles.button}
-          onClick={handleContinue}
-          disabled={loading}
-        >
-          {loading ? 'Loading...' : connected ? 'Continue Setup' : 'Get Started'}
-        </button>
+        <PaymentCardsIcon className={styles.icon} />
       </div>
-      <PaymentCardsIcon className={styles.icon} />
+      <p className="text-xs text-guillotine-text-secondary px-1">
+        Just here to watch?{' '}
+        <span className="text-guillotine-text-secondary">You don&apos;t need this.</span>
+        {' '}Want to publish your work?{' '}
+        <button
+          className="text-guillotine-accent hover:underline transition-colors cursor-pointer"
+          onClick={onWaitlistClick}
+        >
+          Join the filmmaker waitlist →
+        </button>
+      </p>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 export const styles = {
-  overlay: 'fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4',
+  overlay: 'fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4',
 
-  modal: 'w-full max-w-md rounded-2xl border border-white/10 bg-guillotine-bg-elevated backdrop-blur-xl shadow-2xl',
+  modal: 'w-full max-w-md rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur-xl',
   header: 'flex items-center justify-between px-6 py-4 border-b border-white/8',
   headerTitle: 'text-base font-semibold text-guillotine-text',
   closeBtn: 'text-guillotine-text-secondary hover:text-guillotine-text transition-colors cursor-pointer bg-transparent border-none text-xl leading-none p-1',
@@ -21,5 +21,5 @@ export const styles = {
 
   footer: 'flex items-center justify-end gap-2 px-6 py-4 border-t border-white/8',
   cancelBtn: 'px-4 py-2 rounded-lg text-sm text-guillotine-text-secondary hover:text-guillotine-text hover:bg-white/8 transition-colors cursor-pointer bg-transparent border-none',
-  saveBtn: 'px-4 py-2 rounded-lg text-sm font-medium bg-guillotine-accent text-black hover:bg-guillotine-accent-hover transition-colors cursor-pointer border-none disabled:opacity-50',
+  saveBtn: 'px-4 py-2 rounded-full text-sm font-medium border border-guillotine-accent/40 bg-guillotine-accent/[0.08] text-guillotine-accent hover:bg-guillotine-accent/15 hover:border-guillotine-accent/60 transition-all duration-200 cursor-pointer disabled:opacity-50',
 } as const;
