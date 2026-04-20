@@ -37,5 +37,5 @@ export const styles = {
     reviewValue: 'text-guillotine-text-primary',
     buttonRow: 'flex gap-3',
     backButton: 'flex-1 rounded-lg border border-guillotine-border px-6 py-3 text-guillotine-text-primary font-medium hover:bg-guillotine-surface transition-colors',
-    submitButton: 'flex-1 rounded-lg bg-guillotine-accent px-6 py-3 text-white font-medium hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed',
+    submitButton: 'flex-1 rounded-full border border-guillotine-accent/40 bg-guillotine-accent/[0.08] px-6 py-3 text-guillotine-accent font-medium hover:bg-guillotine-accent/15 hover:border-guillotine-accent/60 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed',
 } as const;

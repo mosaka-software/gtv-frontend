@@ -7,16 +7,26 @@ import { AppShell } from '@/components/layout/AppShell';
 import { FilmmakerWaitlistModal } from '@/components/home/FilmmakerWaitlistModal';
 import { StripeSetupCard } from '@/components/payment/StripeSetupCard';
 import { Skeleton } from '@/components/shared/Skeleton';
+import { useRouter } from 'next/navigation';
 import { useUpdateProfile } from '@/queries/useUpdateProfile';
 import { styles } from './ProfilePage.styles';
 import { useProfilePage } from './useProfilePage';
 
 function ProfilePageContent() {
-  const { userId, profile, mySeries, thumbnails, stripeStatus, verifyingStripe, loading } = useProfilePage();
+  const { userId, profile, mySeries, thumbnails, stripeStatus, verifyingStripe, isWhitelisted, loading } = useProfilePage();
   const updateProfile = useUpdateProfile();
+  const router = useRouter();
   const [usernameInput, setUsernameInput] = useState('');
   const [usernameError, setUsernameError] = useState('');
   const [waitlistOpen, setWaitlistOpen] = useState(false);
+
+  const handleCreateClick = async () => {
+    if (isWhitelisted) {
+      router.push('/studio');
+    } else {
+      setWaitlistOpen(true);
+    }
+  };
 
   if (loading) {
     return (
@@ -50,7 +60,13 @@ function ProfilePageContent() {
               </div>
             ) : (
               <div className={styles.card}>
-                <p className={styles.emptyText}>You haven&apos;t created any series yet.</p>
+                <p className={styles.emptyText}>Nothing here yet.</p>
+                <button
+                  onClick={handleCreateClick}
+                  className="mt-3 inline-flex items-center rounded-full border border-guillotine-accent/40 bg-guillotine-accent/[0.08] px-5 py-2 text-sm font-medium text-guillotine-accent hover:bg-guillotine-accent/15 hover:border-guillotine-accent/60 transition-all duration-200"
+                >
+                  Create your first project →
+                </button>
               </div>
             )}
           </div>
@@ -59,10 +75,6 @@ function ProfilePageContent() {
           <div className={styles.section}>
             <h2 className={styles.sectionTitle}>Account</h2>
             <div className={styles.card}>
-              <div className={styles.row}>
-                <span className={styles.label}>User ID</span>
-                <span className={styles.value}>{userId}</span>
-              </div>
               <div className={styles.row}>
                 <span className={styles.label}>Username</span>
                 {profile?.username ? (
@@ -98,7 +110,7 @@ function ProfilePageContent() {
                         <button
                           type="submit"
                           disabled={updateProfile.isPending}
-                          className="text-xs px-3 py-1.5 rounded-lg bg-guillotine-accent text-white font-medium disabled:opacity-50 hover:opacity-90 transition-opacity"
+                          className="text-xs px-3 py-1.5 rounded-full border border-guillotine-accent/40 bg-guillotine-accent/[0.08] text-guillotine-accent font-medium hover:bg-guillotine-accent/15 hover:border-guillotine-accent/60 transition-all duration-200 disabled:opacity-50"
                         >
                           {updateProfile.isPending ? 'Saving…' : 'Save'}
                         </button>
@@ -113,8 +125,8 @@ function ProfilePageContent() {
             </div>
           </div>
 
-          {/* Stripe Payouts */}
-          <div className={styles.section}>
+          {/* Stripe Payouts — whitelisted filmmakers only */}
+          {isWhitelisted && <div className={styles.section}>
             <h2 className={styles.sectionTitle}>Stripe Payouts</h2>
             {verifyingStripe ? (
               <div className={styles.card}>
@@ -156,7 +168,7 @@ function ProfilePageContent() {
                 onWaitlistClick={() => setWaitlistOpen(true)}
               />
             )}
-          </div>
+          </div>}
         </div>
       </div>
 

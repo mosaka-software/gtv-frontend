@@ -14,7 +14,7 @@ const styles = {
   barFill: 'h-full rounded-full bg-guillotine-accent transition-all duration-500',
   steps: 'text-sm text-guillotine-text-secondary font-medium',
   icon: 'shrink-0 w-20 h-20 md:w-24 md:h-24',
-  button: 'mt-4 inline-flex items-center rounded-lg bg-guillotine-accent px-5 py-2.5 text-sm font-medium text-guillotine-bg hover:bg-guillotine-accent-hover transition-colors',
+  button: 'mt-4 inline-flex items-center rounded-full border border-guillotine-accent/40 bg-guillotine-accent/[0.08] px-5 py-2.5 text-sm font-medium text-guillotine-accent hover:bg-guillotine-accent/15 hover:border-guillotine-accent/60 transition-all duration-200',
 } as const;
 
 interface StripeSetupCardProps {

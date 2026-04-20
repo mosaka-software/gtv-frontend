@@ -11,8 +11,8 @@ export const styles = {
     textarea: 'w-full rounded-lg border border-guillotine-border bg-guillotine-surface px-4 py-3 text-guillotine-text-primary placeholder:text-guillotine-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-guillotine-accent focus:border-transparent transition-colors min-h-[120px] resize-y',
     slugPreview: 'text-sm text-guillotine-text-secondary mt-1',
     errorText: 'text-sm text-red-400 mt-1',
-    submitButton: 'w-full rounded-lg bg-guillotine-accent px-6 py-3 text-white font-medium hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed',
-    submitButtonLoading: 'w-full rounded-lg bg-guillotine-accent px-6 py-3 text-white font-medium opacity-50 cursor-not-allowed',
+    submitButton: 'w-full rounded-full border border-guillotine-accent/40 bg-guillotine-accent/[0.08] px-6 py-3 text-guillotine-accent font-medium hover:bg-guillotine-accent/15 hover:border-guillotine-accent/60 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed',
+    submitButtonLoading: 'w-full rounded-full border border-guillotine-accent/20 bg-guillotine-accent/[0.04] px-6 py-3 text-guillotine-accent font-medium opacity-50 cursor-not-allowed',
     // Cover thumbnail
     coverDropzone: 'border-2 border-dashed border-guillotine-border rounded-xl p-8 text-center cursor-pointer hover:border-guillotine-accent transition-colors',
     coverDropzoneActive: 'border-2 border-dashed border-guillotine-accent rounded-xl p-8 text-center cursor-pointer bg-guillotine-accent/5',

@@ -6,8 +6,8 @@
     --color-guillotine-text: #F0ECE5;
     --color-guillotine-text-secondary: #8A8578;
     --color-guillotine-border: #1C1C1C;
-    --color-guillotine-accent: #9BA690;
-    --color-guillotine-accent-hover: #8A9580;
+    --color-guillotine-accent: #C4D8E8;
+    --color-guillotine-accent-hover: #DCE8F2;
     --color-guillotine-bg-elevated: #1A1A1A;
 
     --color-glass-base: rgba(45, 45, 50, 0.85);
@@ -60,35 +60,83 @@ body {
 .aperture-bg::before {
     content: '';
     position: absolute;
-    inset: 0;
+    inset: -10%;
     z-index: -1;
     background: conic-gradient(from 0deg at 50% 50%,
+        /* Arm 1 — centered ~28deg */
         transparent 0deg,
-        rgba(200, 215, 255, 0.02) 10deg,
-        rgba(200, 215, 255, 0.06) 22deg,
-        rgba(200, 215, 255, 0.02) 34deg,
-        transparent 48deg,
-        transparent 68deg,
-        rgba(180, 200, 255, 0.015) 78deg,
-        rgba(180, 200, 255, 0.05) 90deg,
-        rgba(180, 200, 255, 0.015) 102deg,
-        transparent 116deg,
-        transparent 136deg,
-        rgba(200, 215, 255, 0.02) 146deg,
-        rgba(200, 215, 255, 0.055) 158deg,
-        rgba(200, 215, 255, 0.02) 170deg,
-        transparent 184deg,
-        transparent 204deg,
-        rgba(180, 200, 255, 0.015) 214deg,
-        rgba(180, 200, 255, 0.045) 226deg,
-        rgba(180, 200, 255, 0.015) 238deg,
+        rgba(200, 215, 255, 0.003) 8deg,
+        rgba(200, 215, 255, 0.015) 16deg,
+        rgba(200, 215, 255, 0.04)  22deg,
+        rgba(200, 215, 255, 0.06)  28deg,
+        rgba(200, 215, 255, 0.04)  34deg,
+        rgba(200, 215, 255, 0.015) 40deg,
+        rgba(200, 215, 255, 0.003) 48deg,
+        transparent 58deg,
+        /* Arm 2 — centered ~88deg */
+        transparent 72deg,
+        rgba(180, 200, 255, 0.003) 78deg,
+        rgba(180, 200, 255, 0.012) 83deg,
+        rgba(180, 200, 255, 0.038) 88deg,
+        rgba(180, 200, 255, 0.05)  91deg,
+        rgba(180, 200, 255, 0.038) 94deg,
+        rgba(180, 200, 255, 0.012) 99deg,
+        rgba(180, 200, 255, 0.003) 104deg,
+        transparent 114deg,
+        /* Arm 3 — centered ~150deg */
+        transparent 134deg,
+        rgba(200, 215, 255, 0.003) 140deg,
+        rgba(200, 215, 255, 0.015) 145deg,
+        rgba(200, 215, 255, 0.045) 150deg,
+        rgba(200, 215, 255, 0.055) 154deg,
+        rgba(200, 215, 255, 0.045) 158deg,
+        rgba(200, 215, 255, 0.015) 163deg,
+        rgba(200, 215, 255, 0.003) 168deg,
+        transparent 178deg,
+        /* Arm 4 — centered ~210deg */
+        transparent 194deg,
+        rgba(180, 200, 255, 0.003) 200deg,
+        rgba(180, 200, 255, 0.012) 205deg,
+        rgba(180, 200, 255, 0.038) 210deg,
+        rgba(180, 200, 255, 0.048) 214deg,
+        rgba(180, 200, 255, 0.038) 218deg,
+        rgba(180, 200, 255, 0.012) 223deg,
+        rgba(180, 200, 255, 0.003) 228deg,
+        transparent 238deg,
+        /* Arm 5 — centered ~268deg */
         transparent 252deg,
-        transparent 272deg,
-        rgba(200, 215, 255, 0.02) 282deg,
-        rgba(200, 215, 255, 0.06) 294deg,
-        rgba(200, 215, 255, 0.02) 306deg,
-        transparent 320deg,
+        rgba(200, 215, 255, 0.003) 258deg,
+        rgba(200, 215, 255, 0.015) 263deg,
+        rgba(200, 215, 255, 0.04)  268deg,
+        rgba(200, 215, 255, 0.055) 272deg,
+        rgba(200, 215, 255, 0.04)  276deg,
+        rgba(200, 215, 255, 0.015) 281deg,
+        rgba(200, 215, 255, 0.003) 286deg,
+        transparent 296deg,
+        /* Arm 6 — centered ~328deg */
+        transparent 312deg,
+        rgba(180, 200, 255, 0.003) 318deg,
+        rgba(180, 200, 255, 0.012) 323deg,
+        rgba(180, 200, 255, 0.038) 328deg,
+        rgba(180, 200, 255, 0.048) 332deg,
+        rgba(180, 200, 255, 0.038) 336deg,
+        rgba(180, 200, 255, 0.012) 341deg,
+        rgba(180, 200, 255, 0.003) 346deg,
+        transparent 356deg,
         transparent 360deg
+    );
+    filter: blur(18px);
+    mask-image: radial-gradient(ellipse 90% 85% at 50% 50%,
+        black 10%,
+        rgba(0,0,0,0.7) 40%,
+        rgba(0,0,0,0.2) 70%,
+        transparent 100%
+    );
+    -webkit-mask-image: radial-gradient(ellipse 90% 85% at 50% 50%,
+        black 10%,
+        rgba(0,0,0,0.7) 40%,
+        rgba(0,0,0,0.2) 70%,
+        transparent 100%
     );
     animation: vortex-spin 30s linear infinite;
     pointer-events: none;
@@ -132,8 +180,8 @@ body {
 }
 
 @keyframes toast-glow-info {
-    0%, 100% { box-shadow: 0 0 0 1px rgba(155, 166, 144, 0.1), 0 8px 32px rgba(0,0,0,0.5); }
-    50%       { box-shadow: 0 0 0 1px rgba(155, 166, 144, 0.3), 0 8px 32px rgba(0,0,0,0.5), 0 0 48px 8px rgba(155, 166, 144, 0.15); }
+    0%, 100% { box-shadow: 0 0 0 1px rgba(196, 216, 232, 0.1), 0 8px 32px rgba(0,0,0,0.5); }
+    50%       { box-shadow: 0 0 0 1px rgba(196, 216, 232, 0.3), 0 8px 32px rgba(0,0,0,0.5), 0 0 48px 8px rgba(196, 216, 232, 0.15); }
 }
 
 .toast-pulse-success { animation: toast-glow-success 2.4s ease-in-out infinite; }
@@ -233,7 +281,7 @@ body {
 }
 .hover-glow:hover {
     border-color: var(--color-guillotine-accent) !important;
-    box-shadow: 0 0 0 1px var(--color-guillotine-accent), 0 0 24px rgba(155, 166, 144, 0.2);
+    box-shadow: 0 0 0 1px var(--color-guillotine-accent), 0 0 24px rgba(196, 216, 232, 0.2);
 }
 
 /* Glow-only variant — no border ring */
@@ -241,5 +289,5 @@ body {
     transition: box-shadow 0.25s ease;
 }
 .hover-glow-soft:hover {
-    box-shadow: 0 0 16px rgba(155, 166, 144, 0.4);
+    box-shadow: 0 0 16px rgba(196, 216, 232, 0.4);
 }

@@ -21,5 +21,5 @@ export const styles = {
 
   footer: 'flex items-center justify-end gap-2 px-6 py-4 border-t border-white/8',
   cancelBtn: 'px-4 py-2 rounded-lg text-sm text-guillotine-text-secondary hover:text-guillotine-text hover:bg-white/8 transition-colors cursor-pointer bg-transparent border-none',
-  saveBtn: 'px-4 py-2 rounded-lg text-sm font-medium bg-guillotine-accent text-black hover:bg-guillotine-accent-hover transition-colors cursor-pointer border-none disabled:opacity-50',
+  saveBtn: 'px-4 py-2 rounded-full text-sm font-medium border border-guillotine-accent/40 bg-guillotine-accent/[0.08] text-guillotine-accent hover:bg-guillotine-accent/15 hover:border-guillotine-accent/60 transition-all duration-200 cursor-pointer disabled:opacity-50',
 } as const;

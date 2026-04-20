@@ -33,17 +33,7 @@ export function NavHeader() {
         </Link>
 
         <div className={styles.navRight}>
-          {searchOpen && (
-            <input
-              ref={searchRef}
-              type="text"
-              className={styles.searchInput}
-              placeholder="Search..."
-              value={searchQuery}
-              onChange={(e) => handleSearchChange(e.target.value)}
-            />
-          )}
-          {!isStudio && (
+          {!isStudio && !searchOpen && (
             <button
               className={styles.createLink}
               onClick={handleCreateClick}
@@ -55,13 +45,34 @@ export function NavHeader() {
               </span>
             </button>
           )}
-          <button
-            className={styles.searchBtn}
-            onClick={handleSearchToggle}
-            aria-label={searchOpen ? 'Close search' : 'Search'}
-          >
-            {searchOpen ? <CloseIcon /> : <SearchIcon />}
-          </button>
+
+          {searchOpen ? (
+            <div className="flex items-center gap-1">
+              <input
+                ref={searchRef}
+                type="text"
+                className={styles.searchInput}
+                placeholder="Search..."
+                value={searchQuery}
+                onChange={(e) => handleSearchChange(e.target.value)}
+              />
+              <button
+                className={styles.searchBtn}
+                onClick={handleSearchToggle}
+                aria-label="Close search"
+              >
+                <CloseIcon />
+              </button>
+            </div>
+          ) : (
+            <button
+              className={styles.searchBtn}
+              onClick={handleSearchToggle}
+              aria-label="Search"
+            >
+              <SearchIcon />
+            </button>
+          )}
 
           <ProfileMenu />
         </div>
