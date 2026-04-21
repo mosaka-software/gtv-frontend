@@ -45,6 +45,17 @@ export function useHomePage() {
     return map;
   }, [displayQueries, allSeries]);
 
+  const templates = useMemo<Record<string, string | null>>(() => {
+    const map: Record<string, string | null> = {};
+    displayQueries.forEach((q, i) => {
+      const series = allSeries?.[i];
+      if (series) {
+        map[String(series.id)] = q.data?.template ?? null;
+      }
+    });
+    return map;
+  }, [displayQueries, allSeries]);
+
   const filteredSeries = useMemo(() => {
     if (!searchQuery || !allSeries) return null;
     const q = searchQuery.toLowerCase();
@@ -55,12 +66,24 @@ export function useHomePage() {
     );
   }, [searchQuery, allSeries]);
 
+  const seriesList = useMemo(
+    () => allSeries?.filter((s) => templates[String(s.id)] !== 'film') ?? [],
+    [allSeries, templates]
+  );
+
+  const filmList = useMemo(
+    () => allSeries?.filter((s) => templates[String(s.id)] === 'film') ?? [],
+    [allSeries, templates]
+  );
+
   const featured = allSeries?.[0];
   const loading = authLoading || (seriesLoading && !USE_MOCK);
 
   return {
     isAuthed,
     allSeries,
+    seriesList,
+    filmList,
     featured,
     loading,
     thumbnails,
