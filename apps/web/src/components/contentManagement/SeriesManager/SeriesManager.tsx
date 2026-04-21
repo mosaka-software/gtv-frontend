@@ -56,8 +56,6 @@ export function SeriesManager({ seriesId }: SeriesManagerProps) {
     >
       <div className={styles.root}>
         <aside className={styles.sidebar}>
-          <p className={styles.seriesTitle} title={series.title}>{series.title}</p>
-
           {TABS.map((tab) => {
             const label =
               tab.id === 'episodes' && template === 'film' ? 'Film Content' : tab.label;
