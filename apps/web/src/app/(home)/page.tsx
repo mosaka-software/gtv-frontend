@@ -18,7 +18,7 @@ export default function HomePage() {
 }
 
 function HomePageContent() {
-  const { allSeries, featured, loading, thumbnails, searchQuery, filteredSeries } = useHomePage();
+  const { allSeries, seriesList, filmList, featured, loading, thumbnails, searchQuery, filteredSeries } = useHomePage();
 
   const isSearching = !!searchQuery;
 
@@ -63,9 +63,22 @@ function HomePageContent() {
               />
             )}
 
-            {allSeries && allSeries.length > 0 && (
-              <ContentShelf title="All Series">
-                {allSeries.map((series) => (
+            {seriesList.length > 0 && (
+              <ContentShelf title="Series">
+                {seriesList.map((series) => (
+                  <SeriesCard
+                    key={series.id}
+                    series={series}
+                    variant="poster"
+                    thumbnailUrl={thumbnails[String(series.id)]}
+                  />
+                ))}
+              </ContentShelf>
+            )}
+
+            {filmList.length > 0 && (
+              <ContentShelf title="Film">
+                {filmList.map((series) => (
                   <SeriesCard
                     key={series.id}
                     series={series}
@@ -90,7 +103,7 @@ function HomePageContent() {
             )}
 
             {allSeries && allSeries.length === 0 && (
-              <p className={styles.emptyText}>No series available yet.</p>
+              <p className={styles.emptyText}>No content available yet.</p>
             )}
           </div>
         </>

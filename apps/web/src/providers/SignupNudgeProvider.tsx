@@ -6,7 +6,7 @@ import { useAuthContext } from './AuthProvider';
 import { SignupNudgeModal } from '@/components/home/SignupNudgeModal';
 
 const SESSION_KEY = 'gtv_nudge_dismissed';
-const DELAY_MS = 15_000;
+const DELAY_MS = 8_000;
 
 export function SignupNudgeProvider({ children }: { children: React.ReactNode }) {
   const { userId, isLoading } = useAuthContext();
