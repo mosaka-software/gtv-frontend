@@ -13,11 +13,17 @@ import { styles } from './ProfilePage.styles';
 import { useProfilePage } from './useProfilePage';
 
 function ProfilePageContent() {
-  const { userId, profile, mySeries, thumbnails, stripeStatus, verifyingStripe, isWhitelisted, loading } = useProfilePage();
+  const { userId, profile, mySeries, filteredSeries, statusFilter, setStatusFilter, thumbnails, stripeStatus, verifyingStripe, isWhitelisted, loading } = useProfilePage();
   const updateProfile = useUpdateProfile();
   const router = useRouter();
   const [usernameInput, setUsernameInput] = useState('');
   const [usernameError, setUsernameError] = useState('');
+
+  function statusBadge(status: string) {
+    if (status === 'active') return { label: 'Active', cls: styles.statusActive };
+    if (status === 'draft') return { label: 'Draft', cls: styles.statusDraft };
+    return { label: 'Hidden', cls: styles.statusHidden };
+  }
   const [waitlistOpen, setWaitlistOpen] = useState(false);
 
   const handleCreateClick = async () => {
@@ -51,13 +57,39 @@ function ProfilePageContent() {
 
           {/* My Content */}
           <div className={styles.section}>
-            <h2 className={styles.sectionTitle}>My Work</h2>
+            <div className={styles.sectionHeader}>
+              <h2 className={styles.sectionTitle}>My Work</h2>
+              {mySeries.length > 0 && (
+                <select
+                  className={styles.filterSelect}
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
+                >
+                  <option value="all">All</option>
+                  <option value="active">Active</option>
+                  <option value="draft">Draft</option>
+                  <option value="not_active">Hidden</option>
+                </select>
+              )}
+            </div>
             {mySeries.length > 0 ? (
-              <div className={styles.seriesGrid}>
-                {mySeries.map((series) => (
-                  <SeriesCard key={series.id} series={series} variant="poster" thumbnailUrl={thumbnails[String(series.id)]} />
-                ))}
-              </div>
+              filteredSeries.length > 0 ? (
+                <div className={styles.seriesGrid}>
+                  {filteredSeries.map((series) => {
+                    const badge = statusBadge(series.status);
+                    return (
+                      <div key={series.id} className={styles.cardWrap}>
+                        <SeriesCard series={series} variant="poster" thumbnailUrl={thumbnails[String(series.id)]} />
+                        <span className={`${styles.statusBadge} ${badge.cls}`}>{badge.label}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className={styles.card}>
+                  <p className={styles.emptyText}>No projects match this filter.</p>
+                </div>
+              )
             ) : (
               <div className={styles.card}>
                 <p className={styles.emptyText}>Nothing here yet.</p>
