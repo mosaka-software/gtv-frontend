@@ -180,6 +180,9 @@ export default function CreateSeriesPage() {
         pilotUploadState,
         handlePilotSelect,
         handlePilotRemove,
+        pilotPrice,
+        setPilotPrice,
+        handleSaveDraft,
         createdSeries,
     } = useCreateSeriesPage();
 
@@ -322,15 +325,54 @@ export default function CreateSeriesPage() {
                         )}
                     </div>
 
+                    {pilotVideoFile && (
+                        <div className={styles.fieldGroup}>
+                            <label className={styles.label} htmlFor="pilot-price">
+                                Pilot Price
+                            </label>
+                            <div className={styles.priceWrap}>
+                                <span className={styles.priceCurrency}>$</span>
+                                <input
+                                    id="pilot-price"
+                                    type="number"
+                                    min="0"
+                                    step="0.01"
+                                    className={styles.priceInput}
+                                    placeholder="0.00"
+                                    value={pilotPrice}
+                                    onChange={(e) => setPilotPrice(e.target.value)}
+                                />
+                            </div>
+                            <p className={styles.priceHint}>Set to 0 to make the pilot free</p>
+                            <p className={styles.priceHint}>
+                                To receive payouts, make sure your{' '}
+                                <a href="/profile" className="text-guillotine-accent hover:underline">
+                                    Stripe account
+                                </a>
+                                {' '}is connected — you can do this from your profile at any time.
+                            </p>
+                        </div>
+                    )}
+
                     {error && <p className={styles.errorText}>{error}</p>}
 
-                    <button
-                        type="submit"
-                        className={submitting ? styles.submitButtonLoading : styles.submitButton}
-                        disabled={!canSubmit}
-                    >
-                        {submitting ? 'Creating...' : 'Create Series'}
-                    </button>
+                    <div className={styles.buttonRow}>
+                        <button
+                            type="submit"
+                            className={submitting ? styles.submitButtonLoading : styles.submitButton}
+                            disabled={!canSubmit}
+                        >
+                            {submitting ? 'Creating...' : 'Create Series'}
+                        </button>
+                        <button
+                            type="button"
+                            className={styles.draftButton}
+                            disabled={!canSubmit}
+                            onClick={handleSaveDraft}
+                        >
+                            Save as Draft
+                        </button>
+                    </div>
                 </form>
             </div>
         </AppShell>

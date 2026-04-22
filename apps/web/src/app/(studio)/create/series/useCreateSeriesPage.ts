@@ -35,6 +35,7 @@ export function useCreateSeriesPage() {
 
     // Pilot episode video
     const [pilotVideoFile, setPilotVideoFile] = useState<File | null>(null);
+    const [pilotPrice, setPilotPrice] = useState('0');
 
     // Tracks the series once created (used for async pilot episode creation after upload)
     const [createdSeries, setCreatedSeries] = useState<Series | null>(null);
@@ -73,14 +74,14 @@ export function useCreateSeriesPage() {
                 bunny_id: pilotUploadState.uploadId,
                 release_type: ReleaseType.IMMEDIATE,
                 release_params: {},
-                price: 0,
+                price: Math.round(parseFloat(pilotPrice || '0') * 100),
                 currency: 'usd',
                 hidden: false,
             }).then(() => {
-                router.push(`/series/${createdSeries.slug}`);
+                const dest = createdSeries.status === 'draft' ? `/studio/${createdSeries.id}` : `/series/${createdSeries.slug}`;
+                router.push(dest);
             }).catch((err) => {
                 console.error('Failed to create pilot episode:', err);
-                // Still navigate — series was created successfully
                 router.push(`/series/${createdSeries.slug}`);
             });
         }
@@ -116,20 +117,27 @@ export function useCreateSeriesPage() {
     const slugValid = slug.length >= 3 && SLUG_REGEX.test(slug);
     const canSubmit = title.trim().length > 0 && slugValid && !submitting && !createdSeries;
 
-    const handleSubmit = useCallback(async () => {
+    const pilotPriceCents = Math.round(parseFloat(pilotPrice || '0') * 100);
+
+    const _submit = useCallback(async (isDraft: boolean) => {
         if (!canSubmit) return;
         setError(null);
         setSubmitting(true);
 
         try {
             // 1. Create the series
-            const series = await seriesService.create({
+            let series = await seriesService.create({
                 title: title.trim(),
                 description: description.trim(),
                 slug,
             });
 
-            // 2. Upload cover thumbnail (needs series.id for storage path)
+            // 2. Set draft status if needed
+            if (isDraft) {
+                series = await seriesService.update(series.id, { status: 'draft' });
+            }
+
+            // 3. Upload cover thumbnail (needs series.id for storage path)
             if (coverFile) {
                 try {
                     const supabase = getSupabase();
@@ -145,20 +153,19 @@ export function useCreateSeriesPage() {
                         await seriesService.updateDisplay(series.id, { cover_url: publicUrl });
                     }
                 } catch (coverErr) {
-                    // Non-fatal: series is created, cover can be set later
                     console.error('Cover upload failed:', coverErr);
                 }
             }
 
-            // 3. Handle pilot episode
+            // 4. Handle pilot episode
+            const navigateTo = isDraft ? `/studio/${series.id}` : `/series/${series.slug}`;
+
             if (!pilotVideoFile) {
-                // No pilot — navigate immediately
-                router.push(`/series/${series.slug}`);
+                router.push(navigateTo);
                 return;
             }
 
             if (pilotUploadState.status === 'success' && pilotUploadState.uploadId) {
-                // Upload already done — create episode now and navigate
                 pilotEpisodeCreatedRef.current = true;
                 await episodeService.create({
                     series_id: series.id,
@@ -167,16 +174,15 @@ export function useCreateSeriesPage() {
                     bunny_id: pilotUploadState.uploadId,
                     release_type: ReleaseType.IMMEDIATE,
                     release_params: {},
-                    price: 0,
+                    price: pilotPriceCents,
                     currency: 'usd',
                     hidden: false,
                 });
-                router.push(`/series/${series.slug}`);
+                router.push(navigateTo);
                 return;
             }
 
-            // Upload still in progress — set createdSeries so the useEffect can
-            // watch for upload completion and then create the episode + navigate
+            // Upload still in progress — set createdSeries so the useEffect watches for completion
             setCreatedSeries(series);
             setSubmitting(false);
         } catch (err) {
@@ -184,7 +190,10 @@ export function useCreateSeriesPage() {
             setError(err instanceof Error ? err.message : 'Failed to create series');
             setSubmitting(false);
         }
-    }, [canSubmit, title, description, slug, coverFile, pilotVideoFile, pilotUploadState, router]);
+    }, [canSubmit, title, description, slug, coverFile, pilotVideoFile, pilotUploadState, pilotPriceCents, router]);
+
+    const handleSubmit = useCallback(() => _submit(false), [_submit]);
+    const handleSaveDraft = useCallback(() => _submit(true), [_submit]);
 
     return {
         // Core fields
@@ -199,6 +208,7 @@ export function useCreateSeriesPage() {
         submitting,
         error,
         handleSubmit,
+        handleSaveDraft,
         // Cover
         coverFile,
         coverPreviewUrl,
@@ -209,6 +219,8 @@ export function useCreateSeriesPage() {
         pilotUploadState,
         handlePilotSelect,
         handlePilotRemove,
+        pilotPrice,
+        setPilotPrice,
         // Post-creation state (series created, waiting for pilot upload)
         createdSeries,
     };

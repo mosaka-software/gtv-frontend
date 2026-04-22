@@ -36,6 +36,14 @@ export const styles = {
     uploadStatus: 'text-sm text-guillotine-text-secondary mt-1',
     uploadSuccess: 'text-sm text-green-400 mt-1',
     uploadError: 'text-sm text-red-400 mt-1',
+    // Price input
+    priceWrap: 'flex items-center gap-2',
+    priceCurrency: 'text-guillotine-text-secondary text-sm font-medium',
+    priceInput: 'w-32 rounded-lg border border-guillotine-border bg-guillotine-surface px-3 py-2 text-guillotine-text-primary placeholder:text-guillotine-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-guillotine-accent focus:border-transparent transition-colors',
+    priceHint: 'text-xs text-guillotine-text-secondary mt-1',
+    // Button row
+    buttonRow: 'flex flex-col gap-2 pt-2',
+    draftButton: 'w-full rounded-full border border-white/15 bg-transparent px-6 py-3 text-guillotine-text-secondary text-sm font-medium hover:bg-white/5 hover:border-white/25 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed',
     // Post-creation waiting banner
     waitingBanner: 'rounded-xl border border-guillotine-accent/30 bg-guillotine-accent/5 px-5 py-4 space-y-3',
     waitingBannerTitle: 'text-sm font-medium text-guillotine-text-primary',
