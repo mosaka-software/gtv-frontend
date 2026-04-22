@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQueries } from '@tanstack/react-query';
 import { seriesService, whitelistService } from '@guillotine/shared';
@@ -19,6 +19,7 @@ export function useProfilePage() {
   const { data: stripeStatus, isLoading: stripeLoading, refetch: refetchStripe } = useStripeStatus(userId);
 
   const [isWhitelisted, setIsWhitelisted] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'draft' | 'not_active'>('all');
 
   useEffect(() => {
     if (!userId) return;
@@ -86,6 +87,12 @@ export function useProfilePage() {
     })),
   });
 
+  const filteredSeries = useMemo(() => {
+    const all = mySeries ?? [];
+    if (statusFilter === 'all') return all;
+    return all.filter((s) => s.status === statusFilter);
+  }, [mySeries, statusFilter]);
+
   const thumbnails = useMemo<Record<string, string>>(() => {
     const map: Record<string, string> = {};
     displayQueries.forEach((q, i) => {
@@ -107,6 +114,9 @@ export function useProfilePage() {
     userId,
     profile: profile ?? null,
     mySeries: mySeries ?? [],
+    filteredSeries,
+    statusFilter,
+    setStatusFilter,
     thumbnails,
     stripeStatus: stripeStatus ?? null,
     verifyingStripe,

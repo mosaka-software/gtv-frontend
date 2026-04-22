@@ -19,6 +19,14 @@ export const styles = {
   manageItemWrap: 'relative group/card shrink-0',
   editBtn: 'absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-black/60 backdrop-blur-sm border border-white/20 flex items-center justify-center text-white opacity-100 md:opacity-0 group-hover/card:opacity-100 transition-opacity duration-200 hover:bg-black/80',
   emptyText: 'text-guillotine-text-secondary text-sm py-4',
+  manageHeader: 'flex items-center justify-between mb-4',
+  filterSelect: 'text-xs bg-white/5 border border-white/10 rounded-lg px-3 py-1.5 text-guillotine-text-secondary focus:outline-none focus:border-white/25 transition-colors cursor-pointer',
+
+  // Status badges
+  badge: 'absolute top-2 left-2 z-10 px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide border',
+  badgeActive: 'bg-green-500/20 text-green-400 border-green-500/30',
+  badgeDraft: 'bg-amber-500/20 text-amber-400 border-amber-500/30',
+  badgeHidden: 'bg-white/8 text-white/35 border-white/12',
 
   skeletonRow: 'flex flex-row gap-4 md:gap-6 pb-2',
 } as const;

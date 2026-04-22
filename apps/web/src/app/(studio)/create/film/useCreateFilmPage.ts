@@ -33,6 +33,7 @@ export function useCreateFilmPage() {
     const [coverFile, setCoverFile] = useState<File | null>(null);
     const [coverPreviewUrl, setCoverPreviewUrl] = useState<string | null>(null);
     const [filmVideoFile, setFilmVideoFile] = useState<File | null>(null);
+    const [filmPrice, setFilmPrice] = useState('0');
 
     // Redirect if not authenticated
     useEffect(() => {
@@ -106,20 +107,27 @@ export function useCreateFilmPage() {
         !submitting &&
         (!filmVideoFile || !!filmUploadState.uploadId);
 
-    const handleSubmit = useCallback(async () => {
+    const filmPriceCents = Math.round(parseFloat(filmPrice || '0') * 100);
+
+    const _submit = useCallback(async (isDraft: boolean) => {
         if (!canSubmit) return;
         setError(null);
         setSubmitting(true);
 
         try {
             // 1. Create the series (films are stored as series)
-            const series = await seriesService.create({
+            let series = await seriesService.create({
                 title: title.trim(),
                 description: description.trim(),
                 slug,
             });
 
-            // 2. Set film template + upload cover thumbnail (non-blocking, non-fatal)
+            // 2. Set draft status if needed
+            if (isDraft) {
+                series = await seriesService.update(series.id, { status: 'draft' });
+            }
+
+            // 3. Set film template + upload cover thumbnail (non-blocking, non-fatal)
             try {
                 const displayPayload: Record<string, unknown> = { template: 'film' };
 
@@ -143,7 +151,9 @@ export function useCreateFilmPage() {
                 console.error('Display update failed:', displayErr);
             }
 
-            // 3. Create the film episode using the uploadId (available before upload completes)
+            // 4. Create the film episode using the uploadId (available before upload completes)
+            const navigateTo = isDraft ? `/studio/${series.id}` : `/series/${series.slug}`;
+
             if (filmVideoFile && filmUploadState.uploadId) {
                 await episodeService.create({
                     series_id: series.id,
@@ -152,13 +162,11 @@ export function useCreateFilmPage() {
                     bunny_id: filmUploadState.uploadId,
                     release_type: ReleaseType.IMMEDIATE,
                     release_params: {},
-                    price: 0,
+                    price: filmPriceCents,
                     currency: 'usd',
                     hidden: false,
                 });
 
-                // Leave a sessionStorage marker so the series page can show a
-                // placeholder while the video finishes uploading in the background.
                 if (filmUploadState.status !== 'success') {
                     try {
                         sessionStorage.setItem(
@@ -171,13 +179,16 @@ export function useCreateFilmPage() {
                 }
             }
 
-            router.push(`/series/${series.slug}`);
+            router.push(navigateTo);
         } catch (err) {
             console.error('Failed to create film:', err);
             setError(err instanceof Error ? err.message : 'Failed to create film');
             setSubmitting(false);
         }
-    }, [canSubmit, title, description, slug, coverFile, filmVideoFile, filmUploadState, router]);
+    }, [canSubmit, title, description, slug, coverFile, filmVideoFile, filmUploadState, filmPriceCents, router]);
+
+    const handleSubmit = useCallback(() => _submit(false), [_submit]);
+    const handleSaveDraft = useCallback(() => _submit(true), [_submit]);
 
     return {
         title,
@@ -191,6 +202,7 @@ export function useCreateFilmPage() {
         submitting,
         error,
         handleSubmit,
+        handleSaveDraft,
         coverFile,
         coverPreviewUrl,
         handleCoverSelect,
@@ -199,5 +211,7 @@ export function useCreateFilmPage() {
         filmUploadState,
         handleFilmSelect,
         handleFilmRemove,
+        filmPrice,
+        setFilmPrice,
     };
 }
