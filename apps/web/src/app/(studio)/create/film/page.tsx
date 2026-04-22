@@ -125,13 +125,18 @@ function FilmDropZone({
                                 Uploading in the background ({Math.round(uploadState.progress * 100)}%)
                             </p>
                             <p className={styles.uploadingBannerSub}>
-                                You can create your film now — no need to wait. We&apos;ll notify you when the upload is complete.
+                                Fill out the details and submit — your film will upload in the background. Once uploaded, processing takes a few minutes. We&apos;ll email you and show a notification here when it&apos;s ready to play. Feel free to leave this tab at any time.
                             </p>
                         </div>
                     </>
                 )}
                 {uploadState.status === 'success' && (
-                    <p className={styles.uploadSuccess}>Upload complete</p>
+                    <div className={styles.uploadingBanner}>
+                        <p className={styles.uploadingBannerTitle}>Upload complete — processing now</p>
+                        <p className={styles.uploadingBannerSub}>
+                            Your video is being processed by our servers. This usually takes a couple of minutes. We&apos;ll send you an email and a notification when it&apos;s ready to play.
+                        </p>
+                    </div>
                 )}
                 {uploadState.status === 'error' && (
                     <p className={styles.uploadError}>Upload failed — remove and try again</p>
