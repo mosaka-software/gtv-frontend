@@ -8,7 +8,7 @@ export type { CreateSeriesPayload, UpdateSeriesPayload, Series, SeriesDisplay } 
 export { episodeService, ReleaseType, parseReleaseKwargs, formatScheduledDate } from './services/episode';
 export type { CreateEpisodePayload, UpdateEpisodePayload, Episode, ParsedReleaseKwargs, EpisodeStreamResponse } from './services/episode';
 export { videoService } from './services/video';
-export type { TusUploadCredentials } from './services/video';
+export type { TusUploadCredentials, VideoProcessingStatus, VideoStatusResponse } from './services/video';
 export { profileService } from './services/profile';
 export type { Profile } from './services/profile';
 export { paymentService, onboardingService } from './services/payment';
