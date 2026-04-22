@@ -71,13 +71,18 @@ function DropZone({
                 Uploading in the background ({Math.round(uploadState.progress * 100)}%)
               </p>
               <p className="text-xs text-guillotine-text-secondary mt-0.5">
-                You can publish your episode now — no need to wait. We&apos;ll notify you when the upload is complete.
+                Fill out the details and publish — your episode will upload in the background. Processing takes a couple of minutes after that. We&apos;ll email you when it&apos;s ready to play. Feel free to leave this tab at any time.
               </p>
             </div>
           </>
         )}
         {uploadState.status === 'success' && (
-          <p className="text-sm text-green-400 mt-1">Upload complete</p>
+          <div className="mt-2 rounded-lg bg-guillotine-accent/10 border border-guillotine-accent/30 px-3 py-2">
+            <p className="text-xs text-guillotine-accent font-medium">Upload complete — processing now</p>
+            <p className="text-xs text-guillotine-text-secondary mt-0.5">
+              Your video is being processed. We&apos;ll send you an email and a notification when it&apos;s ready to play.
+            </p>
+          </div>
         )}
         {uploadState.status === 'error' && (
           <p className={styles.errorText}>Upload failed. Try removing and re-uploading.</p>

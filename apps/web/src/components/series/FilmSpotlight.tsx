@@ -7,10 +7,13 @@ import { paymentService, formatPrice, type CreateGuestCheckoutSessionPayload } f
 import { VideoPlayerModal } from './VideoPlayerModal';
 import { useSeriesPageContext } from './SeriesPageContext';
 import { useAuthContext } from '@/providers/AuthProvider';
+import { useVideoProcessingStatus } from '@/hooks/useVideoProcessingStatus';
+import { useToast } from '@/providers/ToastProvider';
 
 export function FilmSpotlight() {
   const { series, episodes, coverUrl } = useSeriesPageContext();
   const { userId } = useAuthContext();
+  const { showToast } = useToast();
   const isOwner = !!userId && userId === series.owner_id;
 
   const [activeEpisode, setActiveEpisode] = useState<Episode | null>(null);
@@ -18,6 +21,13 @@ export function FilmSpotlight() {
 
   // The main film is the first episode with no season tag
   const mainEpisode = episodes.find((ep) => !ep.season) ?? episodes[0] ?? null;
+
+  const processingStatus = useVideoProcessingStatus(
+    mainEpisode?.id,
+    isOwner,
+    () => showToast('Your video is ready to play!', 'success'),
+  );
+  const isProcessing = isOwner && processingStatus === 'processing';
 
   const handlePlay = async () => {
     if (!mainEpisode) return;
@@ -124,7 +134,18 @@ export function FilmSpotlight() {
             </p>
           )}
 
-          {playLabel !== null ? (
+          {isProcessing ? (
+            <div className="flex items-center gap-3">
+              <div className="inline-flex items-center gap-3 px-8 py-3.5 rounded-full bg-white/10 text-white/60 font-semibold text-base cursor-not-allowed select-none">
+                <svg className="animate-spin w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                </svg>
+                Processing…
+              </div>
+              <p className="text-guillotine-text-secondary text-sm">We&apos;ll notify you when it&apos;s ready</p>
+            </div>
+          ) : playLabel !== null ? (
             <button
               onClick={handlePlay}
               disabled={checkingOut || (!mainEpisode?.released && !isOwner)}
