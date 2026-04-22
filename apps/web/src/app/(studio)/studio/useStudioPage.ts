@@ -1,15 +1,18 @@
 'use client';
 
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQueries } from '@tanstack/react-query';
 import { seriesService } from '@guillotine/shared';
 import { useAuthContext } from '@/providers/AuthProvider';
 import { useSeriesByOwner } from '@/queries/useSeriesByOwner';
 
+export type StatusFilter = 'all' | 'active' | 'draft' | 'not_active';
+
 export function useStudioPage() {
   const { userId, isLoading: authLoading } = useAuthContext();
   const router = useRouter();
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
 
   const { data: mySeries, isLoading: seriesLoading } = useSeriesByOwner(userId);
 
@@ -32,6 +35,12 @@ export function useStudioPage() {
     return map;
   }, [displayQueries, mySeries]);
 
+  const filteredSeries = useMemo(() => {
+    const all = mySeries ?? [];
+    if (statusFilter === 'all') return all;
+    return all.filter((s) => s.status === statusFilter);
+  }, [mySeries, statusFilter]);
+
   useEffect(() => {
     if (!authLoading && !userId) {
       router.replace('/sign-in');
@@ -40,6 +49,9 @@ export function useStudioPage() {
 
   return {
     mySeries: mySeries ?? [],
+    filteredSeries,
+    statusFilter,
+    setStatusFilter,
     thumbnails,
     loading: authLoading || seriesLoading,
   };

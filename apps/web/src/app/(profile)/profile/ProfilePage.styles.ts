@@ -14,4 +14,12 @@ export const styles = {
   badgeGray: 'bg-gray-500/15 text-gray-400',
   emptyText: 'text-guillotine-text-secondary text-sm',
   link: 'text-guillotine-accent hover:text-guillotine-accent-hover text-sm font-medium transition-colors',
+  // My Work section
+  sectionHeader: 'flex items-center justify-between mb-4',
+  filterSelect: 'text-xs bg-white/5 border border-white/10 rounded-lg px-3 py-1.5 text-guillotine-text-secondary focus:outline-none focus:border-white/25 transition-colors cursor-pointer',
+  cardWrap: 'relative',
+  statusBadge: 'absolute top-2 left-2 z-10 px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide border',
+  statusActive: 'bg-green-500/20 text-green-400 border-green-500/30',
+  statusDraft: 'bg-amber-500/20 text-amber-400 border-amber-500/30',
+  statusHidden: 'bg-white/8 text-white/35 border-white/12',
 } as const;

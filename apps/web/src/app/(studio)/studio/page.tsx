@@ -9,7 +9,13 @@ import { styles } from './StudioPage.styles';
 import { useStudioPage } from './useStudioPage';
 
 export default function StudioPage() {
-  const { mySeries, thumbnails, loading } = useStudioPage();
+  const { filteredSeries, mySeries, statusFilter, setStatusFilter, thumbnails, loading } = useStudioPage();
+
+  function statusBadge(status: string) {
+    if (status === 'active') return { label: 'Active', cls: styles.badgeActive };
+    if (status === 'draft') return { label: 'Draft', cls: styles.badgeDraft };
+    return { label: 'Hidden', cls: styles.badgeHidden };
+  }
 
   return (
     <AppShell>
@@ -42,7 +48,21 @@ export default function StudioPage() {
 
         {/* Manage */}
         <div className={styles.manageSection}>
-          <p className={styles.sectionLabel}>Manage Existing Projects</p>
+          <div className={styles.manageHeader}>
+            <p className={styles.sectionLabel}>Manage Existing Projects</p>
+            {mySeries.length > 0 && (
+              <select
+                className={styles.filterSelect}
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
+              >
+                <option value="all">All</option>
+                <option value="active">Active</option>
+                <option value="draft">Draft</option>
+                <option value="not_active">Hidden</option>
+              </select>
+            )}
+          </div>
           <div className={styles.manageCard}>
             {loading ? (
               <div className={styles.skeletonRow}>
@@ -50,24 +70,30 @@ export default function StudioPage() {
                   <Skeleton key={i} className="w-[160px] md:w-[200px] aspect-[2/3] rounded-xl shrink-0" />
                 ))}
               </div>
-            ) : mySeries.length === 0 ? (
-              <p className={styles.emptyText}>No projects yet.</p>
+            ) : filteredSeries.length === 0 ? (
+              <p className={styles.emptyText}>
+                {mySeries.length === 0 ? 'No projects yet.' : 'No projects match this filter.'}
+              </p>
             ) : (
               <div className={styles.manageGrid}>
-                {mySeries.map((series) => (
-                  <div key={series.id} className={styles.manageItemWrap}>
-                    <SeriesCard series={series} variant="poster" thumbnailUrl={thumbnails[String(series.id)]} />
-                    <Link
-                      href={`/studio/${series.id}`}
-                      className={styles.editBtn}
-                      title="Manage series"
-                    >
-                      <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M9.5 1.5l2 2L4 11H2v-2L9.5 1.5z" />
-                      </svg>
-                    </Link>
-                  </div>
-                ))}
+                {filteredSeries.map((series) => {
+                  const badge = statusBadge(series.status);
+                  return (
+                    <div key={series.id} className={styles.manageItemWrap}>
+                      <SeriesCard series={series} variant="poster" thumbnailUrl={thumbnails[String(series.id)]} />
+                      <span className={`${styles.badge} ${badge.cls}`}>{badge.label}</span>
+                      <Link
+                        href={`/studio/${series.id}`}
+                        className={styles.editBtn}
+                        title="Manage series"
+                      >
+                        <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M9.5 1.5l2 2L4 11H2v-2L9.5 1.5z" />
+                        </svg>
+                      </Link>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
