@@ -5,6 +5,7 @@ import { AuthProvider } from '@/providers/AuthProvider';
 import { ToastProvider } from '@/providers/ToastProvider';
 import { SignupNudgeProvider } from '@/providers/SignupNudgeProvider';
 import { AuthHashRedirect } from '@/components/auth/AuthHashRedirect';
+import { DevWidget } from '@/components/DevWidget';
 import '@/styles/globals.css';
 
 const anton = Anton({
@@ -41,6 +42,7 @@ export default function RootLayout({
                                     {children}
                                 </div>
                             </SignupNudgeProvider>
+                            <DevWidget />
                         </ToastProvider>
                     </AuthProvider>
                 </QueryProvider>
