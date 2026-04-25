@@ -5,7 +5,8 @@ import type { ComponentType } from 'react';
 
 const loadWidget =
     process.env.NODE_ENV === 'development'
-        ? () => import('@guillotine/dev-widget/widget')
+        ? // @ts-ignore - dev-only sibling package, not present in production builds
+          () => import('@guillotine/dev-widget/widget')
         : null;
 
 export function DevWidget() {
