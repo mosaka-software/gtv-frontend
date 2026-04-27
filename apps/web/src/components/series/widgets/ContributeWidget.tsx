@@ -11,7 +11,6 @@ type Step = 'idle' | 'amount';
 export function ContributeWidget() {
   const { series } = useSeriesPageContext();
   const { userId } = useAuthContext();
-  const isOwner = !!userId && userId === series.owner_id;
 
   const [step, setStep] = useState<Step>('idle');
   const [amount, setAmount] = useState('');
@@ -69,7 +68,6 @@ export function ContributeWidget() {
     }
   };
 
-  if (isOwner) return null;
 
   if (stripeNotConnected) {
     return (

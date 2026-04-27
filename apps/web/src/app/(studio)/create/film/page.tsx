@@ -5,7 +5,6 @@ import { AppShell } from '@/components/layout/AppShell';
 import { FilmIcon } from '@/icons';
 import { useCreateFilmPage } from './useCreateFilmPage';
 import { styles } from './CreateFilmPage.styles';
-import type { UploadState } from '@/hooks/useVideoUpload';
 
 function CoverDropZone({
     onFile,
@@ -74,12 +73,10 @@ function CoverDropZone({
 function FilmDropZone({
     onFile,
     videoFile,
-    uploadState,
     onRemove,
 }: {
     onFile: (f: File) => void;
     videoFile: File | null;
-    uploadState: UploadState;
     onRemove: () => void;
 }) {
     const inputRef = useRef<HTMLInputElement>(null);
@@ -112,35 +109,9 @@ function FilmDropZone({
                         Remove
                     </button>
                 </div>
-                {uploadState.status === 'uploading' && (
-                    <>
-                        <div className={styles.progressBar}>
-                            <div
-                                className={styles.progressFill}
-                                style={{ width: `${Math.round(uploadState.progress * 100)}%` }}
-                            />
-                        </div>
-                        <div className={styles.uploadingBanner}>
-                            <p className={styles.uploadingBannerTitle}>
-                                Uploading in the background ({Math.round(uploadState.progress * 100)}%)
-                            </p>
-                            <p className={styles.uploadingBannerSub}>
-                                Fill out the details and submit — your film will upload in the background. Once uploaded, processing takes a few minutes. We&apos;ll email you and show a notification here when it&apos;s ready to play. Feel free to leave this tab at any time.
-                            </p>
-                        </div>
-                    </>
-                )}
-                {uploadState.status === 'success' && (
-                    <div className={styles.uploadingBanner}>
-                        <p className={styles.uploadingBannerTitle}>Upload complete — processing now</p>
-                        <p className={styles.uploadingBannerSub}>
-                            Your video is being processed by our servers. This usually takes a couple of minutes. We&apos;ll send you an email and a notification when it&apos;s ready to play.
-                        </p>
-                    </div>
-                )}
-                {uploadState.status === 'error' && (
-                    <p className={styles.uploadError}>Upload failed — remove and try again</p>
-                )}
+                <p className="text-xs text-guillotine-text-secondary mt-1">
+                    Upload will begin when you create the film
+                </p>
             </div>
         );
     }
@@ -185,7 +156,6 @@ export default function CreateFilmPage() {
         handleCoverSelect,
         handleCoverRemove,
         filmVideoFile,
-        filmUploadState,
         handleFilmSelect,
         handleFilmRemove,
         filmPrice,
@@ -277,7 +247,6 @@ export default function CreateFilmPage() {
                         <FilmDropZone
                             onFile={handleFilmSelect}
                             videoFile={filmVideoFile}
-                            uploadState={filmUploadState}
                             onRemove={handleFilmRemove}
                         />
                     </div>
