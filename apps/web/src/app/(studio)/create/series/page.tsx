@@ -1,12 +1,10 @@
 'use client';
 
 import { useCallback, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { AppShell } from '@/components/layout/AppShell';
 import { FilmIcon } from '@/icons';
 import { useCreateSeriesPage } from './useCreateSeriesPage';
 import { styles } from './CreateSeriesPage.styles';
-import type { UploadState } from '@/hooks/useVideoUpload';
 
 function CoverDropZone({
     onFile,
@@ -75,12 +73,10 @@ function CoverDropZone({
 function PilotDropZone({
     onFile,
     videoFile,
-    uploadState,
     onRemove,
 }: {
     onFile: (f: File) => void;
     videoFile: File | null;
-    uploadState: UploadState;
     onRemove: () => void;
 }) {
     const inputRef = useRef<HTMLInputElement>(null);
@@ -113,25 +109,9 @@ function PilotDropZone({
                         Remove
                     </button>
                 </div>
-                {uploadState.status === 'uploading' && (
-                    <>
-                        <div className={styles.progressBar}>
-                            <div
-                                className={styles.progressFill}
-                                style={{ width: `${Math.round(uploadState.progress * 100)}%` }}
-                            />
-                        </div>
-                        <p className={styles.uploadStatus}>
-                            Uploading... {Math.round(uploadState.progress * 100)}%
-                        </p>
-                    </>
-                )}
-                {uploadState.status === 'success' && (
-                    <p className={styles.uploadSuccess}>Upload complete</p>
-                )}
-                {uploadState.status === 'error' && (
-                    <p className={styles.uploadError}>Upload failed — remove and try again</p>
-                )}
+                <p className={styles.uploadStatus}>
+                    Upload will begin when you create the series
+                </p>
             </div>
         );
     }
@@ -159,7 +139,6 @@ function PilotDropZone({
 }
 
 export default function CreateSeriesPage() {
-    const router = useRouter();
     const {
         title,
         setTitle,
@@ -177,59 +156,12 @@ export default function CreateSeriesPage() {
         handleCoverSelect,
         handleCoverRemove,
         pilotVideoFile,
-        pilotUploadState,
         handlePilotSelect,
         handlePilotRemove,
         pilotPrice,
         setPilotPrice,
         handleSaveDraft,
-        createdSeries,
     } = useCreateSeriesPage();
-
-    // If the series has been created and we're waiting for the pilot upload to finish,
-    // show the waiting banner instead of the form.
-    if (createdSeries) {
-        return (
-            <AppShell>
-                <div className={styles.container}>
-                    <div className={styles.header}>
-                        <h1 className={styles.title}>Series Created!</h1>
-                        <p className={styles.subtitle}>Your pilot episode is finishing its upload</p>
-                    </div>
-                    <div className={styles.waitingBanner}>
-                        <p className={styles.waitingBannerTitle}>
-                            {pilotVideoFile?.name}
-                        </p>
-                        {pilotUploadState.status === 'uploading' && (
-                            <>
-                                <div className={styles.progressBar}>
-                                    <div
-                                        className={styles.progressFill}
-                                        style={{ width: `${Math.round(pilotUploadState.progress * 100)}%` }}
-                                    />
-                                </div>
-                                <p className={styles.waitingBannerSub}>
-                                    Uploading pilot... {Math.round(pilotUploadState.progress * 100)}% — you&apos;ll be taken to your series automatically when done
-                                </p>
-                            </>
-                        )}
-                        {pilotUploadState.status === 'error' && (
-                            <p className={styles.uploadError}>
-                                Upload failed. Your series was still created.
-                            </p>
-                        )}
-                        <button
-                            type="button"
-                            className={styles.waitingSkipButton}
-                            onClick={() => router.push(`/series/${createdSeries.slug}`)}
-                        >
-                            Go to series now (skip pilot episode)
-                        </button>
-                    </div>
-                </div>
-            </AppShell>
-        );
-    }
 
     return (
         <AppShell>
@@ -315,14 +247,8 @@ export default function CreateSeriesPage() {
                         <PilotDropZone
                             onFile={handlePilotSelect}
                             videoFile={pilotVideoFile}
-                            uploadState={pilotUploadState}
                             onRemove={handlePilotRemove}
                         />
-                        {pilotVideoFile && pilotUploadState.status === 'uploading' && (
-                            <p className={styles.uploadStatus}>
-                                Upload in progress — you can create the series now and it will finish automatically
-                            </p>
-                        )}
                     </div>
 
                     {pilotVideoFile && (

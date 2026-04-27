@@ -1,11 +1,10 @@
 'use client';
 
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { seriesService, episodeService, ReleaseType, getSupabase } from '@guillotine/shared';
+import { seriesService, getSupabase } from '@guillotine/shared';
 import { useAuthContext } from '@/providers/AuthProvider';
-import { useVideoUpload } from '@/hooks/useVideoUpload';
-import { useToast } from '@/providers/ToastProvider';
+import { useVideoUploadContext } from '@/providers/VideoUploadProvider';
 
 const SLUG_REGEX = /^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$/;
 
@@ -20,8 +19,7 @@ function slugify(text: string): string {
 export function useCreateFilmPage() {
     const router = useRouter();
     const { userId, isLoading: authLoading } = useAuthContext();
-    const { uploadState: filmUploadState, startUpload: startFilmUpload, resetUpload: resetFilmUpload } = useVideoUpload();
-    const { showToast } = useToast();
+    const { startEpisodeUpload } = useVideoUploadContext();
 
     const [title, setTitle] = useState('');
     const [slug, setSlug] = useState('');
@@ -56,22 +54,6 @@ export function useCreateFilmPage() {
         };
     }, [coverPreviewUrl]);
 
-    // Toast when upload settles (skip the initial 'idle' status)
-    const prevUploadStatus = useRef(filmUploadState.status);
-    useEffect(() => {
-        const prev = prevUploadStatus.current;
-        const curr = filmUploadState.status;
-        prevUploadStatus.current = curr;
-
-        if (prev === curr) return;
-
-        if (curr === 'success') {
-            showToast('Film uploaded successfully!', 'success');
-        } else if (curr === 'error') {
-            showToast('Film upload failed. Please remove and try again.', 'error');
-        }
-    }, [filmUploadState.status, showToast]);
-
     const handleSlugChange = useCallback((value: string) => {
         setSlugManuallyEdited(true);
         setSlug(value.toLowerCase().replace(/[^a-z0-9-]/g, ''));
@@ -91,21 +73,14 @@ export function useCreateFilmPage() {
 
     const handleFilmSelect = useCallback((file: File) => {
         setFilmVideoFile(file);
-        startFilmUpload(file);
-    }, [startFilmUpload]);
+    }, []);
 
     const handleFilmRemove = useCallback(() => {
         setFilmVideoFile(null);
-        resetFilmUpload();
-    }, [resetFilmUpload]);
+    }, []);
 
     const slugValid = slug.length >= 3 && SLUG_REGEX.test(slug);
-    // Allow submit as soon as uploadId is available — upload continues in background
-    const canSubmit =
-        title.trim().length > 0 &&
-        slugValid &&
-        !submitting &&
-        (!filmVideoFile || !!filmUploadState.uploadId);
+    const canSubmit = title.trim().length > 0 && slugValid && !submitting;
 
     const filmPriceCents = Math.round(parseFloat(filmPrice || '0') * 100);
 
@@ -127,7 +102,7 @@ export function useCreateFilmPage() {
                 series = await seriesService.update(series.id, { status: 'draft' });
             }
 
-            // 3. Set film template + upload cover thumbnail (non-blocking, non-fatal)
+            // 3. Set film template + upload cover thumbnail
             try {
                 const displayPayload: Record<string, unknown> = { template: 'film' };
 
@@ -146,46 +121,33 @@ export function useCreateFilmPage() {
                     }
                 }
 
-                await seriesService.updateDisplay(series.id, displayPayload as Parameters<typeof seriesService.updateDisplay>[1]);
+                await seriesService.updateDisplay(
+                    series.id,
+                    displayPayload as Parameters<typeof seriesService.updateDisplay>[1],
+                );
             } catch (displayErr) {
                 console.error('Display update failed:', displayErr);
             }
 
-            // 4. Create the film episode using the uploadId (available before upload completes)
             const navigateTo = isDraft ? `/studio/${series.id}` : `/series/${series.slug}`;
 
-            if (filmVideoFile && filmUploadState.uploadId) {
-                await episodeService.create({
-                    series_id: series.id,
-                    title: series.title,
-                    description: series.description,
-                    bunny_id: filmUploadState.uploadId,
-                    release_type: ReleaseType.IMMEDIATE,
-                    release_params: {},
-                    price: filmPriceCents,
-                    currency: 'usd',
-                    hidden: false,
+            // 4. Kick off film episode upload via the global provider (non-blocking)
+            if (filmVideoFile) {
+                startEpisodeUpload(filmVideoFile, {
+                    seriesId: series.id,
+                    episodeTitle: series.title,
+                    priceCents: filmPriceCents,
                 });
-
-                if (filmUploadState.status !== 'success') {
-                    try {
-                        sessionStorage.setItem(
-                            `pending_upload_${series.id}`,
-                            JSON.stringify({ title: series.title }),
-                        );
-                    } catch {
-                        // sessionStorage unavailable — no-op
-                    }
-                }
             }
 
+            // 5. Navigate immediately — no waiting screen
             router.push(navigateTo);
         } catch (err) {
             console.error('Failed to create film:', err);
             setError(err instanceof Error ? err.message : 'Failed to create film');
             setSubmitting(false);
         }
-    }, [canSubmit, title, description, slug, coverFile, filmVideoFile, filmUploadState, filmPriceCents, router]);
+    }, [canSubmit, title, description, slug, coverFile, filmVideoFile, filmPriceCents, startEpisodeUpload, router]);
 
     const handleSubmit = useCallback(() => _submit(false), [_submit]);
     const handleSaveDraft = useCallback(() => _submit(true), [_submit]);
@@ -208,7 +170,7 @@ export function useCreateFilmPage() {
         handleCoverSelect,
         handleCoverRemove,
         filmVideoFile,
-        filmUploadState,
+        filmUploadState: null, // upload managed by VideoUploadProvider
         handleFilmSelect,
         handleFilmRemove,
         filmPrice,

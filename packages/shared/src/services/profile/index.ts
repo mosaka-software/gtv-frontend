@@ -1,2 +1,2 @@
 export { profileService } from './profile.service';
-export type { Profile } from './profile.service';
+export type { Profile, PublicProfile, PublicSeriesItem, SocialLinks, ProfileSection, UpdateProfilePayload } from './profile.service';

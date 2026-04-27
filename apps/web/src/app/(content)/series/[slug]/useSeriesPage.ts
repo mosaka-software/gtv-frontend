@@ -1,7 +1,7 @@
 import { useMemo, useState, useEffect } from 'react';
 import { useQuery, useQueries } from '@tanstack/react-query';
-import { seriesService, analyticsService } from '@guillotine/shared';
-import type { Series, Episode } from '@guillotine/shared';
+import { seriesService, analyticsService, profileService } from '@guillotine/shared';
+import type { Series, Episode, PublicProfile } from '@guillotine/shared';
 import { useAuthContext } from '@/providers/AuthProvider';
 import { useEpisodes } from '@/queries/useEpisodes';
 import { parsePageConfig } from '@/components/contentManagement/types';
@@ -20,9 +20,10 @@ export interface UseSeriesPageResult {
   pageConfig: PageConfig;
   template: SeriesTemplate;
   pendingUpload: PendingUpload | null;
+  creatorProfile: PublicProfile | null;
 }
 
-export function useSeriesPage(seriesId: number, seriesTitle?: string) {
+export function useSeriesPage(seriesId: number, seriesTitle?: string, ownerId?: string) {
   const { userId } = useAuthContext();
   const { data: episodes, isLoading } = useEpisodes(seriesId, userId);
 
@@ -90,6 +91,13 @@ export function useSeriesPage(seriesId: number, seriesTitle?: string) {
   const template: SeriesTemplate = (display?.template as SeriesTemplate) ?? 'series';
   const pageConfig = parsePageConfig(display?.page_config ?? null, template);
 
+  const { data: creatorProfile } = useQuery<PublicProfile | null>({
+    queryKey: ['creator-profile', ownerId],
+    queryFn: () => (ownerId ? profileService.getPublicByOwner(ownerId) : Promise.resolve(null)),
+    staleTime: 120_000,
+    enabled: !!ownerId,
+  });
+
   return {
     displayEpisodes: episodes ?? [],
     showSkeleton: isLoading,
@@ -99,5 +107,6 @@ export function useSeriesPage(seriesId: number, seriesTitle?: string) {
     pageConfig,
     template,
     pendingUpload,
+    creatorProfile: creatorProfile ?? null,
   };
 }
