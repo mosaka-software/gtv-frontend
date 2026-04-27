@@ -59,8 +59,6 @@ const TEMPLATE_LAYOUTS: Record<SeriesTemplate, WidgetInstance[]> = {
     { id: 'hero',       type: 'hero',       x: 0, y: 0,  w: 6, h: 9  },
     { id: 'contribute', type: 'contribute', x: 0, y: 9,  w: 6, h: 3  },
     { id: 'episodes',   type: 'episodes',   x: 6, y: 0,  w: 6, h: 12 },
-    { id: 'events',     type: 'events',     x: 0, y: 12, w: 3, h: 6  },
-    { id: 'similar',    type: 'similar',    x: 6, y: 12, w: 6, h: 6  },
   ],
   film: [
     { id: 'hero',       type: 'hero',         x: 0, y: 0,  w: 12, h: 10 },

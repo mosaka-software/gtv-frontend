@@ -237,26 +237,26 @@ body {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M10 12 L2 12 L2 4' stroke='%23a0aaf0' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
 }
 
-/* E edge — double-headed vertical arrow */
+/* E edge — double-headed horizontal arrow */
 .react-resizable-handle-e {
   right: 2px !important;
   top: 50% !important;
   transform: translateY(-50%) !important;
   cursor: e-resize !important;
-  width: 16px !important;
-  height: 32px !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 22'%3E%3Cpath d='M5 2 L5 20 M2 5 L5 2 L8 5 M2 17 L5 20 L8 17' stroke='%23a0aaf0' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  width: 32px !important;
+  height: 16px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 10'%3E%3Cpath d='M2 5 L20 5 M5 2 L2 5 L5 8 M17 2 L20 5 L17 8' stroke='%23a0aaf0' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
 }
 
-/* S edge — double-headed horizontal arrow */
+/* S edge — double-headed vertical arrow */
 .react-resizable-handle-s {
   bottom: 2px !important;
   left: 50% !important;
   transform: translateX(-50%) !important;
   cursor: s-resize !important;
-  width: 32px !important;
-  height: 16px !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 10'%3E%3Cpath d='M2 5 L20 5 M5 2 L2 5 L5 8 M17 2 L20 5 L17 8' stroke='%23a0aaf0' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  width: 16px !important;
+  height: 32px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 22'%3E%3Cpath d='M5 2 L5 20 M2 5 L5 2 L8 5 M2 17 L5 20 L8 17' stroke='%23a0aaf0' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
 }
 
 .appearance-toggle::after {

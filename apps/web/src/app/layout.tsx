@@ -4,6 +4,7 @@ import { QueryProvider } from '@/providers/QueryProvider';
 import { AuthProvider } from '@/providers/AuthProvider';
 import { ToastProvider } from '@/providers/ToastProvider';
 import { SignupNudgeProvider } from '@/providers/SignupNudgeProvider';
+import { VideoUploadProvider } from '@/providers/VideoUploadProvider';
 import { AuthHashRedirect } from '@/components/auth/AuthHashRedirect';
 import { DevWidget } from '@/components/DevWidget';
 import '@/styles/globals.css';
@@ -36,13 +37,15 @@ export default function RootLayout({
                 <QueryProvider>
                     <AuthProvider>
                         <ToastProvider>
-                            <SignupNudgeProvider>
-                                <AuthHashRedirect />
-                                <div className="min-h-screen flex flex-col">
-                                    {children}
-                                </div>
-                            </SignupNudgeProvider>
-                            <DevWidget />
+                            <VideoUploadProvider>
+                                <SignupNudgeProvider>
+                                    <AuthHashRedirect />
+                                    <div className="min-h-screen flex flex-col">
+                                        {children}
+                                    </div>
+                                </SignupNudgeProvider>
+                                <DevWidget />
+                            </VideoUploadProvider>
                         </ToastProvider>
                     </AuthProvider>
                 </QueryProvider>

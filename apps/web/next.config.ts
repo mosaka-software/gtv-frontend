@@ -3,6 +3,15 @@ import path from 'path';
 
 const nextConfig: NextConfig = {
     transpilePackages: ['@guillotine/shared'],
+    async rewrites() {
+        return [
+            {
+                // /@username → /u/username (@ is reserved in Next.js App Router)
+                source: '/@:username',
+                destination: '/u/:username',
+            },
+        ];
+    },
     webpack: (config) => {
         config.resolve.modules = [
             path.resolve(__dirname, 'node_modules'),

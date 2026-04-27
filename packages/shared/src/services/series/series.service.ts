@@ -49,7 +49,7 @@ export const seriesService = {
     apiClient.put<Series>(`/series/${seriesId}`, payload),
 
   delete: (seriesId: number) =>
-    apiClient.put<Series>(`/series/${seriesId}`, { status: "deleted" }),
+    apiClient.put<Series>(`/series/${seriesId}`, { status: 'removed' }),
 
   getAll: () => apiClient.get<Series[]>("/series"),
 

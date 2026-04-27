@@ -10,7 +10,7 @@ export type { CreateEpisodePayload, UpdateEpisodePayload, Episode, ParsedRelease
 export { videoService } from './services/video';
 export type { TusUploadCredentials, VideoProcessingStatus, VideoStatusResponse } from './services/video';
 export { profileService } from './services/profile';
-export type { Profile } from './services/profile';
+export type { Profile, PublicProfile, PublicSeriesItem, SocialLinks, ProfileSection, UpdateProfilePayload } from './services/profile';
 export { paymentService, onboardingService } from './services/payment';
 export type { ContentType, CreateCheckoutSessionPayload, CreateGuestCheckoutSessionPayload, CheckoutSessionResponse, ConnectAccountResponse, ConnectStatusResponse, ConnectRedirectOptions } from './services/payment';
 export { analyticsService, analyticsDashboardService } from './services/analytics';

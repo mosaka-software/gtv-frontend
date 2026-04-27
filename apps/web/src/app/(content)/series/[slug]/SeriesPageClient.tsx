@@ -4,7 +4,7 @@ import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSearchParams, useRouter } from 'next/navigation';
-import type { Series } from '@guillotine/shared';
+import type { Series, PublicProfile, PublicSeriesItem } from '@guillotine/shared';
 import { AppShell } from '@/components/layout/AppShell';
 import { SeriesHero } from '@/components/series/SeriesHero';
 import { FilmSpotlight } from '@/components/series/FilmSpotlight';
@@ -75,6 +75,49 @@ function PurchaseBannerGate({ series }: { series: Series }) {
   );
 }
 
+function MoreFromCreator({ creator, currentId }: { creator: PublicProfile; currentId: number }) {
+  const otherWork = creator.series.filter((s: PublicSeriesItem) => s.id !== currentId);
+  if (otherWork.length === 0) return null;
+
+  return (
+    <div className="mt-4 mb-10 max-w-[1400px] mx-auto px-5 md:px-10">
+      <div className="rounded-xl border border-white/10 bg-white/5 backdrop-blur-sm p-5">
+        <div className="flex items-center justify-between mb-4">
+          <p className="text-sm uppercase tracking-[0.2em] text-guillotine-text font-semibold">
+            More from @{creator.username}
+          </p>
+          <Link
+            href={`/@${creator.username}`}
+            className="text-xs text-guillotine-accent hover:text-guillotine-accent-hover transition-colors"
+          >
+            See full profile →
+          </Link>
+        </div>
+        <div className="flex gap-4 overflow-x-auto pb-2">
+          {otherWork.map((s: PublicSeriesItem) => (
+            <Link key={s.id} href={`/series/${s.slug ?? ''}`} className="block snap-start shrink-0 w-[140px] md:w-[160px]">
+              <motion.div
+                className="relative w-full aspect-[2/3] rounded-xl overflow-hidden cursor-pointer group"
+                whileHover={{ scale: 1.04 }}
+                transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+              >
+                {s.cover_url ? (
+                  <img src={s.cover_url} alt={s.title} className="w-full h-full object-cover" />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-white/5 to-white/0 flex items-end p-3">
+                    <span className="text-xs font-medium text-guillotine-text line-clamp-2">{s.title}</span>
+                  </div>
+                )}
+              </motion.div>
+              <p className="mt-1.5 text-xs text-guillotine-text-secondary truncate">{s.title}</p>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const manageButton = (seriesId: number, label: string) => (
   <div className="absolute top-16 right-5 md:right-10 z-20">
     <Link href={`/studio/${seriesId}`}>
@@ -98,8 +141,8 @@ export function SeriesPageClient({ series }: SeriesPageClientProps) {
   const { userId } = useAuthContext();
   const isOwner = !!userId && userId === series.owner_id;
 
-  const { displayEpisodes, showSkeleton, coverUrl, similarSeries, similarThumbnails, pageConfig, template, pendingUpload } =
-    useSeriesPage(series.id, series.title);
+  const { displayEpisodes, showSkeleton, coverUrl, similarSeries, similarThumbnails, pageConfig, template, pendingUpload, creatorProfile } =
+    useSeriesPage(series.id, series.title, series.owner_id);
 
   const contextValue = {
     series,
@@ -142,6 +185,9 @@ export function SeriesPageClient({ series }: SeriesPageClientProps) {
                 season={w.config?.season ?? ''}
               />
             ))
+          )}
+          {creatorProfile && !isOwner && (
+            <MoreFromCreator creator={creatorProfile} currentId={series.id} />
           )}
         </SeriesPageProvider>
       </AppShell>
@@ -186,6 +232,9 @@ export function SeriesPageClient({ series }: SeriesPageClientProps) {
             </div>
           )}
         </section>
+        {creatorProfile && !isOwner && (
+          <MoreFromCreator creator={creatorProfile} currentId={series.id} />
+        )}
       </SeriesPageProvider>
     </AppShell>
   );
