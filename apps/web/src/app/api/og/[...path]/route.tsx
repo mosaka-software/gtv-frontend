@@ -11,7 +11,7 @@ export async function GET(
 ) {
     const { path } = await params;
 
-    let title = 'Guillotine';
+    let title = 'Dory';
     let subtitle = 'Independent film & episodic content';
 
     try {
@@ -20,7 +20,7 @@ export async function GET(
             if (seriesRes.ok) {
                 const series = await seriesRes.json();
                 title = series.title;
-                subtitle = series.description?.slice(0, 120) || 'A series on Guillotine';
+                subtitle = series.description?.slice(0, 120) || 'A series on Dory';
             }
 
             if (path[2] === 'episode' && path[3]) {

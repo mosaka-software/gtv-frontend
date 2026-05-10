@@ -22,7 +22,7 @@ const ShareTemplateCard = forwardRef<View, ShareTemplateCardProps>(
                         {subtitle}
                     </Text>
                 )}
-                <Text style={styles.branding}>Guillotine</Text>
+                <Text style={styles.branding}>Dory</Text>
             </View>
         );
     },

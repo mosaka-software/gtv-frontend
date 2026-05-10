@@ -7,7 +7,7 @@ export function AuthOverlay() {
     return (
         <GlassModal onClose={() => {}} showCloseButton={false}>
             <p className="font-[family-name:var(--font-display)] text-diamond tracking-[4px] uppercase text-xl mb-2">
-                Guillotine
+                Dory
             </p>
             <p className="text-guillotine-text-secondary text-sm mb-8 leading-relaxed">
                 Discover and invest in bold indie film.

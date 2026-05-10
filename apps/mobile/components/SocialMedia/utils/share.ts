@@ -12,7 +12,7 @@ export const buildEpisodeShareUrl = (seriesId: number, episodeId: number): strin
     `${BASE_URL}/series/${seriesId}/episode/${episodeId}`;
 
 export const buildShareMessage = (title: string, url: string): string =>
-    `Check out "${title}" on Guillotine!\n${url}`;
+    `Check out "${title}" on Dory!\n${url}`;
 
 /**
  * Share a local file (image or video) via the native share sheet.

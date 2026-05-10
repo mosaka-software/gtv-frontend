@@ -23,7 +23,7 @@ export function GuestPurchaseBanner({ seriesSlug, episodeId, onDismiss }: GuestP
       </p>
 
       <p className="text-guillotine-text-secondary text-sm leading-relaxed mb-6">
-        The episode is yours. We&apos;ve created a Guillotine account for you —
+        The episode is yours. We&apos;ve created a Dory account for you —
         check your email to set a password, then sign in to watch. Or sign in
         right now if you already have an account with that email.
       </p>

@@ -71,7 +71,7 @@ export function StripeSetupCard({
           <p className={styles.label}>For filmmakers</p>
           <h3 className={styles.title}>Enable Stripe Payouts</h3>
           <p className="text-sm text-guillotine-text-secondary leading-relaxed">
-            Only needed if you&apos;re publishing work on Guillotine. Connect a Stripe account to receive earnings from your content.
+            Only needed if you&apos;re publishing work on Dory. Connect a Stripe account to receive earnings from your content.
           </p>
           <div className={styles.progress}>
             <div className={styles.bar}>

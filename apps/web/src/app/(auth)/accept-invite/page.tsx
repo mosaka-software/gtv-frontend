@@ -125,7 +125,7 @@ export default function AcceptInvitePage() {
             <div className={styles.root}>
                 <h1 className={styles.title}>Set Your Password</h1>
                 <p className="text-center text-white/40 text-xs tracking-wide mb-8 leading-relaxed">
-                    Your Guillotine TV account is ready.<br />Choose a password to finish setting it up.
+                    Your Dory account is ready.<br />Choose a password to finish setting it up.
                 </p>
 
                 <form onSubmit={handleSubmit} className={styles.fieldGroup}>

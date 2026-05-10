@@ -23,11 +23,11 @@ export async function generateMetadata({
     const series = await fetchSeriesBySlug(slug);
 
     if (!series) {
-        return { title: 'Series Not Found | Guillotine' };
+        return { title: 'Series Not Found | Dory' };
     }
 
     return {
-        title: `${series.title} | Guillotine`,
+        title: `${series.title} | Dory`,
         description: series.description,
         openGraph: {
             title: series.title,
