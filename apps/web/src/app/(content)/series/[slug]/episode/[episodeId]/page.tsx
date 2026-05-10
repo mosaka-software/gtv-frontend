@@ -37,7 +37,7 @@ export async function generateMetadata({
     ]);
 
     if (!episode) {
-        return { title: 'Episode Not Found | Guillotine' };
+        return { title: 'Episode Not Found | Dory' };
     }
 
     const title = series
@@ -45,7 +45,7 @@ export async function generateMetadata({
         : episode.title;
 
     return {
-        title: `${title} | Guillotine`,
+        title: `${title} | Dory`,
         description: episode.description,
         openGraph: {
             title,

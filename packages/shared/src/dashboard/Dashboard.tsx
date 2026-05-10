@@ -49,7 +49,7 @@ export function Dashboard() {
         <div className={styles.page}>
             <header className={styles.header}>
                 <div>
-                    <p className={styles.wordmark}>Guillotine TV</p>
+                    <p className={styles.wordmark}>Dory</p>
                     <h1 className={styles.title}>Dashboard</h1>
                 </div>
             </header>

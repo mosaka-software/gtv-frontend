@@ -18,7 +18,7 @@ export function SignupNudgeModal({ onClose }: SignupNudgeModalProps) {
   return (
     <GlassModal onClose={onClose} showCloseButton={false}>
       <p className="font-[family-name:var(--font-display)] text-diamond tracking-[4px] uppercase text-xl mb-3">
-        Guillotine
+        Dory
       </p>
       <p className="text-white/60 text-sm leading-relaxed mb-6">
         Create a free account to save your watchlist, pick up where you left off, and access anything you&apos;ve purchased — on any device.

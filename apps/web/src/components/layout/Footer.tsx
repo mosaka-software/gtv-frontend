@@ -1,13 +1,16 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { AnimatePresence } from 'framer-motion';
 import { GlassModal } from '@/components/shared/GlassModal';
+import { FeedbackModal } from '@/components/shared/FeedbackModal';
 
-type ModalType = 'about' | 'community' | 'contact' | null;
+type ModalType = 'community' | 'contact' | null;
 
 export function Footer() {
     const [openModal, setOpenModal] = useState<ModalType>(null);
+    const [feedbackOpen, setFeedbackOpen] = useState(false);
 
     return (
         <>
@@ -23,12 +26,12 @@ export function Footer() {
                             </h3>
                             <ul className="space-y-4">
                                 <li>
-                                    <button
-                                        onClick={() => setOpenModal('about')}
+                                    <Link
+                                        href="/about"
                                         className="text-guillotine-text text-base hover:text-guillotine-accent transition-colors"
                                     >
                                         About Us
-                                    </button>
+                                    </Link>
                                 </li>
                                 <li>
                                     <button
@@ -64,12 +67,12 @@ export function Footer() {
                                     </button>
                                 </li>
                                 <li>
-                                    <span className="text-guillotine-text-secondary/50 text-base flex items-center gap-2 cursor-default select-none">
-                                        File a Bug
-                                        <span className="text-[10px] font-semibold uppercase tracking-wider border border-guillotine-border rounded px-1.5 py-0.5">
-                                            Soon
-                                        </span>
-                                    </span>
+                                    <button
+                                        onClick={() => setFeedbackOpen(true)}
+                                        className="text-guillotine-text text-base hover:text-guillotine-accent transition-colors"
+                                    >
+                                        Request a Feature / File a Bug
+                                    </button>
                                 </li>
                             </ul>
                         </div>
@@ -102,7 +105,7 @@ export function Footer() {
                     </div>
 
                     <div className="mt-12 pt-8 border-t border-guillotine-border text-center text-guillotine-text-secondary text-xs tracking-wide">
-                        <p>&copy; {new Date().getFullYear()} Guillotine. All rights reserved.</p>
+                        <p>&copy; {new Date().getFullYear()} Dory. All rights reserved.</p>
                     </div>
                 </div>
             </footer>
@@ -114,23 +117,14 @@ export function Footer() {
                         onClose={() => setOpenModal(null)}
                         className="text-left max-h-[80vh] overflow-y-auto"
                     >
-                        {openModal === 'about' && (
-                            <p className="text-guillotine-text text-base leading-relaxed">
-                                We&apos;re Mac and Lani. We&apos;re chopping shit up at Guillotine.
-                            </p>
-                        )}
-
                         {openModal === 'contact' && (
-                            <div className="space-y-3">
+                            <div className="space-y-3 text-center">
                                 <h2 className="text-guillotine-text font-semibold text-lg">Contact Us</h2>
-                                <p className="text-guillotine-text-secondary text-sm leading-relaxed">
-                                    Have a question or just want to say hi? Email us at:
-                                </p>
                                 <a
-                                    href="mailto:guillotinethestartup@gmail.com"
-                                    className="block text-guillotine-accent hover:text-guillotine-accent-hover transition-colors text-sm font-medium break-all"
+                                    href="mailto:team@dory.world"
+                                    className="block text-guillotine-accent hover:text-guillotine-accent-hover transition-colors text-sm font-medium"
                                 >
-                                    guillotinethestartup@gmail.com
+                                    team@dory.world
                                 </a>
                             </div>
                         )}
@@ -154,6 +148,8 @@ export function Footer() {
                     </GlassModal>
                 )}
             </AnimatePresence>
+
+            {feedbackOpen && <FeedbackModal onClose={() => setFeedbackOpen(false)} />}
         </>
     );
 }
