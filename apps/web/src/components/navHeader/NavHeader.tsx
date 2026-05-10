@@ -29,7 +29,7 @@ export function NavHeader() {
         className={`${styles.header} ${scrolled ? styles.headerScrolled : styles.headerTransparent}`}
       >
         <Link href="/" className={styles.logo}>
-          GUILLOTINE
+          DORY
         </Link>
 
         <div className={styles.navRight}>

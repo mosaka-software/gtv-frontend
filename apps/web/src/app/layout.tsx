@@ -6,7 +6,6 @@ import { ToastProvider } from '@/providers/ToastProvider';
 import { SignupNudgeProvider } from '@/providers/SignupNudgeProvider';
 import { VideoUploadProvider } from '@/providers/VideoUploadProvider';
 import { AuthHashRedirect } from '@/components/auth/AuthHashRedirect';
-import { DevWidget } from '@/components/DevWidget';
 import '@/styles/globals.css';
 
 const anton = Anton({
@@ -16,7 +15,7 @@ const anton = Anton({
 });
 
 export const metadata: Metadata = {
-    title: 'Guillotine',
+    title: 'Dory',
     description: 'Independent film & episodic content platform',
 };
 
@@ -44,8 +43,7 @@ export default function RootLayout({
                                         {children}
                                     </div>
                                 </SignupNudgeProvider>
-                                <DevWidget />
-                            </VideoUploadProvider>
+                                            </VideoUploadProvider>
                         </ToastProvider>
                     </AuthProvider>
                 </QueryProvider>
