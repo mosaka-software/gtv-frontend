@@ -5,6 +5,7 @@ import { AnimatePresence } from 'framer-motion';
 import { ProfileMenu } from '@/components/profileMenu';
 import { FilmmakerWaitlistModal } from '@/components/home/FilmmakerWaitlistModal';
 import { CloseIcon, SearchIcon } from '@/icons';
+import { ActivityCenter } from '@/components/activityCenter/ActivityCenter';
 import { useNavHeader } from './useNavHeader';
 import { styles } from './NavHeader.styles';
 
@@ -74,6 +75,7 @@ export function NavHeader() {
             </button>
           )}
 
+          <ActivityCenter />
           <ProfileMenu />
         </div>
       </header>

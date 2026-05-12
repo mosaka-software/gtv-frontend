@@ -133,7 +133,7 @@ export function Footer() {
                             <div className="space-y-5">
                                 <h2 className="text-guillotine-text font-semibold text-lg">Join Our Community</h2>
                                 <a
-                                    href="https://discord.gg/guillotine"
+                                    href="https://discord.gg/SZ5UZcCWT"
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="flex items-center gap-3 text-guillotine-text hover:text-guillotine-accent transition-colors group"
