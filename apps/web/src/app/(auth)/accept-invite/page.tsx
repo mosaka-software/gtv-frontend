@@ -97,8 +97,8 @@ export default function AcceptInvitePage() {
                     <h1 className={styles.title}>Link Expired</h1>
                     <p className="text-center text-white/50 text-sm leading-relaxed mt-4">
                         This invite link is no longer valid. If you need access, reach out at{' '}
-                        <a href="mailto:guillotinethestartup@gmail.com" className={styles.footerLink}>
-                            guillotinethestartup@gmail.com
+                        <a href="mailto:team@dory.world" className={styles.footerLink}>
+                            team@dory.world
                         </a>
                         .
                     </p>
