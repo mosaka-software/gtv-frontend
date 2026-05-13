@@ -35,10 +35,10 @@ export function EpisodesTab() {
         <h2 className={styles.title}>{isFilm ? 'Film Content' : 'Episodes'}</h2>
         <div className={styles.headerActions}>
           <button className={styles.actionBtn} onClick={handleAddSeasonStart}>
-            + Add Season
+            {isFilm ? '+ Add Collection' : '+ Add Season'}
           </button>
-          <Link href={`/create/episode?seriesId=${series.id}`} className={styles.actionBtn}>
-            + Add Episode
+          <Link href={`/create/episode?seriesId=${series.id}${isFilm ? '&template=film' : ''}`} className={styles.actionBtn}>
+            {isFilm ? '+ Add Film Media' : '+ Add Episode'}
           </Link>
         </div>
       </div>
@@ -52,9 +52,9 @@ export function EpisodesTab() {
 
       {isEmpty ? (
         <div className={styles.empty}>
-          <p className={styles.emptyText}>No episodes yet.</p>
-          <Link href={`/create/episode?seriesId=${series.id}`} className={styles.actionBtn}>
-            Create your first episode
+          <p className={styles.emptyText}>{isFilm ? 'No media yet.' : 'No episodes yet.'}</p>
+          <Link href={`/create/episode?seriesId=${series.id}${isFilm ? '&template=film' : ''}`} className={styles.actionBtn}>
+            {isFilm ? 'Add your first film media' : 'Create your first episode'}
           </Link>
         </div>
       ) : (
@@ -100,7 +100,7 @@ export function EpisodesTab() {
             <div className={styles.addSeasonRow}>
               <input
                 className="w-full bg-transparent text-sm text-guillotine-text placeholder-guillotine-text-secondary focus:outline-none"
-                placeholder="Season name…"
+                placeholder={isFilm ? 'Collection name…' : 'Season name…'}
                 value={newSeasonName}
                 onChange={(e) => setNewSeasonName(e.target.value)}
                 onKeyDown={(e) => {
