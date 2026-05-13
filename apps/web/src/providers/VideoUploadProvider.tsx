@@ -29,6 +29,7 @@ export interface EpisodeUploadParams {
 interface PendingEpisode extends EpisodeUploadParams {
   progress: number;
   status: 'uploading' | 'creating' | 'done' | 'error';
+  errorMessage?: string;
 }
 
 interface VideoUploadContextValue {
@@ -52,8 +53,11 @@ export function VideoUploadProvider({ children }: { children: React.ReactNode })
     async (file: File, { seriesId, episodeTitle, priceCents }: EpisodeUploadParams) => {
       setPending({ seriesId, episodeTitle, priceCents, progress: 0, status: 'uploading' });
 
+      let stage: 'init' | 'uploading' | 'creating' = 'init';
+
       try {
         const credentials = await videoService.createVideoUpload(`video-${Date.now()}`);
+        stage = 'uploading';
 
         await new Promise<void>((resolve, reject) => {
           const upload = new tus.Upload(file, {
@@ -79,6 +83,7 @@ export function VideoUploadProvider({ children }: { children: React.ReactNode })
           upload.start();
         });
 
+        stage = 'creating';
         setPending((p) => (p ? { ...p, status: 'creating' } : p));
 
         await episodeService.create({
@@ -96,7 +101,15 @@ export function VideoUploadProvider({ children }: { children: React.ReactNode })
         setPending(null);
       } catch (err) {
         console.error('[VideoUploadProvider] Episode upload failed:', err);
-        setPending((p) => (p ? { ...p, status: 'error' } : p));
+        let errorMessage: string;
+        if (stage === 'init') {
+          errorMessage = 'Could not start upload. Check your connection and try again.';
+        } else if (stage === 'uploading') {
+          errorMessage = 'Upload interrupted. Your series was saved — try re-uploading from Studio.';
+        } else {
+          errorMessage = 'Video uploaded. Episode creation failed — add it manually from Studio.';
+        }
+        setPending((p) => (p ? { ...p, status: 'error', errorMessage } : p));
       }
     },
     [],
@@ -108,7 +121,7 @@ export function VideoUploadProvider({ children }: { children: React.ReactNode })
 
       {/* Floating upload progress indicator — visible across all pages */}
       {pending && pending.status === 'uploading' && (
-        <div className="fixed bottom-5 right-5 z-50 rounded-xl border border-white/10 bg-black/85 backdrop-blur-md px-4 py-3 text-xs max-w-[260px] shadow-lg">
+        <div className="fixed bottom-5 right-5 z-50 rounded-xl border border-guillotine-accent/40 bg-guillotine-accent/[0.12] backdrop-blur-md px-4 py-3 text-xs max-w-[260px] shadow-lg shadow-guillotine-accent/10">
           <p className="font-medium text-guillotine-text mb-2 truncate">{pending.episodeTitle}</p>
           <div className="w-full h-1 bg-white/10 rounded-full overflow-hidden mb-1">
             <div
@@ -122,14 +135,14 @@ export function VideoUploadProvider({ children }: { children: React.ReactNode })
         </div>
       )}
       {pending && pending.status === 'creating' && (
-        <div className="fixed bottom-5 right-5 z-50 rounded-xl border border-white/10 bg-black/85 backdrop-blur-md px-4 py-3 text-xs max-w-[260px] shadow-lg">
+        <div className="fixed bottom-5 right-5 z-50 rounded-xl border border-guillotine-accent/40 bg-guillotine-accent/[0.12] backdrop-blur-md px-4 py-3 text-xs max-w-[260px] shadow-lg shadow-guillotine-accent/10">
           <p className="font-medium text-guillotine-text">Finalising episode…</p>
         </div>
       )}
       {pending && pending.status === 'error' && (
-        <div className="fixed bottom-5 right-5 z-50 rounded-xl border border-red-500/30 bg-black/85 backdrop-blur-md px-4 py-3 text-xs max-w-[260px] shadow-lg">
+        <div className="fixed bottom-5 right-5 z-50 rounded-xl border border-red-500/30 bg-black/90 backdrop-blur-md px-4 py-3 text-xs max-w-[260px] shadow-lg">
           <p className="font-medium text-red-400 mb-1">Upload failed</p>
-          <p className="text-guillotine-text-secondary">Your series was saved. Add the episode manually from Studio.</p>
+          <p className="text-guillotine-text-secondary leading-relaxed">{pending.errorMessage}</p>
           <button
             onClick={() => setPending(null)}
             className="mt-2 text-guillotine-text-secondary hover:text-guillotine-text transition-colors"

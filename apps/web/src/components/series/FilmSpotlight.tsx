@@ -27,7 +27,8 @@ export function FilmSpotlight() {
     isOwner,
     () => showToast('Your video is ready to play!', 'success'),
   );
-  const isProcessing = isOwner && processingStatus === 'processing';
+  // null = first poll hasn't returned yet; treat as processing so we don't flash the Play button
+  const isProcessing = isOwner && (processingStatus === null || processingStatus === 'processing');
 
   const handlePlay = async () => {
     if (!mainEpisode) return;
