@@ -79,25 +79,46 @@ EXPO_PUBLIC_SUPABASE_URL=<your-supabase-url>
 EXPO_PUBLIC_SUPABASE_KEY=<your-supabase-anon-key>
 ```
 
-**Web** — create `apps/web/.env`:
+**Web** — create `apps/web/.env.local`:
 
 ```
 NEXT_PUBLIC_SUPABASE_URL=<your-supabase-url>
 NEXT_PUBLIC_SUPABASE_KEY=<your-supabase-anon-key>
-NEXT_PUBLIC_USE_MOCK=true
+NEXT_PUBLIC_API_URL=https://gtv-backend-staging.up.railway.app
+NEXT_PUBLIC_USE_MOCK=false
 ```
 
-Set `NEXT_PUBLIC_USE_MOCK=true` to use mock data while the public API endpoints are being built. Set to `false` once they're ready.
+Ask a teammate for the Supabase keys, or pull them from the Railway environment.
+
+To run against a **local backend**, also create `apps/web/.env.localdev`:
+
+```
+NEXT_PUBLIC_API_URL=http://localhost:5001
+```
+
+This file is loaded on top of `.env.local` by `dev:local` and overrides the API URL only. See the [backend README](../gtv-backend/README.md) for how to run the backend locally.
 
 ## Running Locally
 
 ### Web app
 
+There are three dev commands depending on which backend you want to target:
+
+| Command | Backend | When to use |
+|---------|---------|-------------|
+| `npm run dev` | staging (`gtv-backend-staging.up.railway.app`) | Default — uses `.env.local` |
+| `npm run dev:local` | local (`localhost:5001`) | When running the backend locally |
+| `npm run dev:staging` | staging | Explicit staging via `.env.staging` |
+
 ```bash
-npm run dev:web
+# Against staging backend (default)
+npm run dev
+
+# Against local backend (requires backend running on port 5001)
+npm run dev:local
 ```
 
-Opens at `http://localhost:3000`. Test share links at `/series/7` (mock data).
+Opens at `http://localhost:3000`.
 
 ### Mobile app
 
