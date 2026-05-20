@@ -17,7 +17,7 @@ const viewport = { once: true, margin: '-60px' };
 function SectionLabel({ text }: { text: string }) {
     const words = text.split(' ');
     return (
-        <div className="flex items-baseline gap-5 mb-6">
+        <div className="flex items-baseline gap-2.5 mb-6">
             {words.map((word, i) => (
                 <span
                     key={i}
@@ -74,7 +74,7 @@ export default function OnePager() {
                     variants={stagger}
                 >
                     <motion.div variants={inView}>
-                        <SectionLabel text="THE BIG IDEA" />
+                        <SectionLabel text="THE IDEA" />
                     </motion.div>
                     <motion.p
                         variants={inView}
@@ -161,7 +161,7 @@ export default function OnePager() {
                     variants={stagger}
                 >
                     <motion.div variants={inView}>
-                        <SectionLabel text="WHY NOW" />
+                        <SectionLabel text="WHY NOW / MARKET SIGNALS" />
                     </motion.div>
 
                     {/* Stats row */}
@@ -245,10 +245,10 @@ export default function OnePager() {
                             Founder
                         </p>
                         <p className="text-base leading-relaxed">
-                            <span className="font-semibold text-guillotine-text">Thulani &ldquo;Lani&rdquo; Vereen</span>
+                            <span className="font-semibold text-guillotine-text">Thulani Vereen</span>
                             <span style={{ color: '#8A8578' }}> — </span>
                             <span style={{ color: '#b8b4ad' }}>
-                                Microsoft engineer (5 yrs, Copilot/Create); Spelman CS Phi Beta Kappa; BronzeLens Film Festival juror;
+                                Microsoft engineer (5 yrs, Copilot/Create); Spelman Computer Science; 3.89 cumulative GPA; Phi Beta Kappa; BronzeLens Film Festival juror;
                                 Brooklyn choreographer. Cultural-technical hybrid.
                             </span>
                         </p>
@@ -262,10 +262,10 @@ export default function OnePager() {
                             </p>
                             <div className="flex flex-col gap-4">
                                 {[
-                                    { name: 'Parker Foster', role: 'DGA director; FilmmakerNYC founder' },
-                                    { name: 'Ellis Flurry',  role: 'verticals creator; "HBO Girls But Boys"' },
-                                    { name: 'Gary Little',   role: 'ADG designer; Proximity / A24 talks' },
+                                    { name: 'Parker Foster', role: 'DGA Commercial Film Director; Soho House Film Liason; FilmmakerFridayNYC founder' },
                                     { name: 'ODawg',         role: '1.2M YT; confirmed design partner — co-pro proof case' },
+                                    { name: 'Gary Little',   role: 'ADG designer; Proximity / A24 talks for upcoming feature' },
+                                    { name: 'Ellis Flurry',  role: 'verticals creator; "HBO Girls But Boys"' },
                                 ].map(m => (
                                     <div key={m.name} className="flex flex-wrap gap-x-2 gap-y-0.5">
                                         <span className="font-medium text-sm text-guillotine-text">{m.name}</span>
@@ -285,7 +285,7 @@ export default function OnePager() {
                                 <span className="font-medium text-sm text-guillotine-text">Lelia Hampton</span>
                                 <span className="text-sm" style={{ color: '#8A8578' }}>—</span>
                                 <span className="text-sm" style={{ color: '#b8b4ad' }}>
-                                    MIT ML/AI PhD; sourcing our ML lead
+                                    MIT ML/AI PhD; sourcing our ML lead via MIT channels
                                 </span>
                             </div>
                         </motion.div>
@@ -307,8 +307,8 @@ export default function OnePager() {
                             label: 'WHERE WE ARE',
                             items: [
                                 '1,177-person filmmaker WhatsApp community (warm, opt-in)',
-                                'First 5 filmmakers onboarding this week',
-                                'Backend + frontend live; payment/payout in verification',
+                                'First 5 filmmakers targeted onboarding end of May',
+                                'Backend + frontend live; streaming + payment + payout + upload + content management live in private preview',
                                 'a16z Speedrun application submitted (decision June)',
                             ],
                         },
@@ -316,7 +316,7 @@ export default function OnePager() {
                             label: 'NEXT 6 MONTHS',
                             items: [
                                 'Build predictive matching layer (ML lead in motion via MIT)',
-                                'Onboard 50+ filmmakers; activate WhatsApp community',
+                                'Onboard 50+ filmmakers; activate Discord community of filmmakers and brands',
                                 'Land first 5 brand × filmmaker co-production matches',
                                 'Pre-seed round to support ML hire + SF runway',
                             ],
@@ -351,7 +351,7 @@ export default function OnePager() {
                 >
                     <p className="font-display text-3xl tracking-[0.2em] mb-3 text-guillotine-text">DORY</p>
                     <p className="text-sm" style={{ color: '#8A8578' }}>
-                        thulanivereen@gmail.com &nbsp;·&nbsp; dory.world
+                        thulanivereen@gmail.com &nbsp;·&nbsp; info@dory.world
                     </p>
                 </motion.footer>
 
