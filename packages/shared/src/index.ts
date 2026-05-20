@@ -1,6 +1,10 @@
 // Supabase
 export { initSupabase, getSupabase } from './lib/supabaseClient';
 
+// Feature flags
+export { getFeatureFlag, setFeatureFlag, FEATURE_FLAG_DEFAULTS } from './lib/featureFlags';
+export type { FeatureFlagKey } from './lib/featureFlags';
+
 // Services
 export { apiClient } from './services/config';
 export { seriesService, parseSeasons } from './services/series';
