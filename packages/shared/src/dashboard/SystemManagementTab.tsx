@@ -148,18 +148,20 @@ export function SystemManagementTab({ password, whitelist, waitlist, loading, on
                     <thead>
                         <tr>
                             <th className={s.th}>Email</th>
+                            <th className={s.th}>Variant</th>
                             <th className={s.th}>Submitted</th>
                         </tr>
                     </thead>
                     <tbody>
                         {!waitlist || waitlist.length === 0 ? (
                             <tr>
-                                <td className={s.emptyRow} colSpan={2}>No waitlist submissions yet.</td>
+                                <td className={s.emptyRow} colSpan={3}>No waitlist submissions yet.</td>
                             </tr>
                         ) : (
                             waitlist.map(entry => (
                                 <tr key={entry.id}>
                                     <td className={s.td}>{entry.email}</td>
+                                    <td className={s.tdMuted}>{entry.variant ?? '—'}</td>
                                     <td className={s.tdMuted}>{formatDate(entry.created_ts)}</td>
                                 </tr>
                             ))
