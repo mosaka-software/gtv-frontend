@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { whitelistAdminService } from '../services/whitelist.service';
 import type { WhitelistEntry, WaitlistEntry } from '../services/whitelist.service';
+import { getFeatureFlag, setFeatureFlag } from '../lib/featureFlags';
 
 interface SystemManagementTabProps {
     password: string;
@@ -40,6 +41,35 @@ export function SystemManagementTab({ password, whitelist, waitlist, loading, on
     const [addError, setAddError] = useState('');
     const [addSuccess, setAddSuccess] = useState('');
     const [removing, setRemoving] = useState<string | null>(null);
+
+    const [nudgeEnabled, setNudgeEnabled] = useState<boolean | null>(null);
+    const [nudgeSaving, setNudgeSaving] = useState(false);
+    const [nudgeError, setNudgeError] = useState('');
+
+    useEffect(() => {
+        let cancelled = false;
+        getFeatureFlag('signup_nudge_enabled').then(v => {
+            if (!cancelled) setNudgeEnabled(v);
+        });
+        return () => { cancelled = true; };
+    }, []);
+
+    async function handleToggleNudge() {
+        if (nudgeEnabled === null || nudgeSaving) return;
+        const next = !nudgeEnabled;
+        setNudgeSaving(true);
+        setNudgeError('');
+        const prev = nudgeEnabled;
+        setNudgeEnabled(next);
+        try {
+            await setFeatureFlag('signup_nudge_enabled', next);
+        } catch (e) {
+            setNudgeEnabled(prev);
+            setNudgeError(e instanceof Error ? e.message : 'Failed to save.');
+        } finally {
+            setNudgeSaving(false);
+        }
+    }
 
     async function handleAdd() {
         const email = addEmail.trim();
@@ -86,6 +116,33 @@ export function SystemManagementTab({ password, whitelist, waitlist, loading, on
 
     return (
         <div>
+            {/* Feature Flags */}
+            <div className={s.section}>
+                <p className={s.sectionTitle}>Feature Flags</p>
+                <div className="flex items-center justify-between py-3 border-b border-white/5">
+                    <div>
+                        <p className="text-sm text-[#F0ECE5]">Sign-up nudge popup</p>
+                        <p className="text-xs text-[#8A8578] mt-0.5">
+                            Shows a &ldquo;create an account&rdquo; modal to logged-out visitors 8s after they land.
+                        </p>
+                    </div>
+                    <button
+                        onClick={handleToggleNudge}
+                        disabled={nudgeEnabled === null || nudgeSaving}
+                        className="relative w-11 h-6 rounded-full transition-colors disabled:opacity-50 cursor-pointer"
+                        style={{ backgroundColor: nudgeEnabled ? '#C4D8E8' : 'rgba(255,255,255,0.12)' }}
+                        aria-pressed={nudgeEnabled === true}
+                        aria-label="Toggle sign-up nudge popup"
+                    >
+                        <span
+                            className="absolute top-0.5 w-5 h-5 rounded-full bg-white transition-transform"
+                            style={{ transform: nudgeEnabled ? 'translateX(22px)' : 'translateX(2px)' }}
+                        />
+                    </button>
+                </div>
+                {nudgeError && <p className={s.error}>{nudgeError}</p>}
+            </div>
+
             {/* Creator Whitelist */}
             <div className={s.section}>
                 <p className={s.sectionTitle}>Creator Whitelist</p>
