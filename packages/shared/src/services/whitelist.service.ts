@@ -11,14 +11,15 @@ export interface WaitlistEntry {
     id: number;
     email: string;
     created_ts: number;
+    variant: string | null;
 }
 
 export const whitelistService = {
     check: () =>
         apiClient.get<{ whitelisted: boolean }>('/whitelist/check'),
 
-    joinWaitlist: (email: string) =>
-        apiClient.post<{ success: boolean }>('/waitlist', { email }),
+    joinWaitlist: (email: string, variant?: string) =>
+        apiClient.post<{ success: boolean }>('/waitlist', { email, ...(variant ? { variant } : {}) }),
 };
 
 export const whitelistAdminService = {

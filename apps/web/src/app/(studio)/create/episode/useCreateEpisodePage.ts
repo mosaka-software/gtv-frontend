@@ -22,6 +22,7 @@ export function useCreateEpisodePage() {
     const canAcceptPayments = !!stripeStatus?.charges_enabled;
 
     const [step, setStep] = useState<Step>('details');
+    const isFilm = searchParams.get('template') === 'film';
 
     // Form fields
     const [seriesId, setSeriesId] = useState(() => searchParams.get('seriesId') ?? '');
@@ -182,7 +183,9 @@ export function useCreateEpisodePage() {
                 }
             }
             const slug = getSeriesSlug(seriesId);
-            router.push(slug ? `/series/${slug}` : '/studio');
+            const dest = slug ? `/series/${slug}` : '/studio';
+            router.push(dest);
+            router.refresh();
         } catch (err) {
             console.error('Failed to create episode:', err);
             setError(err instanceof Error ? err.message : 'Failed to create episode');
@@ -210,6 +213,7 @@ export function useCreateEpisodePage() {
 
     return {
         step,
+        isFilm,
         // Series
         seriesId,
         setSeriesId,

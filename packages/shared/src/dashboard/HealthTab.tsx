@@ -29,9 +29,19 @@ export function HealthTab({ data, loading }: HealthTabProps) {
     }
 
     const successRate = Math.max(0, 100 - data.error_rate_pct);
+    const isHealthy = data.total_errors_24h === 0;
 
     return (
         <div className="flex flex-col gap-8">
+            <div
+                className={`${styles.statusBanner} ${isHealthy ? 'bg-green-950/60 text-green-400 border border-green-800/40' : 'bg-red-950/60 text-red-400 border border-red-800/40'}`}
+            >
+                <span className={`${styles.statusDot} ${isHealthy ? 'bg-green-400' : 'bg-red-400'}`} />
+                {isHealthy
+                    ? 'All systems operational'
+                    : `${data.total_errors_24h} error${data.total_errors_24h !== 1 ? 's' : ''} in the last 24 hours`}
+            </div>
+
             <div className="flex flex-col gap-4">
                 <p className="text-xs font-medium tracking-widest uppercase text-[#8A8578]">System Health (24h)</p>
                 <div className={styles.grid}>
@@ -57,7 +67,9 @@ export function HealthTab({ data, loading }: HealthTabProps) {
                                 <span className={styles.errorType}>{err.error_type}</span>
                                 <span className={styles.errorMsg}>{err.error_message}</span>
                                 <span className={styles.errorMeta}>
-                                    {err.endpoint ? `${err.endpoint} · ` : ''}{formatTs(err.created_ts)}
+                                    {err.endpoint ? `${err.endpoint} · ` : ''}
+                                    {err.user_id ? `user:${err.user_id} · ` : ''}
+                                    {formatTs(err.created_ts)}
                                 </span>
                             </div>
                         ))}

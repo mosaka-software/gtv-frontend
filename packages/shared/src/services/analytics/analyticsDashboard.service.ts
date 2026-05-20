@@ -5,6 +5,7 @@ export interface RecentError {
     error_type: string;
     error_message: string;
     endpoint: string | null;
+    user_id: string | null;
     created_ts: number;
 }
 

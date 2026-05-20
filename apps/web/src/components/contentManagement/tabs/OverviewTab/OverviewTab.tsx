@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence } from 'framer-motion';
+import { useQueryClient } from '@tanstack/react-query';
 import { seriesService } from '@guillotine/shared';
 import { GlassModal } from '@/components/shared/GlassModal';
 import { useSeriesManagerContext } from '../../context';
@@ -11,6 +12,7 @@ import { styles } from './OverviewTab.styles';
 
 export function OverviewTab() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { series, setSeries, template } = useSeriesManagerContext();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [hiding, setHiding] = useState(false);
@@ -40,6 +42,7 @@ export function OverviewTab() {
     setDeleteError('');
     try {
       await seriesService.delete(series.id);
+      await queryClient.invalidateQueries({ queryKey: ['series', 'owner'] });
       router.push('/studio');
     } catch {
       setDeleteError('Something went wrong. Please try again.');
@@ -53,8 +56,8 @@ export function OverviewTab() {
         <Link href={`/series/${series.slug}`} className={styles.actionLink} target="_blank">
           View live page
         </Link>
-        <Link href={`/create/episode?seriesId=${series.id}`} className={styles.actionLink}>
-          {template === 'film' ? '+ Add work' : '+ Add episode'}
+        <Link href={`/create/episode?seriesId=${series.id}${template === 'film' ? '&template=film' : ''}`} className={styles.actionLink}>
+          {template === 'film' ? '+ Add film media' : '+ Add episode'}
         </Link>
         {!isHidden && (
           <button

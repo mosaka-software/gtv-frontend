@@ -18,11 +18,13 @@ function DropZone({
   videoFile,
   uploadState,
   onRemove,
+  isFilm = false,
 }: {
   onFile: (f: File) => void;
   videoFile: File | null;
   uploadState: UploadState;
   onRemove: () => void;
+  isFilm?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);
@@ -71,7 +73,7 @@ function DropZone({
                 Uploading in the background ({Math.round(uploadState.progress * 100)}%)
               </p>
               <p className="text-xs text-guillotine-text-secondary mt-0.5">
-                Fill out the details and publish — your episode will upload in the background. Processing takes a couple of minutes after that. We&apos;ll email you when it&apos;s ready to play. Feel free to leave this tab at any time.
+                Fill out the details and publish — your {isFilm ? 'media' : 'episode'} will upload in the background. Processing takes a couple of minutes after that. We&apos;ll email you when it&apos;s ready to play. Feel free to leave this tab at any time.
               </p>
             </div>
           </>
@@ -114,11 +116,12 @@ function DropZone({
 
 function CreateEpisodePageContent() {
   const state = useCreateEpisodePage();
+  const { isFilm } = state;
   const { showToast } = useToast();
   const selectedSeries = state.seriesOptions.find((o) => o.value === state.seriesId);
 
   const seasonSelectOptions = [
-    { label: 'No season', value: '' },
+    { label: isFilm ? 'No collection' : 'No season', value: '' },
     ...state.seasonOptions.map((o: DropdownOption) => ({ label: o.label, value: o.value })),
   ];
 
@@ -126,9 +129,11 @@ function CreateEpisodePageContent() {
     <AppShell>
       <div className={styles.container}>
         <div className={styles.header}>
-          <h1 className={styles.title}>Upload Episode</h1>
+          <h1 className={styles.title}>{isFilm ? 'Add Film Media' : 'Upload Episode'}</h1>
           <p className={styles.subtitle}>
-            {state.step === 'details' ? 'Add episode details' : 'Review and publish'}
+            {state.step === 'details'
+              ? (isFilm ? 'Add media details' : 'Add episode details')
+              : 'Review and publish'}
           </p>
         </div>
 
@@ -158,7 +163,7 @@ function CreateEpisodePageContent() {
                 id="ep-title"
                 type="text"
                 className={styles.input}
-                placeholder="Episode title"
+                placeholder={isFilm ? 'Media title' : 'Episode title'}
                 value={state.title}
                 onChange={(e) => state.setTitle(e.target.value)}
               />
@@ -170,7 +175,7 @@ function CreateEpisodePageContent() {
               <textarea
                 id="ep-desc"
                 className={styles.textarea}
-                placeholder="Episode description"
+                placeholder={isFilm ? 'Media description' : 'Episode description'}
                 value={state.description}
                 onChange={(e) => state.setDescription(e.target.value)}
               />
@@ -184,6 +189,7 @@ function CreateEpisodePageContent() {
                 videoFile={state.videoFile}
                 uploadState={state.uploadState}
                 onRemove={state.handleRemoveVideo}
+                isFilm={isFilm}
               />
             </div>
 
@@ -202,28 +208,28 @@ function CreateEpisodePageContent() {
               {state.seasonOptions.length > 0 && !state.showNewSeason ? (
                 <div className="space-y-2">
                   <SelectDropdown
-                    label="Season"
+                    label={isFilm ? 'Collection' : 'Season'}
                     value={state.season}
                     options={seasonSelectOptions}
                     onChange={state.setSeason}
-                    placeholder="No season"
+                    placeholder={isFilm ? 'No collection' : 'No season'}
                   />
                   <button
                     type="button"
                     className="text-sm text-guillotine-accent hover:opacity-80 transition-opacity"
                     onClick={() => state.setShowNewSeason(true)}
                   >
-                    + New Season
+                    {isFilm ? '+ New Collection' : '+ New Season'}
                   </button>
                 </div>
               ) : (
                 <div className="space-y-2">
-                  <label className={styles.label}>Season</label>
+                  <label className={styles.label}>{isFilm ? 'Collection' : 'Season'}</label>
                   <div className={styles.seasonRow}>
                     <input
                       type="text"
                       className={styles.input}
-                      placeholder="Season name"
+                      placeholder={isFilm ? 'Collection name' : 'Season name'}
                       value={state.newSeasonName}
                       onChange={(e) => state.setNewSeasonName(e.target.value)}
                     />
@@ -280,7 +286,7 @@ function CreateEpisodePageContent() {
 
             {/* Hidden */}
             <Toggle
-              label="Hidden episode"
+              label={isFilm ? 'Hidden media' : 'Hidden episode'}
               checked={state.hidden}
               onChange={state.setHidden}
             />
@@ -334,7 +340,7 @@ function CreateEpisodePageContent() {
               )}
               {state.season && (
                 <div>
-                  <p className={styles.reviewLabel}>Season</p>
+                  <p className={styles.reviewLabel}>{isFilm ? 'Collection' : 'Season'}</p>
                   <p className={styles.reviewValue}>{state.season}</p>
                 </div>
               )}
@@ -369,7 +375,7 @@ function CreateEpisodePageContent() {
                 disabled={state.submitting}
                 onClick={state.handleSubmit}
               >
-                {state.submitting ? 'Publishing...' : 'Publish Episode'}
+                {state.submitting ? 'Publishing...' : (isFilm ? 'Publish Media' : 'Publish Episode')}
               </button>
             </div>
           </div>

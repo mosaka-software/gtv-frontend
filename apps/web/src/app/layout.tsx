@@ -6,6 +6,7 @@ import { ToastProvider } from '@/providers/ToastProvider';
 import { SignupNudgeProvider } from '@/providers/SignupNudgeProvider';
 import { VideoUploadProvider } from '@/providers/VideoUploadProvider';
 import { AuthHashRedirect } from '@/components/auth/AuthHashRedirect';
+import { SiteGuard } from '@/components/shared/SiteGuard';
 import '@/styles/globals.css';
 
 const anton = Anton({
@@ -39,9 +40,11 @@ export default function RootLayout({
                             <VideoUploadProvider>
                                 <SignupNudgeProvider>
                                     <AuthHashRedirect />
-                                    <div className="min-h-screen flex flex-col">
-                                        {children}
-                                    </div>
+                                    <SiteGuard>
+                                        <div className="min-h-screen flex flex-col">
+                                            {children}
+                                        </div>
+                                    </SiteGuard>
                                 </SignupNudgeProvider>
                                             </VideoUploadProvider>
                         </ToastProvider>
