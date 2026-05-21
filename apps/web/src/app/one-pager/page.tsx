@@ -351,7 +351,7 @@ export default function OnePager() {
                 >
                     <p className="font-display text-3xl tracking-[0.2em] mb-3 text-guillotine-text">DORY</p>
                     <p className="text-sm" style={{ color: '#8A8578' }}>
-                        thulanivereen@gmail.com &nbsp;·&nbsp; team@dory.world
+                        team@dory.world
                     </p>
                 </motion.footer>
 
