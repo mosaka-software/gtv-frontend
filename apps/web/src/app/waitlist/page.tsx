@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import Link from 'next/link';
 import { whitelistService } from '@guillotine/shared';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
 
 type Variant = 'insurgent' | 'generational' | 'pragmatic';
 
@@ -98,7 +98,7 @@ export default function WaitlistPage() {
     if (!variant) return null;
 
     const copy = COPY[variant];
-    const mailtoHref = `mailto:info@dory.world?subject=${MAILTO_SUBJECT[variant]}`;
+    const mailtoHref = `mailto:team@dory.world?subject=${MAILTO_SUBJECT[variant]}`;
 
     return (
         <main className="min-h-screen bg-[#000000] flex flex-col items-center justify-center px-6 py-20">
@@ -166,7 +166,7 @@ export default function WaitlistPage() {
                         href={mailtoHref}
                         className="text-[#C4D8E8] hover:text-[#DCE8F2] transition-colors underline underline-offset-2"
                     >
-                        write us at info@dory.world
+                        write us at team@dory.world
                     </a>
                     .
                 </p>
