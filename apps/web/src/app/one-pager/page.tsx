@@ -262,7 +262,7 @@ export default function OnePager() {
                             </p>
                             <div className="flex flex-col gap-4">
                                 {[
-                                    { name: 'Parker Foster', role: 'DGA Commercial Film Director; Soho House Film Liason; FilmmakerFridayNYC founder' },
+                                    { name: 'Parker Foster', role: 'DGA Commercial Film Director; Soho House Film Liaison; FilmmakerFridayNYC founder' },
                                     { name: 'ODawg',         role: '1.2M YT; confirmed design partner — co-pro proof case' },
                                     { name: 'Gary Little',   role: 'ADG designer; Proximity / A24 talks for upcoming feature' },
                                     { name: 'Ellis Flurry',  role: 'verticals creator; "HBO Girls But Boys"' },
