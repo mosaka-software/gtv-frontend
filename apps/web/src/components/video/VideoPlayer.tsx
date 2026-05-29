@@ -5,10 +5,12 @@ import { useHlsPlayer } from '@/hooks/useVideoPlayer';
 interface VideoPlayerProps {
     src: string | null;
     className?: string;
+    /** Properties forwarded to the episode_stream_started analytics event. */
+    streamEventProps?: Record<string, unknown>;
 }
 
-export function VideoPlayer({ src, className = '' }: VideoPlayerProps) {
-    const videoRef = useHlsPlayer(src);
+export function VideoPlayer({ src, className = '', streamEventProps }: VideoPlayerProps) {
+    const videoRef = useHlsPlayer(src, { streamEventProps });
 
     if (!src) return null;
 

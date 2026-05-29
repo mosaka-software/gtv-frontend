@@ -17,8 +17,11 @@ export function useCheckoutSuccess() {
             router.push('/');
             return;
         }
-        // Track the completed purchase
-        analyticsService.track('subscription_start', { session_id: sessionId });
+        // subscription_start is the legacy event; payment_completed is the new
+        // funnel name. Fire both so existing dashboards keep working and the
+        // new funnel view sees a bottom-of-funnel event.
+        analyticsService.track('subscription_start', { session_id: sessionId, is_guest: isGuest });
+        analyticsService.track('payment_completed', { session_id: sessionId, is_guest: isGuest });
         // Clean up the guest checkout ID from sessionStorage — purchase is done
         if (isGuest) {
             sessionStorage.removeItem('gtv_guest_checkout_id');

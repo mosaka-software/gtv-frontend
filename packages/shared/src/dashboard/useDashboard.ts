@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { analyticsDashboardService } from '../services/analytics';
 import { whitelistAdminService } from '../services/whitelist.service';
 
-export type DashboardTab = 'users' | 'revenue' | 'health' | 'system';
+export type DashboardTab = 'users' | 'funnels' | 'revenue' | 'health' | 'system';
 
 const SESSION_KEY = 'gtv_dashboard_pw';
 
@@ -66,6 +66,19 @@ export function useDashboard() {
     });
 
     const {
+        data: funnelMetrics,
+        isLoading: funnelLoading,
+    } = useQuery({
+        queryKey: ['dashboard', 'funnels', password],
+        queryFn: () => analyticsDashboardService.getFunnelMetrics(password!),
+        enabled: isAuthenticated,
+        retry: false,
+        // Refresh every 60s so the launch view stays glanceable without manual reloads.
+        staleTime: 60_000,
+        refetchInterval: 60_000,
+    });
+
+    const {
         data: whitelist,
         isLoading: whitelistLoading,
     } = useQuery({
@@ -115,6 +128,8 @@ export function useDashboard() {
         systemLoading,
         revenueMetrics,
         revenueLoading,
+        funnelMetrics,
+        funnelLoading,
         whitelist,
         whitelistLoading,
         waitlist,

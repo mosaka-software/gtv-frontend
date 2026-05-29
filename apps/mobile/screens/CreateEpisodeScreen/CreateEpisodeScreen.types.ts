@@ -24,7 +24,13 @@ export interface EpisodeFormData {
 export interface UploadFileState {
     file: DocumentPickerAsset | null;
     uploadId: string | null;
-    status: 'idle' | 'uploading' | 'success' | 'error';
+    /**
+     * `processing` means TUS finished sending bytes but Bunny is still encoding.
+     * The episode can still be published from this state — viewers' players will
+     * also poll status — but the creator UI should not promise the video is
+     * playable yet.
+     */
+    status: 'idle' | 'uploading' | 'processing' | 'success' | 'error';
     progress: number;
     needsUpload: boolean;
 }

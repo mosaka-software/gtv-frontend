@@ -12,7 +12,7 @@ export type { CreateSeriesPayload, UpdateSeriesPayload, Series, SeriesDisplay } 
 export { episodeService, ReleaseType, parseReleaseKwargs, formatScheduledDate } from './services/episode';
 export type { CreateEpisodePayload, UpdateEpisodePayload, Episode, ParsedReleaseKwargs, EpisodeStreamResponse } from './services/episode';
 export { videoService } from './services/video';
-export type { TusUploadCredentials, VideoProcessingStatus, VideoStatusResponse } from './services/video';
+export type { TusUploadCredentials, VideoProcessingStatus, VideoStatusResponse, VideoStatusByBunnyIdResponse } from './services/video';
 export { profileService } from './services/profile';
 export type { Profile, PublicProfile, PublicSeriesItem, SocialLinks, ProfileSection, UpdateProfilePayload } from './services/profile';
 export { paymentService, onboardingService } from './services/payment';
@@ -20,7 +20,7 @@ export type { ContentType, CreateCheckoutSessionPayload, CreateGuestCheckoutSess
 export { analyticsService, analyticsDashboardService } from './services/analytics';
 export { whitelistService, whitelistAdminService } from './services/whitelist.service';
 export type { WhitelistEntry, WaitlistEntry } from './services/whitelist.service';
-export type { UserMetricsResponse, SystemMetricsResponse, RevenueMetricsResponse, RecentError } from './services/analytics';
+export type { UserMetricsResponse, SystemMetricsResponse, RevenueMetricsResponse, FunnelMetricsResponse, RecentError } from './services/analytics';
 
 // Hooks
 export { useAuth } from './hooks/useAuth';

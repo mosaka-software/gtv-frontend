@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { seriesService, getSupabase } from '@guillotine/shared';
+import { seriesService, getSupabase, analyticsService } from '@guillotine/shared';
 import { useAuthContext } from '@/providers/AuthProvider';
 import { useVideoUploadContext } from '@/providers/VideoUploadProvider';
 import type { Series } from '@guillotine/shared';
@@ -100,6 +100,16 @@ export function useCreateSeriesPage() {
                 description: description.trim(),
                 slug,
             });
+            analyticsService.track(
+                'series_created',
+                {
+                    series_id: series.id,
+                    slug,
+                    is_draft: isDraft,
+                    has_pilot: !!pilotVideoFile,
+                },
+                userId,
+            );
 
             // 2. Set draft status if needed
             if (isDraft) {
@@ -142,10 +152,16 @@ export function useCreateSeriesPage() {
             router.push(navigateTo);
         } catch (err) {
             console.error('Failed to create series:', err);
-            setError(err instanceof Error ? err.message : 'Failed to create series');
+            const message = err instanceof Error ? err.message : 'Failed to create series';
+            analyticsService.trackError('series_create_failed', message, {
+                endpoint: 'seriesService.create',
+                userId,
+                stack: err instanceof Error ? err.stack : undefined,
+            });
+            setError(message);
             setSubmitting(false);
         }
-    }, [canSubmit, title, description, slug, coverFile, pilotVideoFile, pilotPriceCents, startEpisodeUpload, router]);
+    }, [canSubmit, title, description, slug, coverFile, pilotVideoFile, pilotPriceCents, startEpisodeUpload, router, userId]);
 
     const handleSubmit = useCallback(() => _submit(false), [_submit]);
     const handleSaveDraft = useCallback(() => _submit(true), [_submit]);

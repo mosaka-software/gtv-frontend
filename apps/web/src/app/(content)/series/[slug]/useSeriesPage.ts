@@ -28,7 +28,12 @@ export function useSeriesPage(seriesId: number, seriesTitle?: string, ownerId?: 
   const { data: episodes, isLoading } = useEpisodes(seriesId, userId);
 
   useEffect(() => {
-    analyticsService.track('series_view', { series_id: seriesId, series_title: seriesTitle ?? '' }, userId);
+    // series_view is the legacy event used by existing reporting; series_page_viewed
+    // matches the new funnel name (top of the viewer funnel). Fire both so historical
+    // continuity AND the Funnels tab on /dashboard both stay populated.
+    const props = { series_id: seriesId, series_title: seriesTitle ?? '' };
+    analyticsService.track('series_view', props, userId);
+    analyticsService.track('series_page_viewed', props, userId);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seriesId]);
 
