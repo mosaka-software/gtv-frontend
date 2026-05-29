@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { paymentService, formatPrice } from '@guillotine/shared';
+import { paymentService, formatPrice, analyticsService } from '@guillotine/shared';
 import type { CreateCheckoutSessionPayload, CreateGuestCheckoutSessionPayload } from '@guillotine/shared';
 import { Button } from '@/components/shared/Button';
 import { useAuthContext } from '@/providers/AuthProvider';
@@ -30,6 +30,18 @@ export function CheckoutButton({ episode, creatorId, seriesSlug }: CheckoutButto
         setIsLoading(true);
         setStripeNotConnected(false);
         setErrorMessage(null);
+        analyticsService.track(
+            'checkout_started',
+            {
+                episode_id: episode.id,
+                series_id: episode.series_id,
+                creator_id: creatorId,
+                price: episode.price,
+                currency: episode.currency,
+                is_guest: !userId,
+            },
+            userId,
+        );
         try {
             const origin = window.location.origin;
             const cancelUrl = `${origin}/series/${seriesSlug}`;
@@ -70,10 +82,26 @@ export function CheckoutButton({ episode, creatorId, seriesSlug }: CheckoutButto
                 ({ checkout_url } = await paymentService.createGuestCheckoutSession(payload));
             }
 
+            analyticsService.track(
+                'checkout_redirected',
+                {
+                    episode_id: episode.id,
+                    series_id: episode.series_id,
+                    is_guest: !userId,
+                },
+                userId,
+            );
             window.location.href = checkout_url;
         } catch (error) {
             console.error('Checkout failed:', error);
             const message = error instanceof Error ? error.message : String(error);
+            analyticsService.trackError('checkout_failed', message, {
+                endpoint: userId
+                    ? 'paymentService.createCheckoutSession'
+                    : 'paymentService.createGuestCheckoutSession',
+                userId,
+                stack: error instanceof Error ? error.stack : undefined,
+            });
             if (message.includes('Creator has not connected Stripe')) {
                 setStripeNotConnected(true);
             } else {

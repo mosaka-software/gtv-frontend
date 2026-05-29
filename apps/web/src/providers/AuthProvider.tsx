@@ -55,6 +55,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (!error) {
             analyticsService.track('user_login', {}, data.user?.id);
+        } else {
+            analyticsService.trackError('signin_failed', error.message, {
+                endpoint: 'supabase.auth.signInWithPassword',
+            });
         }
         return error ? { error: error.message } : {};
     };
@@ -62,7 +66,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const signUp = async (email: string, password: string) => {
         const { data, error } = await supabase.auth.signUp({ email, password });
         if (!error) {
+            // user_signup is the legacy event name used by existing reporting;
+            // signup_completed matches the new funnel name. Fire both so we
+            // don't lose historical continuity OR break new dashboards.
             analyticsService.track('user_signup', {}, data.user?.id);
+            analyticsService.track('signup_completed', {}, data.user?.id);
+        } else {
+            analyticsService.trackError('signup_failed', error.message, {
+                endpoint: 'supabase.auth.signUp',
+            });
         }
         return error ? { error: error.message } : {};
     };

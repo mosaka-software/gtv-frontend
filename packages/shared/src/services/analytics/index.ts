@@ -4,5 +4,6 @@ export type {
     UserMetricsResponse,
     SystemMetricsResponse,
     RevenueMetricsResponse,
+    FunnelMetricsResponse,
     RecentError,
 } from './analyticsDashboard.service';

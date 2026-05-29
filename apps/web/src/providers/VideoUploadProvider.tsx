@@ -16,9 +16,29 @@
 
 import { createContext, useContext, useState, useRef, useCallback } from 'react';
 import * as tus from 'tus-js-client';
-import { videoService, episodeService, ReleaseType } from '@guillotine/shared';
+import {
+  videoService,
+  episodeService,
+  ReleaseType,
+  analyticsService,
+  type TusUploadCredentials,
+} from '@guillotine/shared';
 
 const BUNNY_TUS_ENDPOINT = 'https://video.bunnycdn.com/tusupload';
+
+/** True when a tus error looks like Bunny's presigned credentials expired. */
+function isAuthExpiryError(error: Error | tus.DetailedError): boolean {
+  const detailed = error as Partial<tus.DetailedError>;
+  const status = detailed.originalResponse?.getStatus?.();
+  if (status === 401 || status === 403) return true;
+  const message = (error.message || '').toLowerCase();
+  return (
+    message.includes('signature') ||
+    message.includes('expired') ||
+    message.includes('unauthorized') ||
+    message.includes('forbidden')
+  );
+}
 
 export interface EpisodeUploadParams {
   seriesId: number;
@@ -54,33 +74,88 @@ export function VideoUploadProvider({ children }: { children: React.ReactNode })
       setPending({ seriesId, episodeTitle, priceCents, progress: 0, status: 'uploading' });
 
       let stage: 'init' | 'uploading' | 'creating' = 'init';
+      const startedAt = Date.now();
+      analyticsService.track('episode_upload_started', {
+        series_id: seriesId,
+        file_size: file.size,
+        file_type: file.type,
+        price_cents: priceCents,
+        source: 'video_upload_provider',
+      });
 
       try {
-        const credentials = await videoService.createVideoUpload(`video-${Date.now()}`);
+        // Use the real episode title for Bunny's library entry (and as the
+        // metadata title) so the dashboard stays browsable.
+        const bunnyTitle = episodeTitle?.trim() || `video-${Date.now()}`;
+        let credentials: TusUploadCredentials =
+          await videoService.createVideoUpload(bunnyTitle);
         stage = 'uploading';
 
+        // tus-js-client only invokes onError once and then ends the upload.
+        // If the error is a presigned-credential expiry (Bunny URLs expire ~24h
+        // after issue, easy to hit on slow connections), fetch fresh credentials
+        // and resume from the current byte offset.
         await new Promise<void>((resolve, reject) => {
-          const upload = new tus.Upload(file, {
-            endpoint: BUNNY_TUS_ENDPOINT,
-            retryDelays: [0, 3000, 5000, 10000, 20000],
-            headers: {
-              AuthorizationSignature: credentials.signature,
-              AuthorizationExpire: credentials.expirationTime,
-              VideoId: credentials.videoId,
-              LibraryId: credentials.libraryId,
-            },
-            metadata: {
-              filetype: file.type || 'video/mp4',
-              title: `video-${Date.now()}`,
-            },
-            onProgress: (uploaded, total) => {
-              setPending((p) => (p ? { ...p, progress: uploaded / total } : p));
-            },
-            onSuccess: () => resolve(),
-            onError: reject,
-          });
-          uploadRef.current = upload;
-          upload.start();
+          let refreshAttempted = false;
+          let resumeUrl: string | null = null;
+
+          const buildUpload = () => {
+            const options: tus.UploadOptions = {
+              endpoint: BUNNY_TUS_ENDPOINT,
+              retryDelays: [0, 3000, 5000, 10000, 20000],
+              headers: {
+                AuthorizationSignature: credentials.signature,
+                AuthorizationExpire: credentials.expirationTime,
+                VideoId: credentials.videoId,
+                LibraryId: credentials.libraryId,
+              },
+              metadata: {
+                filetype: file.type || 'video/mp4',
+                title: bunnyTitle,
+              },
+              onProgress: (uploaded, total) => {
+                setPending((p) => (p ? { ...p, progress: uploaded / total } : p));
+              },
+              onSuccess: () => resolve(),
+              onError: async (error) => {
+                if (refreshAttempted || !isAuthExpiryError(error)) {
+                  reject(error);
+                  return;
+                }
+                refreshAttempted = true;
+                try {
+                  console.log(
+                    'TUS auth error — refreshing Bunny credentials and resuming',
+                  );
+                  // Re-sign the SAME bunny video. Bunny signatures are scoped
+                  // to a specific video_id, so we can't just patch a new
+                  // signature onto the old id.
+                  credentials = await videoService.refreshVideoCredentials(
+                    credentials.videoId,
+                  );
+                  resumeUrl = uploadRef.current?.url ?? null;
+                  buildUpload();
+                } catch (refreshErr) {
+                  reject(refreshErr);
+                }
+              },
+            };
+            if (resumeUrl) {
+              options.uploadUrl = resumeUrl;
+            }
+            const upload = new tus.Upload(file, options);
+            uploadRef.current = upload;
+            upload.start();
+          };
+
+          buildUpload();
+        });
+
+        analyticsService.track('episode_upload_succeeded', {
+          series_id: seriesId,
+          bunny_id: credentials.videoId,
+          duration_ms: Date.now() - startedAt,
+          file_size: file.size,
         });
 
         stage = 'creating';
@@ -98,6 +173,12 @@ export function VideoUploadProvider({ children }: { children: React.ReactNode })
           hidden: false,
         });
 
+        analyticsService.track('episode_published', {
+          series_id: seriesId,
+          bunny_id: credentials.videoId,
+          price_cents: priceCents,
+        });
+
         setPending(null);
       } catch (err) {
         console.error('[VideoUploadProvider] Episode upload failed:', err);
@@ -109,6 +190,19 @@ export function VideoUploadProvider({ children }: { children: React.ReactNode })
         } else {
           errorMessage = 'Video uploaded. Episode creation failed — add it manually from Studio.';
         }
+        analyticsService.trackError(
+          stage === 'creating' ? 'episode_publish_failed' : 'episode_upload_failed',
+          err instanceof Error ? err.message : String(err),
+          {
+            endpoint:
+              stage === 'creating'
+                ? 'episodeService.create'
+                : stage === 'uploading'
+                  ? 'tus/upload'
+                  : 'videoService.createVideoUpload',
+            stack: err instanceof Error ? err.stack : undefined,
+          },
+        );
         setPending((p) => (p ? { ...p, status: 'error', errorMessage } : p));
       }
     },
