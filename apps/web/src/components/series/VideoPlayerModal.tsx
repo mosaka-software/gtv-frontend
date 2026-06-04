@@ -87,14 +87,15 @@ export function VideoPlayerModal({ episode, series, seriesSlug, onClose }: Video
         transition={{ duration: 0.25 }}
         onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
       >
-        {/* Close button — offset by safe-area inset so it's visible on notched devices */}
+        {/* Close button — top-left so it doesn't collide with browser-native player
+            controls (PiP, AirPlay, volume) which anchor to the top-right of the video. */}
         <button
           onClick={onClose}
           aria-label="Close player"
           className="absolute z-20 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white/70 hover:text-white transition-colors"
           style={{
             top: 'calc(1.25rem + env(safe-area-inset-top))',
-            right: 'calc(1.25rem + env(safe-area-inset-right))',
+            left: 'calc(1.25rem + env(safe-area-inset-left))',
           }}
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">

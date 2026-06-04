@@ -1,10 +1,10 @@
 'use client';
 
-import { useState, useRef } from 'react';
-import { paymentService } from '@guillotine/shared';
-import type { CreateCheckoutSessionPayload } from '@guillotine/shared';
-import { useSeriesPageContext } from '../SeriesPageContext';
 import { useAuthContext } from '@/providers/AuthProvider';
+import type { CreateCheckoutSessionPayload } from '@guillotine/shared';
+import { paymentService } from '@guillotine/shared';
+import { useRef, useState } from 'react';
+import { useSeriesPageContext } from '../SeriesPageContext';
 
 type Step = 'idle' | 'amount';
 
@@ -82,7 +82,7 @@ export function ContributeWidget() {
   const disclosureCopy = (
     <p className="text-xs text-guillotine-text-secondary leading-relaxed">
       Contribute to this creator. The funds will be used at their discretion.{' '}
-      <span className="text-guillotine-text">Filmmakers get 100% of this contribution.</span>
+      <span className="text-guillotine-text">Filmmakers get 100% of your contribution.</span>
     </p>
   );
 
