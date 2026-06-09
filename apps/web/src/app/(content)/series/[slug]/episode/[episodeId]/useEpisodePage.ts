@@ -2,15 +2,36 @@ import { useState, useEffect } from 'react';
 import type { Episode, Series } from '@guillotine/shared';
 import { episodeService, analyticsService } from '@guillotine/shared';
 import { useAuthContext } from '@/providers/AuthProvider';
+import { useEpisode } from '@/queries/useEpisodes';
 import { getSeriesGradient } from '@/lib/seriesGradient';
 
 export function useEpisodePage(episode: Episode, series: Series | null) {
-    const { userId } = useAuthContext();
+    const { userId, isLoading: authLoading } = useAuthContext();
     const [playbackUrl, setPlaybackUrl] = useState<string | null>(null);
     const [urlLoading, setUrlLoading] = useState(false);
     const [urlError, setUrlError] = useState(false);
     const gradient = series ? getSeriesGradient(series.title) : null;
-    const canPlay = episode.has_access && episode.released;
+
+    // The server-rendered ``episode.has_access`` is always null/undefined
+    // because page.tsx fetches /episode/{id} from a server component, where
+    // there's no auth cookie to forward (Supabase is configured for
+    // localStorage-only sessions, not SSR). Refetch client-side with auth so
+    // ``has_access`` is computed against the actual user. react-query handles
+    // caching, dedup, and refresh on revisit.
+    //
+    // (Long-term, switching Supabase to cookie-based sessions via @supabase/ssr
+    // would eliminate this client refetch — the server could forward the cookie
+    // and render with the correct access state on first paint. Tracked as task
+    // #17: "Migrate to Supabase SSR (cookie-based sessions)".)
+    const { data: liveEpisode, isLoading: episodeLoading } = useEpisode(episode.id, userId);
+
+    const hasAccess = !!liveEpisode?.has_access;
+    // ``accessChecked`` flips true once the user's access state is known:
+    //   - unauthenticated → immediately (no auth means no access)
+    //   - authenticated → after the useEpisode query resolves
+    const accessChecked = !authLoading && (!userId || !episodeLoading);
+
+    const canPlay = hasAccess && episode.released;
 
     // Top-of-funnel: every page mount, regardless of access. Distinct from
     // episode_play (legacy) and episode_stream_started (fired by the player
@@ -53,5 +74,5 @@ export function useEpisodePage(episode: Episode, series: Series | null) {
         }
     }, [canPlay, userId, episode.id, series?.id]);
 
-    return { userId, playbackUrl, urlLoading, urlError, gradient, canPlay };
+    return { userId, playbackUrl, urlLoading, urlError, gradient, canPlay, hasAccess, accessChecked };
 }

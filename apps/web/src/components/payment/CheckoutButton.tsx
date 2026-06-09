@@ -58,7 +58,11 @@ export function CheckoutButton({ episode, creatorId, seriesSlug }: CheckoutButto
                     title: episode.title,
                     price: episode.price!,
                     currency: episode.currency,
-                    success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+                    // Pass series_slug + episode_id so the success page can route
+                    // the "Back to episode" button directly. router.back() doesn't
+                    // work here — after the full-page Stripe redirect, the previous
+                    // history entry is the Stripe Checkout URL.
+                    success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}&series_slug=${encodeURIComponent(seriesSlug)}&episode_id=${episode.id}`,
                     cancel_url: cancelUrl,
                 };
                 ({ checkout_url } = await paymentService.createCheckoutSession(payload));

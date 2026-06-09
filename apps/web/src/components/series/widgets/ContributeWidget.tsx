@@ -2,7 +2,7 @@
 
 import { useAuthContext } from '@/providers/AuthProvider';
 import type { CreateCheckoutSessionPayload } from '@guillotine/shared';
-import { paymentService } from '@guillotine/shared';
+import { paymentService, processingFeeSurchargeCents } from '@guillotine/shared';
 import { useRef, useState } from 'react';
 import { useSeriesPageContext } from '../SeriesPageContext';
 
@@ -21,6 +21,15 @@ export function ContributeWidget() {
 
   const parsedAmount = parseFloat(amount);
   const isValidAmount = !isNaN(parsedAmount) && parsedAmount >= 1;
+
+  // Live fee breakdown shown beneath the input — keeps the patron from being
+  // surprised by the surcharge on Stripe Checkout. Math mirrors the backend's
+  // _processing_fee_surcharge_cents (same shared util).
+  const priceCents = isValidAmount ? Math.round(parsedAmount * 100) : 0;
+  const surchargeCents = isValidAmount ? processingFeeSurchargeCents(priceCents) : 0;
+  const totalDollars = ((priceCents + surchargeCents) / 100).toFixed(2);
+  const creatorDollars = (priceCents / 100).toFixed(2);
+  const surchargeDollars = (surchargeCents / 100).toFixed(2);
 
   const handleOpenInput = () => {
     if (!userId) {
@@ -52,7 +61,9 @@ export function ContributeWidget() {
         title: `Support ${series.title}`,
         price: Math.round(parsedAmount * 100),
         currency: 'usd',
-        success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+        // series_slug lets the success page route the "Back to series" button
+        // directly. router.back() goes to Stripe, not where we want.
+        success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}&series_slug=${encodeURIComponent(series.slug)}`,
         cancel_url: `${origin}/series/${series.slug}`,
       };
       const { checkout_url } = await paymentService.createCheckoutSession(payload);
@@ -152,6 +163,13 @@ export function ContributeWidget() {
               Cancel
             </button>
           </div>
+          {isValidAmount && (
+            <p className="text-xs text-guillotine-text-secondary leading-relaxed">
+              You&apos;ll be charged{' '}
+              <span className="text-guillotine-text font-medium">${totalDollars}</span>{' '}
+              — ${creatorDollars} goes to the creator, ${surchargeDollars} covers card processing.
+            </p>
+          )}
           {errorMessage && (
             <p className="text-xs text-red-400">{errorMessage}</p>
           )}

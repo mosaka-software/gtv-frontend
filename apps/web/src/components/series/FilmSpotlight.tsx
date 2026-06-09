@@ -79,7 +79,7 @@ export function FilmSpotlight() {
             title: mainEpisode.title,
             price: mainEpisode.price!,
             currency: mainEpisode.currency,
-            success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+            success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}&series_slug=${encodeURIComponent(series.slug)}&episode_id=${mainEpisode.id}`,
             cancel_url: cancelUrl,
           }));
         } else {

@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import { whitelistAdminService } from '../services/whitelist.service';
 import type { WhitelistEntry, WaitlistEntry } from '../services/whitelist.service';
+import { userAdminService } from '../services/userAdmin.service';
+import type { UserLookup } from '../services/userAdmin.service';
 import { getFeatureFlag, setFeatureFlag } from '../lib/featureFlags';
 
 interface SystemManagementTabProps {
@@ -27,6 +29,8 @@ const s = {
     emptyRow: 'py-4 text-[#8A8578] text-sm',
     error: 'text-red-400 text-xs mt-2',
     success: 'text-green-400 text-xs mt-2',
+    dangerBtn: 'px-4 py-2 rounded-lg bg-red-500/15 border border-red-500/40 text-sm text-red-300 hover:bg-red-500/25 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-default',
+    previewCard: 'mt-4 p-4 rounded-lg bg-white/[0.03] border border-white/10 text-sm',
 } as const;
 
 function formatDate(ts: number) {
@@ -45,6 +49,50 @@ export function SystemManagementTab({ password, whitelist, waitlist, loading, on
     const [nudgeEnabled, setNudgeEnabled] = useState<boolean | null>(null);
     const [nudgeSaving, setNudgeSaving] = useState(false);
     const [nudgeError, setNudgeError] = useState('');
+
+    // Delete-user danger zone. Look-up is the preview; delete is the confirm.
+    const [delUsername, setDelUsername] = useState('');
+    const [delLookup, setDelLookup] = useState<UserLookup | null>(null);
+    const [delLoading, setDelLoading] = useState(false);
+    const [delDeleting, setDelDeleting] = useState(false);
+    const [delError, setDelError] = useState('');
+    const [delSuccess, setDelSuccess] = useState('');
+
+    async function handleLookupUser() {
+        const username = delUsername.trim();
+        if (!username) return;
+        setDelLoading(true);
+        setDelError('');
+        setDelSuccess('');
+        setDelLookup(null);
+        try {
+            setDelLookup(await userAdminService.lookup(username, password));
+        } catch (e) {
+            setDelError(e instanceof Error ? e.message : 'Lookup failed.');
+        } finally {
+            setDelLoading(false);
+        }
+    }
+
+    async function handleDeleteUser() {
+        if (!delLookup || delLookup.blocked) return;
+        setDelDeleting(true);
+        setDelError('');
+        try {
+            await userAdminService.delete(
+                delLookup.user_id,
+                delLookup.username ?? '',
+                password,
+            );
+            setDelSuccess(`Deleted ${delLookup.username ?? delLookup.user_id}.`);
+            setDelLookup(null);
+            setDelUsername('');
+        } catch (e) {
+            setDelError(e instanceof Error ? e.message : 'Delete failed.');
+        } finally {
+            setDelDeleting(false);
+        }
+    }
 
     useEffect(() => {
         let cancelled = false;
@@ -225,6 +273,63 @@ export function SystemManagementTab({ password, whitelist, waitlist, loading, on
                         )}
                     </tbody>
                 </table>
+            </div>
+
+            {/* Danger Zone — Delete User */}
+            <div className={s.section}>
+                <p className={s.sectionTitle}>Delete User</p>
+                <p className="text-xs text-[#8A8578] mb-3">
+                    Look up a user by username to preview what will be removed, then confirm.
+                    Users with transaction history are blocked.
+                </p>
+                <div className={s.addRow}>
+                    <input
+                        type="text"
+                        className={s.input}
+                        placeholder="username"
+                        value={delUsername}
+                        onChange={e => { setDelUsername(e.target.value); setDelLookup(null); setDelSuccess(''); }}
+                        onKeyDown={e => { if (e.key === 'Enter') handleLookupUser(); }}
+                    />
+                    <button className={s.addBtn} onClick={handleLookupUser} disabled={delLoading || !delUsername.trim()}>
+                        {delLoading ? 'Looking up…' : 'Look up'}
+                    </button>
+                </div>
+                {delError && <p className={s.error}>{delError}</p>}
+                {delSuccess && <p className={s.success}>{delSuccess}</p>}
+
+                {delLookup && (
+                    <div className={s.previewCard}>
+                        <div className="flex flex-col gap-1 text-[#F0ECE5]">
+                            <div><span className="text-[#8A8578]">User ID:</span> {delLookup.user_id}</div>
+                            <div><span className="text-[#8A8578]">Email:</span> {delLookup.email ?? '—'}</div>
+                        </div>
+                        <div className="mt-3">
+                            <p className="text-xs tracking-wide text-[#8A8578] mb-1">Will be removed / detached:</p>
+                            <ul className="text-xs text-[#F0ECE5] grid grid-cols-2 gap-x-6 gap-y-0.5">
+                                {Object.entries(delLookup.references).map(([label, count]) => (
+                                    <li key={label} className={count > 0 ? '' : 'text-[#8A8578]'}>
+                                        {label}: {count}
+                                    </li>
+                                ))}
+                            </ul>
+                            <p className="text-[10px] text-[#8A8578] mt-2 leading-relaxed">
+                                Cascade also removes media/cover art for the above episodes and any
+                                registrations to this user&apos;s events (including other users&apos;).
+                            </p>
+                        </div>
+                        {delLookup.blocked ? (
+                            <p className={s.error}>
+                                Blocked: user has {delLookup.transaction_count} transaction(s). Resolve their
+                                financial records before deleting.
+                            </p>
+                        ) : (
+                            <button className={`${s.dangerBtn} mt-4`} onClick={handleDeleteUser} disabled={delDeleting}>
+                                {delDeleting ? 'Deleting…' : `Delete ${delLookup.username ?? 'user'} permanently`}
+                            </button>
+                        )}
+                    </div>
+                )}
             </div>
         </div>
     );

@@ -1,4 +1,4 @@
-export { paymentService } from './payment.service';
+export { paymentService, processingFeeSurchargeCents } from './payment.service';
 export type {
     ContentType,
     CreateCheckoutSessionPayload,
