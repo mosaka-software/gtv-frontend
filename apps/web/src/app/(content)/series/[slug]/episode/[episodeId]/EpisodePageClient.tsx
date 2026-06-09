@@ -18,7 +18,7 @@ interface EpisodePageClientProps {
 }
 
 export function EpisodePageClient({ episode, series, seriesSlug }: EpisodePageClientProps) {
-    const { userId, playbackUrl, urlLoading, urlError, gradient, canPlay } = useEpisodePage(episode, series);
+    const { userId, playbackUrl, urlLoading, urlError, gradient, canPlay, hasAccess, accessChecked } = useEpisodePage(episode, series);
 
     return (
         <AppShell heroMode>
@@ -84,7 +84,7 @@ export function EpisodePageClient({ episode, series, seriesSlug }: EpisodePageCl
                         </div>
                     )}
 
-                {episode.released && !episode.has_access && series && (
+                {accessChecked && episode.released && !hasAccess && series && (
                     <div className={styles.purchasePrompt}>
                         <p className={styles.purchaseText}>
                             Purchase this episode to watch.

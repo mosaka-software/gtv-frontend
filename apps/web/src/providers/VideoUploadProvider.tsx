@@ -15,6 +15,7 @@
  */
 
 import { createContext, useContext, useState, useRef, useCallback } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import * as tus from 'tus-js-client';
 import {
   videoService,
@@ -23,6 +24,14 @@ import {
   analyticsService,
   type TusUploadCredentials,
 } from '@guillotine/shared';
+import { useToast } from './ToastProvider';
+
+const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** Stop polling Bunny after this many attempts (~10s each) so the sticky
+ *  indicator never hangs forever if encoding stalls. The on-page hero poll
+ *  in FilmSpotlight continues independently for owners viewing the page. */
+const MAX_PROCESSING_POLLS = 90; // ~15 minutes
 
 const BUNNY_TUS_ENDPOINT = 'https://video.bunnycdn.com/tusupload';
 
@@ -48,7 +57,7 @@ export interface EpisodeUploadParams {
 
 interface PendingEpisode extends EpisodeUploadParams {
   progress: number;
-  status: 'uploading' | 'creating' | 'done' | 'error';
+  status: 'uploading' | 'creating' | 'processing' | 'done' | 'error';
   errorMessage?: string;
 }
 
@@ -68,9 +77,56 @@ export function useVideoUploadContext() {
 export function VideoUploadProvider({ children }: { children: React.ReactNode }) {
   const [pending, setPending] = useState<PendingEpisode | null>(null);
   const uploadRef = useRef<tus.Upload | null>(null);
+  const queryClient = useQueryClient();
+  const { showToast } = useToast();
+  // Bumped on every new upload so a stale processing-poll loop can't clobber
+  // the state of a newer upload (or resurrect a cleared indicator).
+  const generationRef = useRef(0);
+
+  // Poll Bunny's encoding status after the episode is created. Keeps the
+  // sticky indicator on "Processing…" until the video is genuinely ready,
+  // then refreshes the page data and notifies the user — works across pages
+  // because this provider is mounted at the layout root.
+  const pollProcessingUntilReady = useCallback(
+    async (bunnyId: string, seriesId: number, generation: number) => {
+      for (let attempt = 0; attempt < MAX_PROCESSING_POLLS; attempt++) {
+        await delay(10_000);
+        if (generationRef.current !== generation) return; // superseded by a newer upload
+        let status: string;
+        try {
+          // Poll by bunny_id — POST /episode returns 201 with no body, so we
+          // don't have the new episode_id here. This endpoint exists for exactly
+          // this case (status without an episode_id).
+          ({ status } = await videoService.getVideoStatusByBunnyId(bunnyId));
+        } catch {
+          continue; // transient error — retry on the next tick
+        }
+        if (generationRef.current !== generation) return;
+        if (status === 'ready') {
+          queryClient.invalidateQueries({ queryKey: ['episodes', seriesId] });
+          showToast('Your video is ready to play!', 'success');
+          setPending(null);
+          return;
+        }
+        if (status === 'failed') {
+          setPending((p) =>
+            p
+              ? { ...p, status: 'error', errorMessage: 'Video processing failed. Try re-uploading from Studio.' }
+              : p,
+          );
+          return;
+        }
+      }
+      // Encoding is taking unusually long — stop the sticky indicator so it
+      // doesn't hang forever. The on-page hero poll keeps watching for owners.
+      if (generationRef.current === generation) setPending(null);
+    },
+    [queryClient, showToast],
+  );
 
   const startEpisodeUpload = useCallback(
     async (file: File, { seriesId, episodeTitle, priceCents }: EpisodeUploadParams) => {
+      const generation = ++generationRef.current;
       setPending({ seriesId, episodeTitle, priceCents, progress: 0, status: 'uploading' });
 
       let stage: 'init' | 'uploading' | 'creating' = 'init';
@@ -179,7 +235,17 @@ export function VideoUploadProvider({ children }: { children: React.ReactNode })
           price_cents: priceCents,
         });
 
-        setPending(null);
+        // Refetch the series page's episode list so the new episode appears
+        // without a manual refresh. Prefix match covers the per-user variants
+        // of the key (['episodes', seriesId, userId]).
+        queryClient.invalidateQueries({ queryKey: ['episodes', seriesId] });
+
+        // Bytes are uploaded and the episode exists, but Bunny still has to
+        // encode the video server-side. Keep the sticky indicator alive through
+        // that phase so the user always has cross-page feedback, then notify
+        // when it's actually ready to play.
+        setPending((p) => (p ? { ...p, status: 'processing', progress: 1 } : p));
+        await pollProcessingUntilReady(credentials.videoId, seriesId, generation);
       } catch (err) {
         console.error('[VideoUploadProvider] Episode upload failed:', err);
         let errorMessage: string;
@@ -206,7 +272,7 @@ export function VideoUploadProvider({ children }: { children: React.ReactNode })
         setPending((p) => (p ? { ...p, status: 'error', errorMessage } : p));
       }
     },
-    [],
+    [queryClient, pollProcessingUntilReady],
   );
 
   return (
@@ -231,6 +297,20 @@ export function VideoUploadProvider({ children }: { children: React.ReactNode })
       {pending && pending.status === 'creating' && (
         <div className="fixed bottom-5 right-5 z-50 rounded-xl border border-guillotine-accent/40 bg-guillotine-accent/[0.12] backdrop-blur-md px-4 py-3 text-xs max-w-[260px] shadow-lg shadow-guillotine-accent/10">
           <p className="font-medium text-guillotine-text">Finalising episode…</p>
+        </div>
+      )}
+      {pending && pending.status === 'processing' && (
+        <div className="fixed bottom-5 right-5 z-50 rounded-xl border border-guillotine-accent/40 bg-guillotine-accent/[0.12] backdrop-blur-md px-4 py-3 text-xs max-w-[260px] shadow-lg shadow-guillotine-accent/10">
+          <div className="flex items-center gap-2 mb-1">
+            <svg className="animate-spin w-3.5 h-3.5 shrink-0 text-guillotine-accent" viewBox="0 0 24 24" fill="none">
+              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+            </svg>
+            <p className="font-medium text-guillotine-text truncate">{pending.episodeTitle}</p>
+          </div>
+          <p className="text-guillotine-text-secondary leading-relaxed">
+            Processing your video… we&apos;ll let you know when it&apos;s ready to play.
+          </p>
         </div>
       )}
       {pending && pending.status === 'error' && (

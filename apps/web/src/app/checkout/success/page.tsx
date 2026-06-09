@@ -8,7 +8,7 @@ import { useCheckoutSuccess } from './useCheckoutSuccess';
 import { styles } from './CheckoutSuccess.styles';
 
 function CheckoutSuccessContent() {
-    const { router } = useCheckoutSuccess();
+    const { router, returnHref, returnLabel } = useCheckoutSuccess();
 
     return (
         <AppShell>
@@ -21,8 +21,8 @@ function CheckoutSuccessContent() {
                         You now have access to the episode. Enjoy watching!
                     </p>
 
-                    <Button onClick={() => router.back()}>
-                        Back to Episode
+                    <Button onClick={() => router.push(returnHref)}>
+                        {returnLabel}
                     </Button>
                 </GlassCard>
             </div>

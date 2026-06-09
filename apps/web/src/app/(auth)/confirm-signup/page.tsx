@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { getSupabase } from '@guillotine/shared';
+import { getSupabase, whitelistService } from '@guillotine/shared';
 import { styles } from '@/components/auth/AuthForm.styles';
 
 type PageState = 'loading' | 'confirmed' | 'invalid';
@@ -11,6 +11,10 @@ type PageState = 'loading' | 'confirmed' | 'invalid';
 export default function ConfirmSignupPage() {
     const router = useRouter();
     const [pageState, setPageState] = useState<PageState>('loading');
+    // Whitelisted creators are routed through the onboarding wizard; everyone
+    // else lands on the profile page like before.
+    const [postConfirmHref, setPostConfirmHref] = useState<string>('/profile');
+    const [postConfirmLabel, setPostConfirmLabel] = useState<string>('Complete my profile');
 
     useEffect(() => {
         const hash = window.location.hash;
@@ -44,6 +48,24 @@ export default function ConfirmSignupPage() {
         return () => subscription.unsubscribe();
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
+    // Once confirmed, check whitelist so the CTA points to the right place.
+    // Best-effort: on failure we keep the default /profile destination.
+    useEffect(() => {
+        if (pageState !== 'confirmed') return;
+        let cancelled = false;
+        whitelistService
+            .check()
+            .then(({ whitelisted }) => {
+                if (cancelled) return;
+                if (whitelisted) {
+                    setPostConfirmHref('/onboarding');
+                    setPostConfirmLabel('Set up your filmmaker tools');
+                }
+            })
+            .catch(() => {});
+        return () => { cancelled = true; };
+    }, [pageState]);
 
     if (pageState === 'loading') {
         return (
@@ -88,10 +110,10 @@ export default function ConfirmSignupPage() {
                 </p>
                 <div className="flex flex-col gap-3">
                     <Link
-                        href="/profile"
+                        href={postConfirmHref}
                         className={styles.submitBtn + ' block text-center'}
                     >
-                        Complete my profile
+                        {postConfirmLabel}
                     </Link>
                     <button
                         onClick={() => router.push('/')}

@@ -55,7 +55,7 @@ export function EpisodeList({ episodes, seriesSlug }: EpisodeListProps) {
                         title: episode.title,
                         price: episode.price!,
                         currency: episode.currency,
-                        success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+                        success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}&series_slug=${encodeURIComponent(seriesSlug)}&episode_id=${episode.id}`,
                         cancel_url: cancelUrl,
                     }));
                 } else {

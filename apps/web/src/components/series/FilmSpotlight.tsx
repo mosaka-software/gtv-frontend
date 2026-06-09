@@ -9,11 +9,13 @@ import { useSeriesPageContext } from './SeriesPageContext';
 import { useAuthContext } from '@/providers/AuthProvider';
 import { useVideoProcessingStatus } from '@/hooks/useVideoProcessingStatus';
 import { useToast } from '@/providers/ToastProvider';
+import { useVideoUploadContext } from '@/providers/VideoUploadProvider';
 
 export function FilmSpotlight() {
   const { series, episodes, coverUrl } = useSeriesPageContext();
   const { userId } = useAuthContext();
   const { showToast } = useToast();
+  const { pendingEpisode } = useVideoUploadContext();
   const isOwner = !!userId && userId === series.owner_id;
 
   const [activeEpisode, setActiveEpisode] = useState<Episode | null>(null);
@@ -22,13 +24,35 @@ export function FilmSpotlight() {
   // The main film is the first episode with no season tag
   const mainEpisode = episodes.find((ep) => !ep.season) ?? episodes[0] ?? null;
 
+  // An in-flight upload (uploading → finalising → processing) for THIS film,
+  // tracked by the global provider. Drives the hero CTA during the whole
+  // background lifecycle so the wording matches the bottom-right toast.
+  const activeUpload =
+    pendingEpisode && pendingEpisode.seriesId === series.id ? pendingEpisode : null;
+
+  // When the provider is actively tracking this upload it owns the single
+  // "ready" notification (it works across pages), so suppress the hero's own
+  // toast to avoid a duplicate. On a plain revisit (no active upload) the hero
+  // still fires it.
   const processingStatus = useVideoProcessingStatus(
     mainEpisode?.id,
     isOwner,
-    () => showToast('Your video is ready to play!', 'success'),
+    activeUpload ? undefined : () => showToast('Your video is ready to play!', 'success'),
   );
-  // null = first poll hasn't returned yet; treat as processing so we don't flash the Play button
-  const isProcessing = isOwner && (processingStatus === null || processingStatus === 'processing');
+  // Only treat as "processing" once an episode actually exists — otherwise the
+  // first null poll would flash a spinner during the upload phase (when there's
+  // no episode yet). null = first poll hasn't returned; treat as processing so
+  // we don't flash the Play button.
+  const isProcessing =
+    isOwner && !!mainEpisode && (processingStatus === null || processingStatus === 'processing');
+
+  // The hero CTA shows one state at a time, in lifecycle order:
+  // uploading → finalising → processing → play. `uploading`/`finalising` come
+  // from the live upload; `processing` from either the upload or the status poll.
+  const isUploading = activeUpload?.status === 'uploading';
+  const isFinalising = activeUpload?.status === 'creating';
+  const showProcessing = !isUploading && !isFinalising && (isProcessing || activeUpload?.status === 'processing');
+  const uploadPct = activeUpload ? Math.round(activeUpload.progress * 100) : 0;
 
   const handlePlay = async () => {
     if (!mainEpisode) return;
@@ -55,7 +79,7 @@ export function FilmSpotlight() {
             title: mainEpisode.title,
             price: mainEpisode.price!,
             currency: mainEpisode.currency,
-            success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+            success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}&series_slug=${encodeURIComponent(series.slug)}&episode_id=${mainEpisode.id}`,
             cancel_url: cancelUrl,
           }));
         } else {
@@ -135,14 +159,14 @@ export function FilmSpotlight() {
             </p>
           )}
 
-          {isProcessing ? (
+          {isUploading || isFinalising || showProcessing ? (
             <div className="flex items-center gap-3">
               <div className="inline-flex items-center gap-3 px-8 py-3.5 rounded-full bg-white/10 text-white/60 font-semibold text-base cursor-not-allowed select-none">
                 <svg className="animate-spin w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                 </svg>
-                Processing…
+                {isUploading ? `Uploading… ${uploadPct}%` : isFinalising ? 'Finalising…' : 'Processing…'}
               </div>
               <p className="text-guillotine-text-secondary text-sm">We&apos;ll notify you when it&apos;s ready</p>
             </div>
