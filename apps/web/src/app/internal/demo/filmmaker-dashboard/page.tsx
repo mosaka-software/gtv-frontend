@@ -730,7 +730,7 @@ function CrossPlatformSection() {
             <SectionTitle super="Cross-platform intelligence" title="Retention comparison" />
             <div className="rounded-2xl p-6" style={{ backgroundColor: '#111', border: '1px solid #1C1C1C' }}>
                 <p className="text-sm mb-5" style={{ color: '#8A8578' }}>
-                    Same title — retention overlaid across platforms. Vimeo's cinephile audience finishes at the highest rate. TikTok drops earliest.
+                    Same title — retention overlaid across platforms. Vimeo&apos;s cinephile audience finishes at the highest rate. TikTok drops earliest.
                 </p>
                 <svg viewBox="0 0 500 70" className="w-full" style={{ height: '90px' }} preserveAspectRatio="none">
                     {lines.map((l, i) => (

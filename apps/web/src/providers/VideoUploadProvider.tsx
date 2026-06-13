@@ -15,10 +15,39 @@
  */
 
 import { createContext, useContext, useState, useRef, useCallback } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import * as tus from 'tus-js-client';
-import { videoService, episodeService, ReleaseType } from '@guillotine/shared';
+import {
+  videoService,
+  episodeService,
+  ReleaseType,
+  analyticsService,
+  type TusUploadCredentials,
+} from '@guillotine/shared';
+import { useToast } from './ToastProvider';
+
+const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** Stop polling Bunny after this many attempts (~10s each) so the sticky
+ *  indicator never hangs forever if encoding stalls. The on-page hero poll
+ *  in FilmSpotlight continues independently for owners viewing the page. */
+const MAX_PROCESSING_POLLS = 90; // ~15 minutes
 
 const BUNNY_TUS_ENDPOINT = 'https://video.bunnycdn.com/tusupload';
+
+/** True when a tus error looks like Bunny's presigned credentials expired. */
+function isAuthExpiryError(error: Error | tus.DetailedError): boolean {
+  const detailed = error as Partial<tus.DetailedError>;
+  const status = detailed.originalResponse?.getStatus?.();
+  if (status === 401 || status === 403) return true;
+  const message = (error.message || '').toLowerCase();
+  return (
+    message.includes('signature') ||
+    message.includes('expired') ||
+    message.includes('unauthorized') ||
+    message.includes('forbidden')
+  );
+}
 
 export interface EpisodeUploadParams {
   seriesId: number;
@@ -28,7 +57,7 @@ export interface EpisodeUploadParams {
 
 interface PendingEpisode extends EpisodeUploadParams {
   progress: number;
-  status: 'uploading' | 'creating' | 'done' | 'error';
+  status: 'uploading' | 'creating' | 'processing' | 'done' | 'error';
   errorMessage?: string;
 }
 
@@ -48,39 +77,141 @@ export function useVideoUploadContext() {
 export function VideoUploadProvider({ children }: { children: React.ReactNode }) {
   const [pending, setPending] = useState<PendingEpisode | null>(null);
   const uploadRef = useRef<tus.Upload | null>(null);
+  const queryClient = useQueryClient();
+  const { showToast } = useToast();
+  // Bumped on every new upload so a stale processing-poll loop can't clobber
+  // the state of a newer upload (or resurrect a cleared indicator).
+  const generationRef = useRef(0);
+
+  // Poll Bunny's encoding status after the episode is created. Keeps the
+  // sticky indicator on "Processing…" until the video is genuinely ready,
+  // then refreshes the page data and notifies the user — works across pages
+  // because this provider is mounted at the layout root.
+  const pollProcessingUntilReady = useCallback(
+    async (bunnyId: string, seriesId: number, generation: number) => {
+      for (let attempt = 0; attempt < MAX_PROCESSING_POLLS; attempt++) {
+        await delay(10_000);
+        if (generationRef.current !== generation) return; // superseded by a newer upload
+        let status: string;
+        try {
+          // Poll by bunny_id — POST /episode returns 201 with no body, so we
+          // don't have the new episode_id here. This endpoint exists for exactly
+          // this case (status without an episode_id).
+          ({ status } = await videoService.getVideoStatusByBunnyId(bunnyId));
+        } catch {
+          continue; // transient error — retry on the next tick
+        }
+        if (generationRef.current !== generation) return;
+        if (status === 'ready') {
+          queryClient.invalidateQueries({ queryKey: ['episodes', seriesId] });
+          showToast('Your video is ready to play!', 'success');
+          setPending(null);
+          return;
+        }
+        if (status === 'failed') {
+          setPending((p) =>
+            p
+              ? { ...p, status: 'error', errorMessage: 'Video processing failed. Try re-uploading from Studio.' }
+              : p,
+          );
+          return;
+        }
+      }
+      // Encoding is taking unusually long — stop the sticky indicator so it
+      // doesn't hang forever. The on-page hero poll keeps watching for owners.
+      if (generationRef.current === generation) setPending(null);
+    },
+    [queryClient, showToast],
+  );
 
   const startEpisodeUpload = useCallback(
     async (file: File, { seriesId, episodeTitle, priceCents }: EpisodeUploadParams) => {
+      const generation = ++generationRef.current;
       setPending({ seriesId, episodeTitle, priceCents, progress: 0, status: 'uploading' });
 
       let stage: 'init' | 'uploading' | 'creating' = 'init';
+      const startedAt = Date.now();
+      analyticsService.track('episode_upload_started', {
+        series_id: seriesId,
+        file_size: file.size,
+        file_type: file.type,
+        price_cents: priceCents,
+        source: 'video_upload_provider',
+      });
 
       try {
-        const credentials = await videoService.createVideoUpload(`video-${Date.now()}`);
+        // Use the real episode title for Bunny's library entry (and as the
+        // metadata title) so the dashboard stays browsable.
+        const bunnyTitle = episodeTitle?.trim() || `video-${Date.now()}`;
+        let credentials: TusUploadCredentials =
+          await videoService.createVideoUpload(bunnyTitle);
         stage = 'uploading';
 
+        // tus-js-client only invokes onError once and then ends the upload.
+        // If the error is a presigned-credential expiry (Bunny URLs expire ~24h
+        // after issue, easy to hit on slow connections), fetch fresh credentials
+        // and resume from the current byte offset.
         await new Promise<void>((resolve, reject) => {
-          const upload = new tus.Upload(file, {
-            endpoint: BUNNY_TUS_ENDPOINT,
-            retryDelays: [0, 3000, 5000, 10000, 20000],
-            headers: {
-              AuthorizationSignature: credentials.signature,
-              AuthorizationExpire: credentials.expirationTime,
-              VideoId: credentials.videoId,
-              LibraryId: credentials.libraryId,
-            },
-            metadata: {
-              filetype: file.type || 'video/mp4',
-              title: `video-${Date.now()}`,
-            },
-            onProgress: (uploaded, total) => {
-              setPending((p) => (p ? { ...p, progress: uploaded / total } : p));
-            },
-            onSuccess: () => resolve(),
-            onError: reject,
-          });
-          uploadRef.current = upload;
-          upload.start();
+          let refreshAttempted = false;
+          let resumeUrl: string | null = null;
+
+          const buildUpload = () => {
+            const options: tus.UploadOptions = {
+              endpoint: BUNNY_TUS_ENDPOINT,
+              retryDelays: [0, 3000, 5000, 10000, 20000],
+              headers: {
+                AuthorizationSignature: credentials.signature,
+                AuthorizationExpire: credentials.expirationTime,
+                VideoId: credentials.videoId,
+                LibraryId: credentials.libraryId,
+              },
+              metadata: {
+                filetype: file.type || 'video/mp4',
+                title: bunnyTitle,
+              },
+              onProgress: (uploaded, total) => {
+                setPending((p) => (p ? { ...p, progress: uploaded / total } : p));
+              },
+              onSuccess: () => resolve(),
+              onError: async (error) => {
+                if (refreshAttempted || !isAuthExpiryError(error)) {
+                  reject(error);
+                  return;
+                }
+                refreshAttempted = true;
+                try {
+                  console.log(
+                    'TUS auth error — refreshing Bunny credentials and resuming',
+                  );
+                  // Re-sign the SAME bunny video. Bunny signatures are scoped
+                  // to a specific video_id, so we can't just patch a new
+                  // signature onto the old id.
+                  credentials = await videoService.refreshVideoCredentials(
+                    credentials.videoId,
+                  );
+                  resumeUrl = uploadRef.current?.url ?? null;
+                  buildUpload();
+                } catch (refreshErr) {
+                  reject(refreshErr);
+                }
+              },
+            };
+            if (resumeUrl) {
+              options.uploadUrl = resumeUrl;
+            }
+            const upload = new tus.Upload(file, options);
+            uploadRef.current = upload;
+            upload.start();
+          };
+
+          buildUpload();
+        });
+
+        analyticsService.track('episode_upload_succeeded', {
+          series_id: seriesId,
+          bunny_id: credentials.videoId,
+          duration_ms: Date.now() - startedAt,
+          file_size: file.size,
         });
 
         stage = 'creating';
@@ -98,7 +229,23 @@ export function VideoUploadProvider({ children }: { children: React.ReactNode })
           hidden: false,
         });
 
-        setPending(null);
+        analyticsService.track('episode_published', {
+          series_id: seriesId,
+          bunny_id: credentials.videoId,
+          price_cents: priceCents,
+        });
+
+        // Refetch the series page's episode list so the new episode appears
+        // without a manual refresh. Prefix match covers the per-user variants
+        // of the key (['episodes', seriesId, userId]).
+        queryClient.invalidateQueries({ queryKey: ['episodes', seriesId] });
+
+        // Bytes are uploaded and the episode exists, but Bunny still has to
+        // encode the video server-side. Keep the sticky indicator alive through
+        // that phase so the user always has cross-page feedback, then notify
+        // when it's actually ready to play.
+        setPending((p) => (p ? { ...p, status: 'processing', progress: 1 } : p));
+        await pollProcessingUntilReady(credentials.videoId, seriesId, generation);
       } catch (err) {
         console.error('[VideoUploadProvider] Episode upload failed:', err);
         let errorMessage: string;
@@ -109,10 +256,23 @@ export function VideoUploadProvider({ children }: { children: React.ReactNode })
         } else {
           errorMessage = 'Video uploaded. Episode creation failed — add it manually from Studio.';
         }
+        analyticsService.trackError(
+          stage === 'creating' ? 'episode_publish_failed' : 'episode_upload_failed',
+          err instanceof Error ? err.message : String(err),
+          {
+            endpoint:
+              stage === 'creating'
+                ? 'episodeService.create'
+                : stage === 'uploading'
+                  ? 'tus/upload'
+                  : 'videoService.createVideoUpload',
+            stack: err instanceof Error ? err.stack : undefined,
+          },
+        );
         setPending((p) => (p ? { ...p, status: 'error', errorMessage } : p));
       }
     },
-    [],
+    [queryClient, pollProcessingUntilReady],
   );
 
   return (
@@ -137,6 +297,20 @@ export function VideoUploadProvider({ children }: { children: React.ReactNode })
       {pending && pending.status === 'creating' && (
         <div className="fixed bottom-5 right-5 z-50 rounded-xl border border-guillotine-accent/40 bg-guillotine-accent/[0.12] backdrop-blur-md px-4 py-3 text-xs max-w-[260px] shadow-lg shadow-guillotine-accent/10">
           <p className="font-medium text-guillotine-text">Finalising episode…</p>
+        </div>
+      )}
+      {pending && pending.status === 'processing' && (
+        <div className="fixed bottom-5 right-5 z-50 rounded-xl border border-guillotine-accent/40 bg-guillotine-accent/[0.12] backdrop-blur-md px-4 py-3 text-xs max-w-[260px] shadow-lg shadow-guillotine-accent/10">
+          <div className="flex items-center gap-2 mb-1">
+            <svg className="animate-spin w-3.5 h-3.5 shrink-0 text-guillotine-accent" viewBox="0 0 24 24" fill="none">
+              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+            </svg>
+            <p className="font-medium text-guillotine-text truncate">{pending.episodeTitle}</p>
+          </div>
+          <p className="text-guillotine-text-secondary leading-relaxed">
+            Processing your video… we&apos;ll let you know when it&apos;s ready to play.
+          </p>
         </div>
       )}
       {pending && pending.status === 'error' && (

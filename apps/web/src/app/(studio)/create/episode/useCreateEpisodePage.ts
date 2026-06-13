@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { episodeService, ReleaseType } from '@guillotine/shared';
+import { episodeService, ReleaseType, analyticsService } from '@guillotine/shared';
 import { useAuthContext } from '@/providers/AuthProvider';
 import { useVideoUpload } from '@/hooks/useVideoUpload';
 import { useSeriesOptions } from '@/hooks/useSeriesOptions';
@@ -71,9 +71,12 @@ export function useCreateEpisodePage() {
     const handleFileDrop = useCallback(
         (file: File) => {
             setVideoFile(file);
-            startUpload(file);
+            // Pass the user-supplied title so Bunny's library entry is browsable.
+            // The user can drop a video before typing a title — in that case the
+            // hook falls back to a timestamp.
+            startUpload(file, title);
         },
-        [startUpload],
+        [startUpload, title],
     );
 
     const handleRemoveVideo = useCallback(() => {
@@ -170,6 +173,14 @@ export function useCreateEpisodePage() {
                 hidden,
                 season: season || undefined,
             });
+            analyticsService.track('episode_published', {
+                series_id: Number(seriesId),
+                bunny_id: uploadState.uploadId,
+                release_type: releaseType,
+                is_paid: isPaid,
+                price_cents: isPaid ? Math.round((Number(price) || 0) * 100) : 0,
+                upload_finished: uploadState.status === 'success',
+            });
             // If the video is still uploading, leave a marker so the series page
             // can show a placeholder card while the upload finishes.
             if (uploadState.status !== 'success') {
@@ -188,7 +199,12 @@ export function useCreateEpisodePage() {
             router.refresh();
         } catch (err) {
             console.error('Failed to create episode:', err);
-            setError(err instanceof Error ? err.message : 'Failed to create episode');
+            const message = err instanceof Error ? err.message : 'Failed to create episode';
+            analyticsService.trackError('episode_publish_failed', message, {
+                endpoint: 'episodeService.create',
+                stack: err instanceof Error ? err.stack : undefined,
+            });
+            setError(message);
             setSubmitting(false);
         }
     }, [

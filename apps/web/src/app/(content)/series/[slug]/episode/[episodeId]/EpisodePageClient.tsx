@@ -18,7 +18,7 @@ interface EpisodePageClientProps {
 }
 
 export function EpisodePageClient({ episode, series, seriesSlug }: EpisodePageClientProps) {
-    const { userId, playbackUrl, urlLoading, urlError, gradient, canPlay } = useEpisodePage(episode, series);
+    const { userId, playbackUrl, urlLoading, urlError, gradient, canPlay, hasAccess, accessChecked } = useEpisodePage(episode, series);
 
     return (
         <AppShell heroMode>
@@ -62,7 +62,17 @@ export function EpisodePageClient({ episode, series, seriesSlug }: EpisodePageCl
                 {canPlay && urlError && (
                     <p className="text-guillotine-text-secondary text-sm mb-8">Unable to load video. Please try again later.</p>
                 )}
-                {canPlay && <VideoPlayer src={playbackUrl} className="mb-8" />}
+                {canPlay && (
+                    <VideoPlayer
+                        src={playbackUrl}
+                        className="mb-8"
+                        streamEventProps={{
+                            episode_id: episode.id,
+                            series_id: series?.id,
+                            user_id: userId,
+                        }}
+                    />
+                )}
 
                 <h1 className={styles.title}>{episode.title}</h1>
                 <p className={styles.description}>{episode.description}</p>
@@ -74,7 +84,7 @@ export function EpisodePageClient({ episode, series, seriesSlug }: EpisodePageCl
                         </div>
                     )}
 
-                {episode.released && !episode.has_access && series && (
+                {accessChecked && episode.released && !hasAccess && series && (
                     <div className={styles.purchasePrompt}>
                         <p className={styles.purchaseText}>
                             Purchase this episode to watch.

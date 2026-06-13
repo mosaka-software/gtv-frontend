@@ -25,8 +25,10 @@ const getVideoStatusText = (
       return "📎 Video selected - will upload on review";
     case "uploading":
       return "⏳ Uploading in background...";
+    case "processing":
+      return "🎞️ Processing video (encoding)...";
     case "success":
-      return "✓ Video uploaded successfully";
+      return "✓ Video uploaded and ready";
     case "error":
       return "⚠️ Upload failed";
     default:
@@ -72,7 +74,9 @@ export const useCreateEpisodeScreen = () => {
       );
 
       if (uploadState.needsUpload && uploadState.file) {
-        startUpload(uploadState.file);
+        // Pass the user-supplied title so Bunny's library entry is browsable
+        // (previously every video was named `video-${timestamp}`).
+        startUpload(uploadState.file, episodeData.title);
       }
     }
   }, [
@@ -81,6 +85,7 @@ export const useCreateEpisodeScreen = () => {
     uploadState.file,
     startUpload,
     episodeData.selectedSeriesId,
+    episodeData.title,
   ]);
 
   const updateEpisodeData = useCallback((data: Partial<EpisodeFormData>) => {
@@ -314,8 +319,10 @@ export const useCreateEpisodeScreen = () => {
 
         const successMessage =
           uploadState.status === "uploading"
-            ? "Your episode is published! Your video is still uploading in the background - we'll notify you when it's ready."
-            : "Episode published successfully!";
+            ? "Your episode is published! Your video is still uploading — viewers will see a processing message until it's ready."
+            : uploadState.status === "processing"
+              ? "Your episode is published! Bunny is still encoding your video — viewers will see a processing message until it's ready (usually 1–5 minutes)."
+              : "Episode published successfully!";
 
         Alert.alert("Success", successMessage, [
           { text: "OK", onPress: () => router.back() },

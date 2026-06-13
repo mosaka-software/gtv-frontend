@@ -48,7 +48,7 @@ export function VideoSectionWidget({ label, season }: VideoSectionWidgetProps) {
             title: episode.title,
             price: episode.price!,
             currency: episode.currency,
-            success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+            success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}&series_slug=${encodeURIComponent(series.slug)}&episode_id=${episode.id}`,
             cancel_url: cancelUrl,
           }));
         } else {

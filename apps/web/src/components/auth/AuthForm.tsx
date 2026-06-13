@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
+import { analyticsService } from '@guillotine/shared';
 import { styles } from './AuthForm.styles';
 
 interface AuthFormProps {
@@ -14,6 +15,15 @@ export function AuthForm({ mode, onSubmit }: AuthFormProps) {
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
     const [isLoading, setIsLoading] = useState(false);
+    // Fire signup_started exactly once per form mount — the moment the user
+    // first touches a field. Funnel telemetry needs the top of the funnel.
+    const startedFiredRef = useRef(false);
+
+    const trackFirstInteraction = () => {
+        if (startedFiredRef.current || mode !== 'sign-up') return;
+        startedFiredRef.current = true;
+        analyticsService.track('signup_started');
+    };
 
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
@@ -23,6 +33,11 @@ export function AuthForm({ mode, onSubmit }: AuthFormProps) {
         const result = await onSubmit(email, password);
         if (result.error) {
             setError(result.error);
+            if (mode === 'sign-up') {
+                analyticsService.trackError('signup_failed', result.error, {
+                    endpoint: 'auth/sign-up',
+                });
+            }
         }
         setIsLoading(false);
     };
@@ -39,7 +54,11 @@ export function AuthForm({ mode, onSubmit }: AuthFormProps) {
                     <input
                         type="email"
                         value={email}
-                        onChange={(e) => setEmail(e.target.value)}
+                        onChange={(e) => {
+                            trackFirstInteraction();
+                            setEmail(e.target.value);
+                        }}
+                        onFocus={trackFirstInteraction}
                         required
                         className={styles.input}
                         placeholder="you@example.com"
@@ -51,7 +70,11 @@ export function AuthForm({ mode, onSubmit }: AuthFormProps) {
                     <input
                         type="password"
                         value={password}
-                        onChange={(e) => setPassword(e.target.value)}
+                        onChange={(e) => {
+                            trackFirstInteraction();
+                            setPassword(e.target.value);
+                        }}
+                        onFocus={trackFirstInteraction}
                         required
                         minLength={6}
                         className={styles.input}

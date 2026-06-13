@@ -38,6 +38,8 @@ export interface Episode {
     fundraise_start?: number;
     fundraise_end?: number;
     fundraise_progress?: number;
+    /** Cents raised toward this episode's fundraise chunk (clamped to [0, fundraise_amount]). */
+    fundraise_raised?: number;
 }
 
 export interface ParsedReleaseKwargs {

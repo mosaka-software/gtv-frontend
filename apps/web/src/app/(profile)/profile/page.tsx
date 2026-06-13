@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/shared/Skeleton';
 import { ProfileOnboardingModal } from '@/components/profile/ProfileOnboardingModal';
 import { useRouter } from 'next/navigation';
 import { useUpdateProfile } from '@/queries/useUpdateProfile';
+import { usernameIsDefaultKey } from '@/providers/AuthProvider';
 import { styles } from './ProfilePage.styles';
 import { useProfilePage } from './useProfilePage';
 import type { SocialLinks } from '@guillotine/shared';
@@ -33,6 +34,21 @@ function ProfilePageContent() {
   // Username editing
   const [usernameInput, setUsernameInput] = useState('');
   const [usernameError, setUsernameError] = useState('');
+  // Whether the current username was auto-generated at signup. Drives the
+  // "pick a real handle" prompt below and unlocks the inline edit form even
+  // when a username is already set.
+  const [isUsernameDefault, setIsUsernameDefault] = useState(false);
+  useEffect(() => {
+    if (!userId) return;
+    setIsUsernameDefault(localStorage.getItem(usernameIsDefaultKey(userId)) === '1');
+  }, [userId]);
+  // Pre-fill the input with the current handle so the user is editing, not
+  // retyping. Only seed once — otherwise we'd clobber their in-progress edits.
+  useEffect(() => {
+    if (isUsernameDefault && profile?.username && !usernameInput) {
+      setUsernameInput(profile.username);
+    }
+  }, [isUsernameDefault, profile?.username, usernameInput]);
 
   // Bio editing
   const [bioInput, setBioInput] = useState('');
@@ -48,7 +64,8 @@ function ProfilePageContent() {
     if (profile?.social_links) setSocialInputs(profile.social_links as SocialLinks);
   }, [profile?.bio, profile?.social_links]);
 
-  // Onboarding nudge: skip first visit, show on 2nd+ if has work + no username
+  // Onboarding nudge: skip first visit, show on 2nd+ if has work and the
+  // username is either missing or still the auto-generated default.
   const [onboardingOpen, setOnboardingOpen] = useState(false);
   useEffect(() => {
     if (loading || !userId) return;
@@ -59,10 +76,11 @@ function ProfilePageContent() {
       return;
     }
     if (localStorage.getItem(DISMISSED_KEY)) return;
-    if (!profile?.username && mySeries.some((s) => s.status === 'active')) {
+    const usernameNeedsAttention = !profile?.username || isUsernameDefault;
+    if (usernameNeedsAttention && mySeries.some((s) => s.status === 'active')) {
       setOnboardingOpen(true);
     }
-  }, [loading, userId, profile?.username, mySeries]);
+  }, [loading, userId, profile?.username, isUsernameDefault, mySeries]);
 
   const handleOnboardingClose = () => {
     setOnboardingOpen(false);
@@ -158,9 +176,19 @@ function ProfilePageContent() {
           <div className={styles.section}>
             <h2 className={styles.sectionTitle}>Account</h2>
             <div className={styles.card}>
+              {isUsernameDefault && (
+                <div className="mb-4 px-3.5 py-3 rounded-lg bg-guillotine-accent/[0.08] border border-guillotine-accent/30">
+                  <p className="text-sm text-guillotine-text">
+                    <span className="font-semibold">Your username was auto-generated.</span>{' '}
+                    <span className="text-guillotine-text-secondary">
+                      Pick something memorable — it&apos;ll be your public handle (e.g. <span className="text-guillotine-text">/@yourname</span>).
+                    </span>
+                  </p>
+                </div>
+              )}
               <div className={styles.row}>
                 <span className={styles.label}>Username</span>
-                {profile?.username ? (
+                {profile?.username && !isUsernameDefault ? (
                   <span className={styles.value}>{profile.username}</span>
                 ) : (
                   <form
@@ -179,6 +207,11 @@ function ProfilePageContent() {
                         // Dismiss the onboarding nudge once they set a username
                         localStorage.setItem('gtv_profile_onboarding_dismissed', '1');
                         setOnboardingOpen(false);
+                        // Clear the auto-generated flag — they've picked their own.
+                        if (userId) {
+                          localStorage.removeItem(usernameIsDefaultKey(userId));
+                          setIsUsernameDefault(false);
+                        }
                       } catch {
                         setUsernameError('Failed to save. Please try again.');
                       }

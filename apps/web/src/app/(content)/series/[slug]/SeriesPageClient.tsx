@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSearchParams, useRouter } from 'next/navigation';
 import type { Series, PublicProfile, PublicSeriesItem } from '@guillotine/shared';
+import { analyticsService } from '@guillotine/shared';
 import { AppShell } from '@/components/layout/AppShell';
 import { SeriesHero } from '@/components/series/SeriesHero';
 import { FilmSpotlight } from '@/components/series/FilmSpotlight';
@@ -52,6 +53,20 @@ function PurchaseBannerGate({ series }: { series: Series }) {
 
   useEffect(() => {
     if (!isGuestPurchaseSuccess) return;
+    // Guest buyers land here instead of /checkout/success — fire the
+    // bottom-of-funnel events from this path too so the funnel doesn't appear
+    // to have a hole for guest checkouts.
+    const sessionId = searchParams.get('session_id');
+    analyticsService.track('payment_completed', {
+      session_id: sessionId,
+      is_guest: true,
+      series_id: series.id,
+      episode_id: purchasedEpisodeId,
+    });
+    analyticsService.track('subscription_start', {
+      session_id: sessionId,
+      is_guest: true,
+    });
     try { sessionStorage.removeItem('gtv_guest_checkout_id'); } catch { /* no-op */ }
     const clean = new URL(window.location.href);
     clean.searchParams.delete('purchase_success');

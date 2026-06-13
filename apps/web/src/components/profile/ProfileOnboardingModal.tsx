@@ -16,7 +16,7 @@ export function ProfileOnboardingModal({ onClose }: ProfileOnboardingModalProps)
             Complete your profile
           </h2>
           <p className="mt-2 text-sm text-guillotine-text-secondary leading-relaxed">
-            Adding a username, bio, and links helps us more broadly distribute your work — and gives your audience a place to discover everything you've made.
+            Adding a username, bio, and links helps us more broadly distribute your work — and gives your audience a place to discover everything you&apos;ve made.
           </p>
         </div>
 

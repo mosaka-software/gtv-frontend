@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useDashboard, type DashboardTab } from './useDashboard';
 import { PasswordGate } from './PasswordGate';
 import { UserMetricsTab } from './UserMetricsTab';
+import { FunnelsTab } from './FunnelsTab';
 import { RevenueTab } from './RevenueTab';
 import { HealthTab } from './HealthTab';
 import { SystemManagementTab } from './SystemManagementTab';
@@ -11,6 +12,7 @@ import { styles } from './Dashboard.styles';
 
 const TABS: { id: DashboardTab; label: string }[] = [
     { id: 'users', label: 'User Metrics' },
+    { id: 'funnels', label: 'Funnels' },
     { id: 'revenue', label: 'Revenue' },
     { id: 'health', label: 'System Health' },
     { id: 'system', label: 'System Management' },
@@ -31,6 +33,8 @@ export function Dashboard() {
         systemLoading,
         revenueMetrics,
         revenueLoading,
+        funnelMetrics,
+        funnelLoading,
         whitelist,
         whitelistLoading,
         waitlist,
@@ -75,6 +79,9 @@ export function Dashboard() {
 
                 {activeTab === 'users' && (
                     <UserMetricsTab data={userMetrics} loading={userLoading} />
+                )}
+                {activeTab === 'funnels' && (
+                    <FunnelsTab data={funnelMetrics} loading={funnelLoading} />
                 )}
                 {activeTab === 'revenue' && (
                     <RevenueTab data={revenueMetrics} loading={revenueLoading} />
