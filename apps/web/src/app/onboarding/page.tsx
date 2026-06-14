@@ -197,10 +197,23 @@ function StripeStep({
             Connect Stripe to get paid
           </h2>
           <p className="text-sm text-guillotine-text-secondary leading-relaxed">
-            Stripe is how you receive payouts from paywalled episodes and
-            crowdfunding contributions. Payouts go straight to your bank — Dory
-            never touches the money.
+            Stripe processes every payment straight to your bank — Dory takes
+            nothing. If a viewer ever disputes a charge, <span className="text-guillotine-text">we handle the paperwork for you</span>, and Stripe backstops the money if anything goes wrong.
           </p>
+          <div className="mx-auto max-w-xs rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-left">
+            <p className="text-xs uppercase tracking-widest text-guillotine-text-secondary mb-2">
+              You&apos;ll need
+            </p>
+            <ul className="text-xs text-guillotine-text-secondary space-y-1 leading-relaxed">
+              <li>· Your legal name</li>
+              <li>· Your SSN or EIN (US)</li>
+              <li>· Bank account number</li>
+              <li>· A short business description (one sentence is fine)</li>
+            </ul>
+            <p className="text-[11px] text-guillotine-text-secondary/70 mt-2">
+              Stripe asks because they&apos;re processing real money — normal merchant onboarding, ~5 minutes.
+            </p>
+          </div>
         </div>
 
         {confirmingFromStripe && (
