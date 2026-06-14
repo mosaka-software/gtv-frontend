@@ -93,7 +93,8 @@ export function ContributeWidget() {
   const disclosureCopy = (
     <p className="text-xs text-guillotine-text-secondary leading-relaxed">
       Contribute to this creator. The funds will be used at their discretion.{' '}
-      <span className="text-guillotine-text">Filmmakers get 100% of your contribution.</span>
+      <span className="text-guillotine-text">Filmmakers get 100% of your contribution.</span>{' '}
+      Dory takes nothing, and we handle any refunds or disputes for the filmmaker.
     </p>
   );
 

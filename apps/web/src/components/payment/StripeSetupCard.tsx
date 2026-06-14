@@ -71,7 +71,7 @@ export function StripeSetupCard({
           <p className={styles.label}>For filmmakers</p>
           <h3 className={styles.title}>Enable Stripe Payouts</h3>
           <p className="text-sm text-guillotine-text-secondary leading-relaxed">
-            Only needed if you&apos;re publishing work on Dory. Connect a Stripe account to receive earnings from your content.
+            Only needed if you&apos;re publishing work on Dory. Stripe processes the money straight to your bank — Dory takes nothing. If a viewer ever disputes a charge, <span className="text-guillotine-text">we handle the paperwork for you</span>.
           </p>
           <div className={styles.progress}>
             <div className={styles.bar}>
