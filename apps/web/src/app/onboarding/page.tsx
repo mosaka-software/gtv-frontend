@@ -140,9 +140,19 @@ function StripeStep({
   onFinish: () => void;
 }) {
   const { data: status, isLoading: statusLoading } = useStripeStatus(userId);
+  const { data: profile } = useProfile();
   const [connecting, setConnecting] = useState(false);
   const [connectError, setConnectError] = useState<string | null>(null);
   const [exitOpen, setExitOpen] = useState(false);
+
+  // The same URL the backend prefills onto the Stripe Account's
+  // business_profile.url. Showing it here so creators recognize the value
+  // they'll see in Stripe's confirmation step.
+  const dorySiteUrl = useMemo(() => {
+    if (!profile?.username) return null;
+    if (typeof window === 'undefined') return `dory.world/@${profile.username}`;
+    return `${window.location.host}/@${profile.username}`;
+  }, [profile?.username]);
 
   const stripeReturn = useSearchParams().get('stripe_return') === '1';
 
@@ -197,10 +207,36 @@ function StripeStep({
             Connect Stripe to get paid
           </h2>
           <p className="text-sm text-guillotine-text-secondary leading-relaxed">
-            Stripe is how you receive payouts from paywalled episodes and
-            crowdfunding contributions. Payouts go straight to your bank — Dory
-            never touches the money.
+            Stripe processes every payment straight to your bank — Dory takes
+            nothing. If a viewer ever disputes a charge, <span className="text-guillotine-text">we handle the paperwork for you</span>, and Stripe backstops the money if anything goes wrong.
           </p>
+          <div className="mx-auto max-w-sm rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-left space-y-3">
+            <div>
+              <p className="text-xs uppercase tracking-widest text-guillotine-text-secondary mb-2">
+                Have these ready
+              </p>
+              <ul className="text-xs text-guillotine-text-secondary space-y-1 leading-relaxed">
+                <li>· Legal name</li>
+                <li>· SSN or EIN (US)</li>
+                <li>· Bank account number</li>
+              </ul>
+            </div>
+            <div>
+              <p className="text-xs uppercase tracking-widest text-guillotine-text-secondary mb-2">
+                We&apos;ve pre-filled — just confirm
+              </p>
+              <ul className="text-xs text-guillotine-text-secondary space-y-1 leading-relaxed">
+                <li>· Industry — <span className="text-guillotine-text">Music and other media</span></li>
+                {dorySiteUrl && (
+                  <li>· Website — <span className="text-guillotine-text break-all">{dorySiteUrl}</span></li>
+                )}
+                <li>· What you sell — a short description of your work</li>
+              </ul>
+            </div>
+            <p className="text-[11px] text-guillotine-text-secondary/70 border-t border-white/5 pt-2">
+              Stripe asks because they&apos;re processing real money — normal merchant onboarding, ~5 minutes.
+            </p>
+          </div>
         </div>
 
         {confirmingFromStripe && (
