@@ -1,15 +1,14 @@
 'use client';
 
-import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { AnimatePresence } from 'framer-motion';
-import { onboardingService, whitelistService } from '@guillotine/shared';
-import { useAuthContext } from '@/providers/AuthProvider';
-import { usernameIsDefaultKey } from '@/providers/AuthProvider';
-import { useProfile } from '@/queries/useProfile';
-import { useUpdateProfile } from '@/queries/useUpdateProfile';
-import { useStripeStatus } from '@/queries/useStripeStatus';
 import { GlassModal } from '@/components/shared/GlassModal';
+import { useAuthContext, usernameIsDefaultKey } from '@/providers/AuthProvider';
+import { useProfile } from '@/queries/useProfile';
+import { useStripeStatus } from '@/queries/useStripeStatus';
+import { useUpdateProfile } from '@/queries/useUpdateProfile';
+import { onboardingService, whitelistService } from '@guillotine/shared';
+import { AnimatePresence } from 'framer-motion';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 
 type Step = 'stripe' | 'profile';
 
@@ -204,7 +203,7 @@ function StripeStep({
             Welcome
           </h1>
           <h2 className="text-2xl font-bold text-guillotine-text leading-tight">
-            Connect Stripe to get paid
+            Filmmaker? Connect Stripe to paywall your work or do it later
           </h2>
           <p className="text-sm text-guillotine-text-secondary leading-relaxed">
             Stripe processes every payment straight to your bank — Dory takes
