@@ -17,8 +17,14 @@ interface VideoPlayerModalProps {
   onClose: () => void;
 }
 
-function ModalVideoPlayer({ src }: { src: string | null }) {
-  const videoRef = useHlsPlayer(src);
+function ModalVideoPlayer({
+  src,
+  onAuthError,
+}: {
+  src: string | null;
+  onAuthError?: () => Promise<string | null>;
+}) {
+  const videoRef = useHlsPlayer(src, { onAuthError });
   return (
     <video
       ref={videoRef}
@@ -119,7 +125,17 @@ export function VideoPlayerModal({ episode, series, seriesSlug, onClose }: Video
               {urlError && (
                 <p className="text-white/50 text-sm">Unable to load video. Please try again later.</p>
               )}
-              {playbackUrl && <ModalVideoPlayer src={playbackUrl} />}
+              {playbackUrl && (
+                <ModalVideoPlayer
+                  src={playbackUrl}
+                  onAuthError={() =>
+                    episodeService
+                      .getEpisodePlaybackUri(episode.id)
+                      .then((res) => res.url)
+                      .catch(() => null)
+                  }
+                />
+              )}
             </div>
           ) : (
             <div className="flex flex-col items-center gap-6 px-6 text-center max-w-md">

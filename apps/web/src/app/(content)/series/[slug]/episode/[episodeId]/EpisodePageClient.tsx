@@ -18,7 +18,7 @@ interface EpisodePageClientProps {
 }
 
 export function EpisodePageClient({ episode, series, seriesSlug }: EpisodePageClientProps) {
-    const { userId, playbackUrl, urlLoading, urlError, gradient, canPlay, hasAccess, accessChecked } = useEpisodePage(episode, series);
+    const { userId, playbackUrl, urlLoading, urlError, gradient, canPlay, hasAccess, accessChecked, fetchPlaybackUrl } = useEpisodePage(episode, series);
 
     return (
         <AppShell heroMode>
@@ -71,6 +71,7 @@ export function EpisodePageClient({ episode, series, seriesSlug }: EpisodePageCl
                             series_id: series?.id,
                             user_id: userId,
                         }}
+                        onAuthError={fetchPlaybackUrl}
                     />
                 )}
 
