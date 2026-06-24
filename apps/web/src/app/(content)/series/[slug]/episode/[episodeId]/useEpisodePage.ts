@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import type { Episode, Series } from '@guillotine/shared';
 import { episodeService, analyticsService } from '@guillotine/shared';
 import { useAuthContext } from '@/providers/AuthProvider';
@@ -74,5 +74,27 @@ export function useEpisodePage(episode: Episode, series: Series | null) {
         }
     }, [canPlay, userId, episode.id, series?.id]);
 
-    return { userId, playbackUrl, urlLoading, urlError, gradient, canPlay, hasAccess, accessChecked };
+    // Re-fetch a fresh signed URL on demand (used by the player when the CDN
+    // token expires mid-stream). Deliberately does NOT call setPlaybackUrl —
+    // updating state would change ``src`` and re-run the player's setup effect,
+    // restarting from 0; instead the player reloads in place and keeps position.
+    const fetchPlaybackUrl = useCallback(async (): Promise<string | null> => {
+        try {
+            const res = await episodeService.getEpisodePlaybackUri(episode.id);
+            return res.url;
+        } catch (err) {
+            analyticsService.trackError(
+                'episode_playback_url_failed',
+                err instanceof Error ? err.message : String(err),
+                {
+                    endpoint: 'episodeService.getEpisodePlaybackUri (token_refresh)',
+                    userId,
+                    stack: err instanceof Error ? err.stack : undefined,
+                },
+            );
+            return null;
+        }
+    }, [episode.id, userId]);
+
+    return { userId, playbackUrl, urlLoading, urlError, gradient, canPlay, hasAccess, accessChecked, fetchPlaybackUrl };
 }
