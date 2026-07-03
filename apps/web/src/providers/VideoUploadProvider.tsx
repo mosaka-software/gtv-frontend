@@ -53,6 +53,16 @@ export interface EpisodeUploadParams {
   seriesId: number;
   episodeTitle: string;
   priceCents: number;
+  /** Optional episode metadata. The film and series-pilot flows omit these and
+   *  publish a simple immediately-released episode; the standalone create-episode
+   *  form supplies them. Defaults mirror the previously hardcoded film behaviour,
+   *  so existing callers are unaffected. */
+  description?: string;
+  releaseType?: ReleaseType;
+  releaseParams?: Record<string, unknown>;
+  season?: string;
+  currency?: string;
+  hidden?: boolean;
 }
 
 interface PendingEpisode extends EpisodeUploadParams {
@@ -125,9 +135,10 @@ export function VideoUploadProvider({ children }: { children: React.ReactNode })
   );
 
   const startEpisodeUpload = useCallback(
-    async (file: File, { seriesId, episodeTitle, priceCents }: EpisodeUploadParams) => {
+    async (file: File, params: EpisodeUploadParams) => {
+      const { seriesId, episodeTitle, priceCents } = params;
       const generation = ++generationRef.current;
-      setPending({ seriesId, episodeTitle, priceCents, progress: 0, status: 'uploading' });
+      setPending({ ...params, progress: 0, status: 'uploading' });
 
       let stage: 'init' | 'uploading' | 'creating' = 'init';
       const startedAt = Date.now();
@@ -220,19 +231,21 @@ export function VideoUploadProvider({ children }: { children: React.ReactNode })
         await episodeService.create({
           series_id: seriesId,
           title: episodeTitle,
-          description: '',
+          description: params.description ?? '',
           bunny_id: credentials.videoId,
-          release_type: ReleaseType.IMMEDIATE,
-          release_params: {},
+          release_type: params.releaseType ?? ReleaseType.IMMEDIATE,
+          release_params: params.releaseParams ?? {},
           price: priceCents,
-          currency: 'usd',
-          hidden: false,
+          currency: params.currency ?? 'usd',
+          hidden: params.hidden ?? false,
+          season: params.season || undefined,
         });
 
         analyticsService.track('episode_published', {
           series_id: seriesId,
           bunny_id: credentials.videoId,
           price_cents: priceCents,
+          release_type: params.releaseType ?? ReleaseType.IMMEDIATE,
         });
 
         // Refetch the series page's episode list so the new episode appears
