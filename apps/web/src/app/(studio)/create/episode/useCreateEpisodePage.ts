@@ -1,12 +1,11 @@
 'use client';
 
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { episodeService, ReleaseType, analyticsService } from '@guillotine/shared';
+import { ReleaseType } from '@guillotine/shared';
 import { useAuthContext } from '@/providers/AuthProvider';
-import { useVideoUpload } from '@/hooks/useVideoUpload';
+import { useVideoUploadContext } from '@/providers/VideoUploadProvider';
 import { useSeriesOptions } from '@/hooks/useSeriesOptions';
-import { useToast } from '@/providers/ToastProvider';
 import { useStripeStatus } from '@/queries/useStripeStatus';
 
 export type Step = 'details' | 'review';
@@ -15,9 +14,8 @@ export function useCreateEpisodePage() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const { userId, isLoading: authLoading } = useAuthContext();
-    const { uploadState, startUpload, resetUpload } = useVideoUpload();
+    const { startEpisodeUpload } = useVideoUploadContext();
     const { seriesOptions, getSeasonOptions, getSeriesSlug, addSeason, isLoading: seriesLoading } = useSeriesOptions();
-    const { showToast } = useToast();
     const { data: stripeStatus } = useStripeStatus(userId ?? null);
     const canAcceptPayments = !!stripeStatus?.charges_enabled;
 
@@ -50,39 +48,18 @@ export function useCreateEpisodePage() {
         }
     }, [authLoading, userId, router]);
 
-    // Toast when upload settles (skip the initial 'idle' status)
-    const prevUploadStatus = useRef(uploadState.status);
-    useEffect(() => {
-        const prev = prevUploadStatus.current;
-        const curr = uploadState.status;
-        prevUploadStatus.current = curr;
-
-        if (prev === curr) return;
-
-        if (curr === 'success') {
-            showToast('Video uploaded successfully!', 'success');
-        } else if (curr === 'error') {
-            showToast('Video upload failed. Please remove and try again.', 'error');
-        }
-    }, [uploadState.status, showToast]);
-
     const seasonOptions = seriesId ? getSeasonOptions(seriesId) : [];
 
-    const handleFileDrop = useCallback(
-        (file: File) => {
-            setVideoFile(file);
-            // Pass the user-supplied title so Bunny's library entry is browsable.
-            // The user can drop a video before typing a title — in that case the
-            // hook falls back to a timestamp.
-            startUpload(file, title);
-        },
-        [startUpload, title],
-    );
+    const handleFileDrop = useCallback((file: File) => {
+        // The upload itself starts on publish (handed to the global provider), so
+        // the form fills without a half-finished upload in flight, and the
+        // progress toast then tracks it across navigation — same as the film flow.
+        setVideoFile(file);
+    }, []);
 
     const handleRemoveVideo = useCallback(() => {
         setVideoFile(null);
-        resetUpload();
-    }, [resetUpload]);
+    }, []);
 
     const handleAddSeason = useCallback(async () => {
         if (!seriesId || !newSeasonName.trim()) return;
@@ -107,7 +84,6 @@ export function useCreateEpisodePage() {
         seriesId &&
         title.trim() &&
         videoFile &&
-        uploadState.uploadId &&
         releaseDateValid &&
         fundraiseValid;
 
@@ -135,10 +111,10 @@ export function useCreateEpisodePage() {
         return params;
     }, [releaseType, scheduledDate, fundraiseAmount]);
 
-    const handleSubmit = useCallback(async () => {
-        if (!canProceedToReview || !uploadState.uploadId) return;
+    const handleSubmit = useCallback(() => {
+        if (!canProceedToReview || !videoFile) return;
 
-        // Guard release-type sub-fields before hitting the API
+        // Guard release-type sub-fields before kicking off the upload
         if (releaseType === ReleaseType.DATE) {
             if (!scheduledDate) {
                 setError('Please select a scheduled release date.');
@@ -160,57 +136,29 @@ export function useCreateEpisodePage() {
         setError(null);
         setSubmitting(true);
 
-        try {
-            await episodeService.create({
-                series_id: Number(seriesId),
-                title: title.trim(),
-                description: description.trim(),
-                bunny_id: uploadState.uploadId,
-                release_type: releaseType,
-                release_params: buildReleaseParams(),
-                price: isPaid ? Math.round((Number(price) || 0) * 100) : 0,
-                currency,
-                hidden,
-                season: season || undefined,
-            });
-            analyticsService.track('episode_published', {
-                series_id: Number(seriesId),
-                bunny_id: uploadState.uploadId,
-                release_type: releaseType,
-                is_paid: isPaid,
-                price_cents: isPaid ? Math.round((Number(price) || 0) * 100) : 0,
-                upload_finished: uploadState.status === 'success',
-            });
-            // If the video is still uploading, leave a marker so the series page
-            // can show a placeholder card while the upload finishes.
-            if (uploadState.status !== 'success') {
-                try {
-                    sessionStorage.setItem(
-                        `pending_upload_${seriesId}`,
-                        JSON.stringify({ title: title.trim() }),
-                    );
-                } catch {
-                    // sessionStorage unavailable — no-op
-                }
-            }
-            const slug = getSeriesSlug(seriesId);
-            const dest = slug ? `/series/${slug}` : '/studio';
-            router.push(dest);
-            router.refresh();
-        } catch (err) {
-            console.error('Failed to create episode:', err);
-            const message = err instanceof Error ? err.message : 'Failed to create episode';
-            analyticsService.trackError('episode_publish_failed', message, {
-                endpoint: 'episodeService.create',
-                stack: err instanceof Error ? err.stack : undefined,
-            });
-            setError(message);
-            setSubmitting(false);
-        }
+        // Hand the upload to the global provider: it uploads in the background,
+        // creates the episode when the bytes land, then polls Bunny and drives the
+        // cross-page status toast (and the series page's placeholder card). We
+        // navigate immediately — the provider is mounted at the layout root and
+        // persists across the navigation. Upload/creation failures surface via the
+        // provider's own toast, so there's no create call to await here.
+        startEpisodeUpload(videoFile, {
+            seriesId: Number(seriesId),
+            episodeTitle: title.trim(),
+            priceCents: isPaid ? Math.round((Number(price) || 0) * 100) : 0,
+            description: description.trim(),
+            releaseType,
+            releaseParams: buildReleaseParams(),
+            season: season || undefined,
+            currency,
+            hidden,
+        });
+
+        const slug = getSeriesSlug(seriesId);
+        router.push(slug ? `/series/${slug}` : '/studio');
     }, [
         canProceedToReview,
-        uploadState.uploadId,
-        uploadState.status,
+        videoFile,
         seriesId,
         title,
         description,
@@ -225,6 +173,7 @@ export function useCreateEpisodePage() {
         season,
         router,
         getSeriesSlug,
+        startEpisodeUpload,
     ]);
 
     return {
@@ -265,7 +214,6 @@ export function useCreateEpisodePage() {
         setCurrency,
         // Video
         videoFile,
-        uploadState,
         handleFileDrop,
         handleRemoveVideo,
         // Navigation
