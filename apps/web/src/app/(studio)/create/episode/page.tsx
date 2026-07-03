@@ -7,8 +7,6 @@ import { Toggle } from '@/components/shared/Toggle';
 import { ReleaseConditionSection } from '@/components/episode/ReleaseConditionSection';
 import { FilmIcon } from '@/icons';
 import { useCreateEpisodePage } from './useCreateEpisodePage';
-import { useToast } from '@/providers/ToastProvider';
-import type { UploadState } from '@/hooks/useVideoUpload';
 import type { DropdownOption } from '@/hooks/useSeriesOptions';
 import { styles } from './CreateEpisodePage.styles';
 
@@ -16,13 +14,11 @@ import { styles } from './CreateEpisodePage.styles';
 function DropZone({
   onFile,
   videoFile,
-  uploadState,
   onRemove,
   isFilm = false,
 }: {
   onFile: (f: File) => void;
   videoFile: File | null;
-  uploadState: UploadState;
   onRemove: () => void;
   isFilm?: boolean;
 }) {
@@ -60,35 +56,13 @@ function DropZone({
             Remove
           </button>
         </div>
-        {uploadState.status === 'uploading' && (
-          <>
-            <div className={styles.progressBar}>
-              <div
-                className={styles.progressFill}
-                style={{ width: `${Math.round(uploadState.progress * 100)}%` }}
-              />
-            </div>
-            <div className="mt-2 rounded-lg bg-guillotine-accent/10 border border-guillotine-accent/30 px-3 py-2">
-              <p className="text-xs text-guillotine-accent font-medium">
-                Uploading in the background ({Math.round(uploadState.progress * 100)}%)
-              </p>
-              <p className="text-xs text-guillotine-text-secondary mt-0.5">
-                Fill out the details and publish — your {isFilm ? 'media' : 'episode'} will upload in the background. Processing takes a couple of minutes after that. We&apos;ll email you when it&apos;s ready to play. Feel free to leave this tab at any time.
-              </p>
-            </div>
-          </>
-        )}
-        {uploadState.status === 'success' && (
-          <div className="mt-2 rounded-lg bg-guillotine-accent/10 border border-guillotine-accent/30 px-3 py-2">
-            <p className="text-xs text-guillotine-accent font-medium">Upload complete — processing now</p>
-            <p className="text-xs text-guillotine-text-secondary mt-0.5">
-              Your video is being processed. We&apos;ll send you an email and a notification when it&apos;s ready to play.
-            </p>
-          </div>
-        )}
-        {uploadState.status === 'error' && (
-          <p className={styles.errorText}>Upload failed. Try removing and re-uploading.</p>
-        )}
+        <div className="mt-2 rounded-lg bg-guillotine-accent/10 border border-guillotine-accent/30 px-3 py-2">
+          <p className="text-xs text-guillotine-text-secondary">
+            Your {isFilm ? 'media' : 'episode'} uploads in the background when you publish — a progress
+            indicator appears in the corner and follows you across the site. Processing takes a couple of
+            minutes after that; we&apos;ll let you know when it&apos;s ready to play. Feel free to leave at any time.
+          </p>
+        </div>
       </div>
     );
   }
@@ -117,7 +91,6 @@ function DropZone({
 function CreateEpisodePageContent() {
   const state = useCreateEpisodePage();
   const { isFilm } = state;
-  const { showToast } = useToast();
   const selectedSeries = state.seriesOptions.find((o) => o.value === state.seriesId);
 
   const seasonSelectOptions = [
@@ -187,7 +160,6 @@ function CreateEpisodePageContent() {
               <DropZone
                 onFile={state.handleFileDrop}
                 videoFile={state.videoFile}
-                uploadState={state.uploadState}
                 onRemove={state.handleRemoveVideo}
                 isFilm={isFilm}
               />
@@ -355,10 +327,7 @@ function CreateEpisodePageContent() {
               <div>
                 <p className={styles.reviewLabel}>Video</p>
                 <p className={styles.reviewValue}>
-                  {state.videoFile?.name} —{' '}
-                  {state.uploadState.status === 'success'
-                    ? 'Uploaded'
-                    : `Uploading ${Math.round(state.uploadState.progress * 100)}%`}
+                  {state.videoFile?.name} — uploads on publish
                 </p>
               </div>
             </div>

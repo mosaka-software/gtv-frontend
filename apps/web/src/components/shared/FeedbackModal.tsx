@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
+import { useState } from 'react';
 import { GlassModal } from './GlassModal';
 
 interface FeedbackModalProps {
@@ -71,7 +71,7 @@ export function FeedbackModal({ onClose }: FeedbackModalProps) {
                                         : 'border-guillotine-border text-guillotine-text-secondary hover:text-guillotine-text'
                                 }`}
                             >
-                                ✨ Feature Request
+                                Feature Request
                             </button>
                             <button
                                 type="button"
@@ -82,7 +82,7 @@ export function FeedbackModal({ onClose }: FeedbackModalProps) {
                                         : 'border-guillotine-border text-guillotine-text-secondary hover:text-guillotine-text'
                                 }`}
                             >
-                                🐛 Bug Report
+                                Bug Report
                             </button>
                         </div>
 
