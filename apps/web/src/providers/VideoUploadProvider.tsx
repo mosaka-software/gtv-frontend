@@ -14,7 +14,7 @@
  *   router.push('/series/my-slug');  // navigate immediately
  */
 
-import { createContext, useContext, useState, useRef, useCallback } from 'react';
+import { createContext, useContext, useState, useRef, useCallback, useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import * as tus from 'tus-js-client';
 import {
@@ -34,6 +34,60 @@ const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
 const MAX_PROCESSING_POLLS = 90; // ~15 minutes
 
 const BUNNY_TUS_ENDPOINT = 'https://video.bunnycdn.com/tusupload';
+
+/** sessionStorage key for the record that lets the sticky indicator survive a
+ *  page refresh DURING the processing phase. We persist only once bytes are
+ *  uploaded and the episode row exists — at that point the video is safe on
+ *  Bunny's side, so on reload we just resume polling and re-show the indicator.
+ *  The uploading phase can't be persisted (the File and tus.Upload live only in
+ *  memory), which is why refreshing mid-upload aborts the upload. */
+const PROCESSING_STORAGE_KEY = 'gtv_processing_upload';
+
+/** Don't resume a record older than this — a stale one means the video finished
+ *  long ago (or the poll already gave up), and resuming would fire a misplaced
+ *  "ready!" toast on an unrelated page load. */
+const PROCESSING_RESUME_MAX_AGE_MS = 30 * 60 * 1000; // 30 minutes
+
+interface PersistedProcessing {
+  bunnyId: string;
+  seriesId: number;
+  episodeTitle: string;
+  priceCents: number;
+  startedAt: number;
+}
+
+function writePersistedProcessing(rec: PersistedProcessing) {
+  try {
+    sessionStorage.setItem(PROCESSING_STORAGE_KEY, JSON.stringify(rec));
+  } catch {
+    /* sessionStorage unavailable — the indicator just won't survive a refresh */
+  }
+}
+
+function clearPersistedProcessing() {
+  try {
+    sessionStorage.removeItem(PROCESSING_STORAGE_KEY);
+  } catch {
+    /* no-op */
+  }
+}
+
+function readPersistedProcessing(): PersistedProcessing | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = sessionStorage.getItem(PROCESSING_STORAGE_KEY);
+    if (!raw) return null;
+    const rec = JSON.parse(raw) as PersistedProcessing;
+    if (!rec?.bunnyId || Date.now() - rec.startedAt > PROCESSING_RESUME_MAX_AGE_MS) {
+      clearPersistedProcessing();
+      return null;
+    }
+    return rec;
+  } catch {
+    clearPersistedProcessing();
+    return null;
+  }
+}
 
 /** True when a tus error looks like Bunny's presigned credentials expired. */
 function isAuthExpiryError(error: Error | tus.DetailedError): boolean {
@@ -113,12 +167,14 @@ export function VideoUploadProvider({ children }: { children: React.ReactNode })
         }
         if (generationRef.current !== generation) return;
         if (status === 'ready') {
+          clearPersistedProcessing();
           queryClient.invalidateQueries({ queryKey: ['episodes', seriesId] });
           showToast('Your video is ready to play!', 'success');
           setPending(null);
           return;
         }
         if (status === 'failed') {
+          clearPersistedProcessing();
           setPending((p) =>
             p
               ? { ...p, status: 'error', errorMessage: 'Video processing failed. Try re-uploading from Studio.' }
@@ -129,7 +185,10 @@ export function VideoUploadProvider({ children }: { children: React.ReactNode })
       }
       // Encoding is taking unusually long — stop the sticky indicator so it
       // doesn't hang forever. The on-page hero poll keeps watching for owners.
-      if (generationRef.current === generation) setPending(null);
+      if (generationRef.current === generation) {
+        clearPersistedProcessing();
+        setPending(null);
+      }
     },
     [queryClient, showToast],
   );
@@ -256,7 +315,16 @@ export function VideoUploadProvider({ children }: { children: React.ReactNode })
         // Bytes are uploaded and the episode exists, but Bunny still has to
         // encode the video server-side. Keep the sticky indicator alive through
         // that phase so the user always has cross-page feedback, then notify
-        // when it's actually ready to play.
+        // when it's actually ready to play. Persist just enough to resume this
+        // poll and re-show the indicator if the tab is refreshed during encoding
+        // (the video itself is safe on Bunny at this point).
+        writePersistedProcessing({
+          bunnyId: credentials.videoId,
+          seriesId,
+          episodeTitle,
+          priceCents,
+          startedAt: Date.now(),
+        });
         setPending((p) => (p ? { ...p, status: 'processing', progress: 1 } : p));
         await pollProcessingUntilReady(credentials.videoId, seriesId, generation);
       } catch (err) {
@@ -287,6 +355,42 @@ export function VideoUploadProvider({ children }: { children: React.ReactNode })
     },
     [queryClient, pollProcessingUntilReady],
   );
+
+  // If the tab reloaded while a video was still encoding, restore the sticky
+  // indicator and resume polling. Runs once per full page load (the provider is
+  // layout-mounted and doesn't remount on client-side navigation). Only the
+  // processing phase is recoverable — the uploading phase's bytes live in memory
+  // and are gone after a refresh.
+  useEffect(() => {
+    const persisted = readPersistedProcessing();
+    if (!persisted) return;
+    const generation = ++generationRef.current;
+    setPending({
+      seriesId: persisted.seriesId,
+      episodeTitle: persisted.episodeTitle,
+      priceCents: persisted.priceCents,
+      progress: 1,
+      status: 'processing',
+    });
+    void pollProcessingUntilReady(persisted.bunnyId, persisted.seriesId, generation);
+    // Mount-only: resume once per page load; pollProcessingUntilReady is stable.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Warn before a refresh/close that would abort an in-flight upload — the bytes
+  // and the tus.Upload live only in memory, so there's no resuming them. We only
+  // guard the uploading/finalising phases; the processing phase is recoverable
+  // (see the resume effect above), so we don't nag during it.
+  useEffect(() => {
+    const inUploadPhase = pending?.status === 'uploading' || pending?.status === 'creating';
+    if (!inUploadPhase) return;
+    const handler = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = ''; // Chrome requires returnValue to be set to trigger the prompt
+    };
+    window.addEventListener('beforeunload', handler);
+    return () => window.removeEventListener('beforeunload', handler);
+  }, [pending?.status]);
 
   return (
     <VideoUploadContext.Provider value={{ pendingEpisode: pending, startEpisodeUpload }}>
