@@ -20,6 +20,8 @@ export type { ContentType, CreateCheckoutSessionPayload, CreateGuestCheckoutSess
 export { analyticsService, analyticsDashboardService } from './services/analytics';
 export { whitelistService, whitelistAdminService } from './services/whitelist.service';
 export type { WhitelistEntry, WaitlistEntry } from './services/whitelist.service';
+export { fundingService } from './services/funding.service';
+export type { FundingProfilePayload } from './services/funding.service';
 export { userAdminService } from './services/userAdmin.service';
 export type { UserLookup, DeleteUserResult } from './services/userAdmin.service';
 export type { UserMetricsResponse, SystemMetricsResponse, RevenueMetricsResponse, FunnelMetricsResponse, RecentError } from './services/analytics';
