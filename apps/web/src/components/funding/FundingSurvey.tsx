@@ -1,10 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import Link from 'next/link';
-import { fundingService, type FundingProfilePayload } from '@guillotine/shared';
 import { SelectDropdown } from '@/components/shared/SelectDropdown';
 import { Toggle } from '@/components/shared/Toggle';
+import { fundingService, type FundingProfilePayload } from '@guillotine/shared';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
 
 // ---------------------------------------------------------------------------
 // Options (values are the canonical tokens the matcher expects)
@@ -125,12 +125,15 @@ const LOGLINE_MAX = 280;
 // Small building blocks
 // ---------------------------------------------------------------------------
 
-function Field({ label, children, hint }: { label: string; children: React.ReactNode; hint?: string }) {
+function Field({ label, children, hint, required }: { label: string; children: React.ReactNode; hint?: string; required?: boolean }) {
     return (
         <div className="mb-5">
-            <p className="text-sm font-medium text-guillotine-text mb-1.5">{label}</p>
+            <p className="text-sm font-medium text-guillotine-text mb-1.5">
+                {label}
+                {required && <span className="text-guillotine-accent ml-0.5">*</span>}
+            </p>
             {children}
-            {hint && <p className="text-xs text-guillotine-text-secondary/60 mt-1">{hint}</p>}
+            {hint && <p className="text-xs text-guillotine-text-secondary mt-1">{hint}</p>}
         </div>
     );
 }
@@ -228,7 +231,7 @@ export function FundingSurvey() {
             if (form.formats.length === 0) return 'Pick at least one format you work in.';
         }
         if (s === 2) {
-            if (!form.project_logline.trim()) return 'A logline is required — it is the highest-signal field.';
+            if (!form.project_logline.trim()) return 'A logline is required. It is our highest-signal field.';
             if (!form.project_stage) return 'Pick your project stage.';
         }
         return '';
@@ -301,8 +304,8 @@ export function FundingSurvey() {
                 <h1 className="text-guillotine-text text-2xl leading-snug mb-4">Check your email to confirm.</h1>
                 <p className="text-guillotine-text-secondary text-sm leading-relaxed mb-8">
                     We just sent a confirmation link to <span className="text-guillotine-text">{form.email}</span>.
-                    Tap it and we&apos;ll start sending you the funding you should actually apply for — matched to your
-                    work, reviewed by a human before it goes out.
+                    Tap it and we&apos;ll start sending you the funding you should actually apply for, matched to your
+                    work, reviewed by folks on our team before it goes out.
                 </p>
                 <p className="text-guillotine-text-secondary text-sm">
                     Want the full Dory profile too?{' '}
@@ -323,7 +326,7 @@ export function FundingSurvey() {
                 Tell us about your work once.
             </h1>
             <p className="text-guillotine-text-secondary text-sm leading-relaxed mb-8">
-                We&apos;ll send you the grants, labs, and fellowships you should actually apply for — matched to you,
+                We&apos;ll send you the grants, labs, and fellowships you should actually apply for, matched to you,
                 not a generic list. ~3 minutes. No account required.
             </p>
 
@@ -332,7 +335,7 @@ export function FundingSurvey() {
                 {STEPS.map((label, i) => (
                     <div key={label} className="flex-1">
                         <div className={`h-1 rounded-full ${i <= step ? 'bg-guillotine-accent' : 'bg-guillotine-border'}`} />
-                        <p className={`text-[11px] mt-1.5 ${i === step ? 'text-guillotine-text' : 'text-guillotine-text-secondary/60'}`}>
+                        <p className={`text-[11px] mt-1.5 ${i === step ? 'text-guillotine-text' : 'text-guillotine-text-secondary'}`}>
                             {label}
                         </p>
                     </div>
@@ -344,18 +347,18 @@ export function FundingSurvey() {
             {/* Step 0 — You */}
             {step === 0 && (
                 <div>
-                    <Field label="Name">
+                    <Field label="Name" required>
                         <input className={inputClass} value={form.name} onChange={(e) => set('name', e.target.value)} placeholder="Your name" />
                     </Field>
-                    <Field label="Email" hint="This is how we send your matches.">
+                    <Field label="Email" required hint="This is how we send your matches.">
                         <input type="email" className={inputClass} value={form.email} onChange={(e) => set('email', e.target.value)} placeholder="you@email.com" />
                     </Field>
                     <div className="grid grid-cols-3 gap-3">
                         <Field label="City"><input className={inputClass} value={form.location_city} onChange={(e) => set('location_city', e.target.value)} placeholder="Atlanta" /></Field>
-                        <Field label="State/Region" hint="e.g. US-GA"><input className={inputClass} value={form.location_region} onChange={(e) => set('location_region', e.target.value)} placeholder="US-GA" /></Field>
-                        <Field label="Country"><input className={inputClass} value={form.location_country} onChange={(e) => set('location_country', e.target.value)} placeholder="US" /></Field>
+                        <Field label="State/Region"><input className={inputClass} value={form.location_region} onChange={(e) => set('location_region', e.target.value)} placeholder="Georgia" /></Field>
+                        <Field label="Country" required><input className={inputClass} value={form.location_country} onChange={(e) => set('location_country', e.target.value)} placeholder="US" /></Field>
                     </div>
-                    <Field label="Career stage">
+                    <Field label="Career stage" required>
                         <SelectDropdown value={form.career_stage} options={CAREER_STAGE} onChange={(v) => set('career_stage', v)} placeholder="Select your stage" />
                     </Field>
                 </div>
@@ -364,16 +367,16 @@ export function FundingSurvey() {
             {/* Step 1 — Your work */}
             {step === 1 && (
                 <div>
-                    <Field label="Formats you work in" hint="Pick all that apply.">
+                    <Field label="Formats you work in" required hint="Pick all that apply.">
                         <ChipMultiSelect options={FORMATS} selected={form.formats} onToggle={(v) => toggleIn('formats', v)} />
                     </Field>
                     <Field label="Genres / tones" hint="Comma-separated (e.g. documentary, social issue).">
                         <input className={inputClass} value={form.genres} onChange={(e) => set('genres', e.target.value)} placeholder="documentary, drama, experimental" />
                     </Field>
-                    <Field label="Links to past work" hint="One per line — portfolio, Vimeo/YouTube, IG.">
+                    <Field label="Links to past work" hint="One per line: portfolio, Vimeo/YouTube, IG.">
                         <textarea className={`${inputClass} min-h-[80px] resize-y`} value={form.past_work_links} onChange={(e) => set('past_work_links', e.target.value)} placeholder="https://vimeo.com/…" />
                     </Field>
-                    <Field label="Festivals / awards / labs so far" hint="Optional — helps with prestige-fit.">
+                    <Field label="Festivals / awards / labs so far" hint="Optional. Helps with prestige-fit.">
                         <textarea className={`${inputClass} min-h-[70px] resize-y`} value={form.track_record} onChange={(e) => set('track_record', e.target.value)} placeholder="Local fests, one regional award…" />
                     </Field>
                 </div>
@@ -382,7 +385,7 @@ export function FundingSurvey() {
             {/* Step 2 — Your project */}
             {step === 2 && (
                 <div>
-                    <Field label="Current project — logline" hint={`${form.project_logline.length}/${LOGLINE_MAX} — the highest-signal field.`}>
+                    <Field label="Current project logline" required hint={`${form.project_logline.length}/${LOGLINE_MAX} · our highest-signal field.`}>
                         <textarea
                             className={`${inputClass} min-h-[80px] resize-y`}
                             value={form.project_logline}
@@ -391,7 +394,7 @@ export function FundingSurvey() {
                             placeholder="One or two sentences on what your project is about."
                         />
                     </Field>
-                    <Field label="Project stage">
+                    <Field label="Project stage" required>
                         <SelectDropdown value={form.project_stage} options={PROJECT_STAGE} onChange={(v) => set('project_stage', v)} placeholder="Where is it now?" />
                     </Field>
                     <div className="grid grid-cols-2 gap-3">
@@ -413,7 +416,7 @@ export function FundingSurvey() {
             {/* Step 3 — Signals */}
             {step === 3 && (
                 <div>
-                    <Field label="Communities & themes your work serves" hint="Our core signal — be specific.">
+                    <Field label="Communities & themes your work serves" hint="Our core signal. Be specific.">
                         <textarea className={`${inputClass} min-h-[80px] resize-y`} value={form.communities_themes} onChange={(e) => set('communities_themes', e.target.value)} placeholder="e.g. Black maternal health; rural Southern communities" />
                     </Field>
                     <Field label="Brands you love / would work with" hint="Optional.">
@@ -426,9 +429,9 @@ export function FundingSurvey() {
                             onChange={(v) => set('consent_demographics', v)}
                             label="Use my identity to match me with funds for my community"
                         />
-                        <p className="text-xs text-guillotine-text-secondary/70 mt-2 leading-relaxed">
-                            Optional. Used only to match you with funds that specifically support your community —
-                            never shared, never used for anything else, and you can delete it anytime by replying to any
+                        <p className="text-xs text-guillotine-text-secondary mt-2 leading-relaxed">
+                            Optional. Used only to match you with funds that specifically support your community.
+                            Never shared, never used for anything else, and you can delete it anytime by replying to any
                             email. Skip it and you&apos;ll still get matched to every fund you&apos;re eligible for.
                         </p>
                         <div className="mt-3">
