@@ -36,8 +36,8 @@ function ConfirmInner() {
                 <>
                     <h1 className="text-guillotine-text text-2xl leading-snug mb-4">You&apos;re confirmed.</h1>
                     <p className="text-guillotine-text-secondary text-sm leading-relaxed">
-                        Your first issue of matched funding is on its way — reviewed by a human before it reaches you.
-                        Reply to any email and a real person reads it.
+                        Your first issue of matched funding is on its way, reviewed by folks on our team before it
+                        lands in your inbox. Reply to any email and we&apos;ll actually read it.
                     </p>
                 </>
             )}
