@@ -8,6 +8,7 @@ import { FunnelsTab } from './FunnelsTab';
 import { RevenueTab } from './RevenueTab';
 import { HealthTab } from './HealthTab';
 import { SystemManagementTab } from './SystemManagementTab';
+import { FundingOpportunitiesTab } from './FundingOpportunitiesTab';
 import { styles } from './Dashboard.styles';
 
 const TABS: { id: DashboardTab; label: string }[] = [
@@ -16,6 +17,7 @@ const TABS: { id: DashboardTab; label: string }[] = [
     { id: 'revenue', label: 'Revenue' },
     { id: 'health', label: 'System Health' },
     { id: 'system', label: 'System Management' },
+    { id: 'funding', label: 'Funding' },
 ];
 
 export function Dashboard() {
@@ -97,6 +99,9 @@ export function Dashboard() {
                         loading={whitelistLoading || waitlistLoading}
                         onRefresh={handleRefresh}
                     />
+                )}
+                {activeTab === 'funding' && (
+                    <FundingOpportunitiesTab password={password!} />
                 )}
             </main>
         </div>

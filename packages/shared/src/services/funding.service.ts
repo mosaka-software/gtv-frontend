@@ -37,3 +37,54 @@ export const fundingService = {
             `/funding/profiles/confirm?e=${encodeURIComponent(email)}&t=${encodeURIComponent(token)}`,
         ),
 };
+
+// ---------------------------------------------------------------------------
+// Opportunities (dashboard-password admin) — the review surface
+// ---------------------------------------------------------------------------
+
+export interface FundingOpportunity {
+    id: number;
+    type: string;
+    name: string;
+    org: string | null;
+    url: string | null;
+    description: string | null;
+    amount_cents: { min: number | null; max: number | null } | null;
+    deadline_ts: number;
+    recurring: string;
+    eligibility: Record<string, unknown>;
+    application_burden: number | null;
+    prestige: number | null;
+    themes: string[];
+    alumni_circuit: string[];
+    warm_path: string | null;
+    source: string;
+    verified_ts: number;
+    status: string;
+    created_ts: number;
+}
+
+export type FundingOpportunityUpdate = Partial<Omit<FundingOpportunity, 'id' | 'created_ts'>>;
+
+export const fundingAdminService = {
+    listOpportunities: (status: string | undefined, password: string) =>
+        apiClient.get<FundingOpportunity[]>(
+            `/funding/opportunities${status ? `?status=${encodeURIComponent(status)}` : ''}`,
+            { headers: { 'X-Dashboard-Password': password } },
+        ),
+
+    createOpportunity: (payload: Partial<FundingOpportunity>, password: string) =>
+        apiClient.post<{ id: number }>('/funding/opportunities', payload, {
+            headers: { 'X-Dashboard-Password': password },
+        }),
+
+    updateOpportunity: (id: number, payload: FundingOpportunityUpdate, password: string) =>
+        apiClient.put<FundingOpportunity>(`/funding/opportunities/${id}`, payload, {
+            headers: { 'X-Dashboard-Password': password },
+        }),
+
+    deleteOpportunity: (id: number, password: string) =>
+        apiClient.delete<{ success: boolean }>(`/funding/opportunities/${id}`, {
+            headers: { 'X-Dashboard-Password': password },
+        }),
+};
