@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { analyticsDashboardService } from '../services/analytics';
 import { whitelistAdminService } from '../services/whitelist.service';
 
-export type DashboardTab = 'users' | 'funnels' | 'revenue' | 'health' | 'system' | 'funding';
+export type DashboardTab = 'users' | 'funnels' | 'revenue' | 'health' | 'system' | 'funding' | 'matches';
 
 const SESSION_KEY = 'gtv_dashboard_pw';
 
