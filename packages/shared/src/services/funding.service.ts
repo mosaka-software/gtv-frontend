@@ -66,6 +66,43 @@ export interface FundingOpportunity {
 
 export type FundingOpportunityUpdate = Partial<Omit<FundingOpportunity, 'id' | 'created_ts'>>;
 
+// ---------------------------------------------------------------------------
+// Matches + corrections (dashboard-password admin) — the learning loop
+// ---------------------------------------------------------------------------
+
+export interface FundingMatch {
+    id: number;
+    cycle: string;
+    profile_id: number;
+    opportunity_id: number;
+    filmmaker_name: string | null;
+    filmmaker_email: string | null;
+    opportunity_name: string | null;
+    opportunity_type: string | null;
+    score: number;
+    scores: Record<string, number>;
+    breakdown: Record<string, number>;
+    s5_justification: string | null;
+    s5_model_scored: boolean;
+    rubric_version: string | null;
+    flags: string[];
+    created_ts: number;
+}
+
+export interface FundingCorrectionPayload {
+    profile_id: number;
+    opportunity_id: number;
+    action: 'approve' | 'reject' | 'boost' | 'pin';
+    cycle?: string;
+    match_id?: number;
+    reason_code?: string;
+    note?: string;
+    score?: number;
+    scores?: Record<string, number>;
+    breakdown?: Record<string, number>;
+    rubric_version?: string;
+}
+
 export const fundingAdminService = {
     listOpportunities: (status: string | undefined, password: string) =>
         apiClient.get<FundingOpportunity[]>(
@@ -85,6 +122,17 @@ export const fundingAdminService = {
 
     deleteOpportunity: (id: number, password: string) =>
         apiClient.delete<{ success: boolean }>(`/funding/opportunities/${id}`, {
+            headers: { 'X-Dashboard-Password': password },
+        }),
+
+    listMatches: (cycle: string | undefined, password: string) =>
+        apiClient.get<FundingMatch[]>(
+            `/funding/matches${cycle ? `?cycle=${encodeURIComponent(cycle)}` : ''}`,
+            { headers: { 'X-Dashboard-Password': password } },
+        ),
+
+    createCorrection: (payload: FundingCorrectionPayload, password: string) =>
+        apiClient.post<{ id: number }>('/funding/corrections', payload, {
             headers: { 'X-Dashboard-Password': password },
         }),
 };

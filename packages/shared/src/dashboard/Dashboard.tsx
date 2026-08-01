@@ -9,6 +9,7 @@ import { RevenueTab } from './RevenueTab';
 import { HealthTab } from './HealthTab';
 import { SystemManagementTab } from './SystemManagementTab';
 import { FundingOpportunitiesTab } from './FundingOpportunitiesTab';
+import { MatchReviewTab } from './MatchReviewTab';
 import { styles } from './Dashboard.styles';
 
 const TABS: { id: DashboardTab; label: string }[] = [
@@ -18,6 +19,7 @@ const TABS: { id: DashboardTab; label: string }[] = [
     { id: 'health', label: 'System Health' },
     { id: 'system', label: 'System Management' },
     { id: 'funding', label: 'Funding' },
+    { id: 'matches', label: 'Matches' },
 ];
 
 export function Dashboard() {
@@ -102,6 +104,9 @@ export function Dashboard() {
                 )}
                 {activeTab === 'funding' && (
                     <FundingOpportunitiesTab password={password!} />
+                )}
+                {activeTab === 'matches' && (
+                    <MatchReviewTab password={password!} />
                 )}
             </main>
         </div>
