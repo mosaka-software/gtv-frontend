@@ -30,6 +30,19 @@ const ATTR_LABEL: Record<string, string> = {
 };
 const ATTR_ORDER = Object.keys(ATTR_LABEL);
 
+const RUNWAY_LABEL: Record<string, string> = {
+    tight: 'Tight timeline',
+    moderate: 'Plan ahead',
+    ample: 'Ample runway',
+    rolling: 'Rolling deadline',
+};
+const RUNWAY_STYLE: Record<string, string> = {
+    tight: 'bg-amber-500/15 text-amber-300 border border-amber-500/30',
+    moderate: 'bg-sky-500/15 text-sky-300 border border-sky-500/30',
+    ample: 'bg-green-500/15 text-green-300 border border-green-500/30',
+    rolling: 'bg-white/[0.06] text-[#8A8578] border border-white/10',
+};
+
 type Action = FundingCorrectionPayload['action'];
 interface ReviewState { action?: Action; reason: string; note: string; saving?: boolean; saved?: Action; error?: string }
 
@@ -40,6 +53,7 @@ const s = {
     cardSaved: 'mb-3 p-4 rounded-xl bg-white/[0.02] border border-white/8 opacity-70',
     crow: 'flex items-center gap-2 flex-wrap',
     type: 'text-[10px] uppercase tracking-wide px-2 py-0.5 rounded bg-white/[0.06] text-[#8A8578]',
+    runway: 'text-[10px] uppercase tracking-wide px-2 py-0.5 rounded-full font-semibold',
     score: 'text-sm font-bold text-[#F0ECE5] tabular-nums',
     oppName: 'text-[15px] font-semibold text-[#F0ECE5]',
     link: 'text-[#C4D8E8] hover:text-[#DCE8F2] underline underline-offset-2 text-xs ml-auto',
@@ -153,15 +167,22 @@ export function MatchReviewTab({ password }: MatchReviewTabProps) {
                     {g.matches.map((m) => {
                         const rv = reviews[m.id] ?? { reason: '', note: '' };
                         const done = rv.saved;
+                        const runway = m.flags?.find((f) => f.startsWith('runway:'))?.split(':')[1];
+                        const otherFlags = (m.flags ?? []).filter((f) => !f.startsWith('runway:'));
                         return (
                             <div key={m.id} className={done ? s.cardSaved : s.card}>
                                 <div className={s.crow}>
                                     <span className={s.type}>{m.opportunity_type}</span>
                                     <span className={s.score}>{m.score.toFixed(3)}</span>
                                     <span className={s.oppName}>{m.opportunity_name}</span>
+                                    {runway && (
+                                        <span className={`${s.runway} ${RUNWAY_STYLE[runway] ?? RUNWAY_STYLE.rolling}`}>
+                                            {RUNWAY_LABEL[runway] ?? runway}
+                                        </span>
+                                    )}
                                     {!m.s5_model_scored && <span className={s.type}>s5 fallback</span>}
                                 </div>
-                                {m.flags?.length > 0 && <div className={s.flags}>⚑ {m.flags.join(', ')}</div>}
+                                {otherFlags.length > 0 && <div className={s.flags}>⚑ {otherFlags.join(', ')}</div>}
 
                                 <div className={s.bars}>
                                     {ATTR_ORDER.filter((k) => k in m.scores).map((k) => {
