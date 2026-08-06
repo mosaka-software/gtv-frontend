@@ -4,7 +4,7 @@ import { useState, useEffect, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 
-const PUBLIC_PATHS = ['/waitlist', '/about', '/internal', '/one-pager'];
+const PUBLIC_PATHS = ['/waitlist', '/about', '/internal', '/one-pager', '/funding'];
 const SESSION_KEY = 'dory_site_auth';
 
 function isPublic(pathname: string) {

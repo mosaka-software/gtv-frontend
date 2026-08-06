@@ -11,6 +11,13 @@ const SESSION_KEY = 'gtv_nudge_dismissed';
 const DELAY_MS = 8_000;
 const SUPPRESSED_PATHS = ['/sign-in', '/sign-up'];
 
+// Suppress the signup nudge on auth pages and the whole public funding flow
+// (intake / confirm / unsubscribe) — those are for logged-out filmmakers arriving
+// from an email or a shared link; a signup modal there is just friction.
+function isNudgeSuppressed(pathname: string) {
+    return SUPPRESSED_PATHS.includes(pathname) || pathname.startsWith('/funding');
+}
+
 export function SignupNudgeProvider({ children }: { children: React.ReactNode }) {
   const { userId, isLoading } = useAuthContext();
   const pathname = usePathname();
@@ -31,7 +38,7 @@ export function SignupNudgeProvider({ children }: { children: React.ReactNode })
     if (isLoading || flagEnabled === null) return;
     if (!flagEnabled) return;
     if (userId) return;
-    if (SUPPRESSED_PATHS.includes(pathname)) return;
+    if (isNudgeSuppressed(pathname)) return;
     if (sessionStorage.getItem(SESSION_KEY)) return;
 
     const timer = setTimeout(() => {
@@ -45,7 +52,7 @@ export function SignupNudgeProvider({ children }: { children: React.ReactNode })
 
   // Close if user navigates to a suppressed path while modal is open
   useEffect(() => {
-    if (SUPPRESSED_PATHS.includes(pathname)) setOpen(false);
+    if (isNudgeSuppressed(pathname)) setOpen(false);
   }, [pathname]);
 
   function handleClose() {
