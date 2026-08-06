@@ -36,6 +36,13 @@ export const fundingService = {
         apiClient.get<{ success: boolean }>(
             `/funding/profiles/confirm?e=${encodeURIComponent(email)}&t=${encodeURIComponent(token)}`,
         ),
+
+    /** Unsubscribe via the tokenized link in the newsletter footer (PUT, no body needed). */
+    unsubscribe: (email: string, token: string) =>
+        apiClient.put<{ success: boolean }>(
+            `/funding/profiles/unsubscribe?e=${encodeURIComponent(email)}&t=${encodeURIComponent(token)}`,
+            {},
+        ),
 };
 
 // ---------------------------------------------------------------------------
