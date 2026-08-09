@@ -186,6 +186,7 @@ export function FundingSurvey() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [submitted, setSubmitted] = useState(false);
+    const [confirmed, setConfirmed] = useState(false);
     const [hydrated, setHydrated] = useState(false);
 
     // Restore draft
@@ -285,8 +286,9 @@ export function FundingSurvey() {
         setLoading(true);
         setError('');
         try {
-            await fundingService.submitProfile(buildPayload());
+            const res = await fundingService.submitProfile(buildPayload());
             try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
+            setConfirmed(Boolean(res?.confirmed));
             setSubmitted(true);
         } catch {
             setError('Something went wrong submitting your survey. Please try again.');
@@ -299,14 +301,26 @@ export function FundingSurvey() {
         return (
             <div className="w-full max-w-xl">
                 <p className="font-[family-name:var(--font-display)] text-guillotine-text tracking-[6px] uppercase text-sm mb-8">
-                    Sow Fund Radar
+                    Greenlight
                 </p>
-                <h1 className="text-guillotine-text text-2xl leading-snug mb-4">Check your email to confirm.</h1>
-                <p className="text-guillotine-text-secondary text-sm leading-relaxed mb-8">
-                    We just sent a confirmation link to <span className="text-guillotine-text">{form.email}</span>.
-                    Tap it and we&apos;ll start sending you the funding you should actually apply for, matched to your
-                    work, reviewed by folks on our team before it goes out.
-                </p>
+                {confirmed ? (
+                    <>
+                        <h1 className="text-guillotine-text text-2xl leading-snug mb-4">Your info&apos;s updated.</h1>
+                        <p className="text-guillotine-text-secondary text-sm leading-relaxed mb-8">
+                            Got it. We&apos;ll use your updated info for your next batch of matches. No need to
+                            reconfirm your email. Reply to any email from us and we&apos;ll read it.
+                        </p>
+                    </>
+                ) : (
+                    <>
+                        <h1 className="text-guillotine-text text-2xl leading-snug mb-4">Check your email to confirm.</h1>
+                        <p className="text-guillotine-text-secondary text-sm leading-relaxed mb-8">
+                            We just sent a confirmation link to <span className="text-guillotine-text">{form.email}</span>.
+                            Tap it and we&apos;ll start sending you funding matched to your work, reviewed by real
+                            people on our team before it goes out.
+                        </p>
+                    </>
+                )}
                 <p className="text-guillotine-text-secondary text-sm">
                     Want the full Dory profile too?{' '}
                     <Link href="/sign-up" className="text-guillotine-accent hover:text-guillotine-accent-hover underline underline-offset-2">
