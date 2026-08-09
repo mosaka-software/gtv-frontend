@@ -27,9 +27,10 @@ export interface FundingProfilePayload {
 }
 
 export const fundingService = {
-    /** Public survey submission. Upserts by email; returns the row id. */
+    /** Public survey submission. Upserts by email; returns the row id and whether the email was
+     *  already confirmed (returning filmmaker updating inputs -> no re-confirmation needed). */
     submitProfile: (payload: FundingProfilePayload) =>
-        apiClient.post<{ id: number }>('/funding/profiles', payload),
+        apiClient.post<{ id: number; confirmed: boolean }>('/funding/profiles', payload),
 
     /** Double-opt-in confirmation via the tokenized link in the confirmation email. */
     confirmEmail: (email: string, token: string) =>
