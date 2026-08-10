@@ -314,10 +314,14 @@ export function FundingSurvey() {
                 ) : (
                     <>
                         <h1 className="text-guillotine-text text-2xl leading-snug mb-4">Check your email to confirm.</h1>
-                        <p className="text-guillotine-text-secondary text-sm leading-relaxed mb-8">
+                        <p className="text-guillotine-text-secondary text-sm leading-relaxed mb-3">
                             We just sent a confirmation link to <span className="text-guillotine-text">{form.email}</span>.
                             Tap it and we&apos;ll start sending you funding matched to your work, reviewed by real
                             people on our team before it goes out.
+                        </p>
+                        <p className="text-guillotine-text-secondary text-sm leading-relaxed mb-8">
+                            Don&apos;t see it? Check your spam or promotions folder. We&apos;re a new sender, so it
+                            sometimes lands there. Move it to your inbox and future ones will show up right.
                         </p>
                     </>
                 )}
