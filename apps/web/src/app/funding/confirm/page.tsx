@@ -35,10 +35,35 @@ function ConfirmInner() {
             {status === 'success' && (
                 <>
                     <h1 className="text-guillotine-text text-2xl leading-snug mb-4">You&apos;re in.</h1>
-                    <p className="text-guillotine-text-secondary text-sm leading-relaxed">
-                        Your first batch of matched funding is on the way. Real people on our team look at every
-                        match before it hits your inbox. Reply to any email and we&apos;ll actually read it.
+                    <p className="text-guillotine-text-secondary text-sm leading-relaxed mb-8">
+                        Your first batch of matched funding is on the way. We use a predictive model to match you to
+                        opportunities, and a real person on the team reviews every match before it goes out. We built
+                        that model in-house too, in case that earns us any brownie points with you :) Reply to any
+                        email from us anytime, we read them.
                     </p>
+
+                    <div className="border border-white/10 rounded-2xl p-6 mb-6">
+                        <p className="font-[family-name:var(--font-display)] text-guillotine-text tracking-[3px] uppercase text-xs mb-3">
+                            While you&apos;re here
+                        </p>
+                        <p className="text-guillotine-text-secondary text-sm leading-relaxed mb-4">
+                            Greenlight is part of Dory, a home for independent filmmakers. Put your work on Dory and
+                            we don&apos;t take a cut of what it earns. We&apos;re building a place where the money, the
+                            audience, and the community go to the people doing the work, not the platform.
+                        </p>
+                        <p className="text-guillotine-text-secondary text-sm leading-relaxed mb-5">
+                            And the more of your work that lives on Dory, the sharper your matches get, because our
+                            team can actually see what you make.
+                        </p>
+                        <div className="flex flex-col gap-2">
+                            <Link href="/sign-up" className="text-guillotine-accent hover:text-guillotine-accent-hover underline underline-offset-2 text-sm">
+                                Put your work on Dory →
+                            </Link>
+                            <Link href="/about" className="text-guillotine-accent hover:text-guillotine-accent-hover underline underline-offset-2 text-sm">
+                                Read what we&apos;re building →
+                            </Link>
+                        </div>
+                    </div>
                 </>
             )}
             {status === 'error' && (
